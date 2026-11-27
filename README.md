@@ -4,7 +4,7 @@
 
 [**Open the site →**](https://scienceandmaps.github.io/tectonic/)
 
-![A hand-drawn 3D block diagram of Villarrica volcano, Chile](social-preview.jpg)
+![Hand-drawn 3D block diagrams of Villarrica volcano, Chile: the full terrain and a cutaway through the crater](social-preview.jpg)
 
 Global Tectonic Activity is an interactive map of the world's volcanoes, set alongside live earthquakes and volcanic
 gas. Every volcano can be opened as a 3D terrain sketch: a block diagram drawn in pencil and pen from real elevation
@@ -21,6 +21,8 @@ data, in the style of a geology field notebook or textbook illustration.
 - **Plate boundaries.** The edges of the tectonic plates, where most of this activity happens.
 
 ## The 3D sketches
+
+![Animation of Villarrica's 3D sketch: the block is sliced back to the crater to reveal the feeder conduit, then restored](cutaway.gif)
 
 Each sketch is built in the browser from elevation data around the volcano. The block is sized to the volcano itself,
 measured from the terrain, so a small island volcano and a vast shield volcano are each framed sensibly.

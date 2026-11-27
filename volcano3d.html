@@ -14,7 +14,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hand-drawn 3D block diagram of Villarrica volcano, Chile">
+<meta property="og:image:alt" content="Hand-drawn 3D block diagrams of Villarrica volcano, Chile: the full terrain, and a cutaway through the crater showing the feeder conduit">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://scienceandmaps.github.io/tectonic/social-preview.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
@@ -91,7 +91,7 @@
   body.shot .north, body.shot #labels { display: none; }
   /* opened over the map: the map's × closes it, so no back link; keep the north arrow clear of the × */
   body.modal .back { display: none; }
-  body.modal .north { right: 66px; }
+  body.modal .north { right: 150px; }
   #loading.done { opacity: 0; pointer-events: none; }
   #loading > div { display: flex; align-items: center; gap: 12px; }
   /* the pencil scribbles inside its own box, so it never runs into the text */
@@ -137,7 +137,7 @@
     </div>
   </div>
   <label><span>Slowly rotate</span><input type="checkbox" id="spin" checked></label>
-  <div class="back" style="margin-top:4px"><a href="index.html">← back to the live map</a></div>
+  <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share this view</a></div>
 </div>
 
 <div class="legend">
@@ -196,6 +196,24 @@ if (V) {
   $('vFacts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 if (!active) $('legActive').style.display = 'none';
+
+// Sharing (standalone page only; over the map, the map's own Share button is used). The link opens the map
+// with this volcano selected and its 3D viewer open, which also carries the site's link-preview image.
+if (V) {
+  const mapUrl = new URL('./', location.href);
+  mapUrl.searchParams.set('v', V.id);
+  $('backLink').href = mapUrl.toString();
+  const shareUrl = new URL(mapUrl); shareUrl.searchParams.set('3d', '1');
+  $('shareLink').onclick = async e => {
+    e.preventDefault();
+    const url = shareUrl.toString(), title = `${V.name} in 3D · Global Tectonic Activity`;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title, text: title, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); e.target.textContent = 'link copied ✓'; setTimeout(() => { e.target.textContent = 'share this view'; }, 2000); }
+    catch (err) { prompt('Copy this link:', url); }
+  };
+}
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -807,6 +825,63 @@ async function init() {
       x.drawImage(renderer.domElement, 0, 0, w, h);
       return c.toDataURL(type, q);
     };
+    // "Story" image: the full block and the cutaway side by side, with an inked arrow between them.
+    // Each half is rendered at its own size, so neither block is cropped.
+    window.__captureStory = (w = 1200, h = 630, type = 'image/jpeg', q = 0.86, dist = 4.3) => {
+      buildBlockIfNeeded('cut');
+      [parts.full, parts.cut].forEach(p => { p.userData.bar.visible = false; });
+      parts.cut.userData.face.uniforms.uFade.value = 1;
+      const half = w / 2, keepPR = renderer.getPixelRatio(), keepPos = camera.position.clone(), keepT = controls.target.clone();
+      renderer.setPixelRatio(1); renderer.setSize(half, h, false);
+      camera.aspect = half / h; camera.updateProjectionMatrix();
+      const ds = HALF * dist;
+      camera.position.set(vent.x + ds * 0.34, ds * 0.5, vent.z + ds * 0.88);
+      camera.lookAt(vent.x - HALF * 0.14, 0, vent.z + HALF * 0.1);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#f3eee2'; x.fillRect(0, 0, w, h);
+      [false, true].forEach((cut, i) => {
+        showBlock(cut);
+        renderer.render(scene, camera);
+        x.drawImage(renderer.domElement, 0, 0, half, h, i * half, 0, half, h);
+      });
+      // a hand-inked arrow from the full block to the cutaway
+      x.strokeStyle = '#2e2a24'; x.lineWidth = 2.2; x.lineCap = 'round'; x.lineJoin = 'round';
+      const ay = h * 0.47, ax0 = half * 1.035, ax1 = half * 1.17;   // in the gap between the two blocks
+      x.beginPath(); x.moveTo(ax0, ay + 2); x.quadraticCurveTo(half, ay - 5, ax1, ay); x.stroke();
+      x.beginPath(); x.moveTo(ax1 - 11, ay - 8); x.lineTo(ax1, ay); x.lineTo(ax1 - 10, ay + 9); x.stroke();
+      // restore the live view
+      showBlock(false);
+      renderer.setPixelRatio(keepPR); renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      camera.position.copy(keepPos); controls.target.copy(keepT); controls.update();
+      return c.toDataURL(type, q);
+    };
+    // Frames of the full -> cutaway -> full transition, rendered on a synthetic clock (evenly spaced,
+    // independent of how fast the browser draws). Returns RGBA pixel arrays at w x h, for making a GIF.
+    window.__renderWipe = ({ w = 720, h = 378, fps = 12.5, holdFull = 1000, holdCut = 1500, holdEnd = 400 } = {}) => {
+      manualSteps = true;
+      buildBlockIfNeeded('cut');
+      [parts.full, parts.cut].forEach(p => { p.userData.bar.visible = false; });
+      showBlock(false); setClip(1e9);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      const frames = [], dt = 1000 / fps;
+      let t = 0;
+      const grab = () => {
+        renderer.render(scene, camera);
+        x.fillStyle = '#f3eee2'; x.fillRect(0, 0, w, h);
+        x.drawImage(renderer.domElement, 0, 0, w, h);
+        frames.push(x.getImageData(0, 0, w, h).data.slice());
+      };
+      const run = ms => { for (let e = 0; e < ms; e += dt) { runSteps(t); t += dt; grab(); } };
+      const trans = 2 * FACE_MS + SLICE_MS + 2 * dt;
+      run(holdFull);
+      transitionTo(true);  run(trans); run(holdCut);
+      transitionTo(false); run(trans); run(holdEnd);
+      manualSteps = false;
+      return { frames, w, h, delay: Math.round(dt) };
+    };
     document.body.dataset.ready = '1';
   }
   controls.update();
@@ -933,9 +1008,10 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
 });
 
+let manualSteps = false;   // set while rendering an animation frame by frame (see __renderWipe)
 function animate(now) {
   requestAnimationFrame(animate);
-  runSteps(now ?? performance.now());
+  if (!manualSteps) runSteps(now ?? performance.now());
   controls.update();
   $('northRot').style.transform = `rotate(${controls.getAzimuthalAngle()}rad)`;
   renderer.render(scene, camera);

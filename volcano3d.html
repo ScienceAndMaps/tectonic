@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volcano sketch — 3D</title>
+<meta name="description" content="A hand-drawn 3D terrain sketch of a volcano, from Global Tectonic Activity.">
+<!-- link previews: crawlers don't run JavaScript, so these are generic rather than per volcano -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Global Tectonic Activity">
+<meta property="og:title" content="3D volcano sketch · Global Tectonic Activity">
+<meta property="og:description" content="Explore recent global tectonic events with 3D volcanic terrain sketches.">
+<meta property="og:image" content="https://scienceandmaps.github.io/tectonic/social-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hand-drawn 3D block diagram of Villarrica volcano, Chile">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://scienceandmaps.github.io/tectonic/social-preview.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f3eee2; --ink: #16140f; --ink-2: #2e2a24; --graphite: #4a4a4f; --red: #b23a29; --blue: #3e6c8f; --faint: #5c554b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink);
+    font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  /* paper grain + vignette */
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background:
+      radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(90, 70, 40, .16) 100%),
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply; }
+  #stage { position: fixed; inset: 0; z-index: 1; cursor: grab; }
+  #stage:active { cursor: grabbing; }   /* canvas is transparent: the legend (z 0) sits behind the model */
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+
+  .cartouche { position: fixed; top: 22px; left: 26px; z-index: 4; max-width: 380px; pointer-events: none; }
+  .cartouche h1 { font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif; font-weight: 650; font-size: 42px; line-height: 1; margin: 0; letter-spacing: -1px; }
+  .cartouche .meta { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; font-weight: 500; margin-top: 6px; color: var(--ink-2); }
+  .cartouche .rule { height: 2px; margin: 10px 0 8px; background:
+      linear-gradient(90deg, var(--ink) 0 70%, transparent 70%) 0 0 / 100% 1px no-repeat,
+      linear-gradient(90deg, var(--ink) 0 40%, transparent 40%) 0 100% / 100% 1px no-repeat; }
+  .cartouche dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; font-size: 13.5px; }
+  .cartouche dt { color: var(--faint); }
+  .cartouche dd { margin: 0; font-weight: 500; }
+
+  .controls { position: fixed; left: 26px; bottom: 22px; z-index: 4; font-size: 13.5px;
+    background: rgba(243, 238, 226, .9); padding: 10px 14px 9px; border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
+  .controls label { display: flex; align-items: center; gap: 10px; margin: 3px 0; cursor: pointer; }
+  .controls label > span:first-child { min-width: 152px; }
+  /* sliders: a fine grey rule with a short upright line as the handle */
+  .controls input[type=range] { -webkit-appearance: none; appearance: none; width: 120px; height: 16px; margin: 0; background: transparent; cursor: pointer; }
+  .controls input[type=range]::-webkit-slider-runnable-track { height: 1.5px; background: #bdb5a7; border-radius: 1px; }
+  .controls input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2.5px; height: 13px; margin-top: -5.75px; background: #7a7367; border-radius: 1px; }
+  .controls input[type=range]::-moz-range-track { height: 1.5px; background: #bdb5a7; border-radius: 1px; }
+  .controls input[type=range]::-moz-range-thumb { width: 2.5px; height: 13px; background: #7a7367; border: none; border-radius: 1px; }
+  .controls input[type=range]:hover::-webkit-slider-thumb { background: #4f4a42; }
+  .controls input[type=range]:hover::-moz-range-thumb { background: #4f4a42; }
+  .controls input[type=checkbox] { accent-color: #8a8378; width: 14px; height: 14px; }
+  .controls select { font: inherit; background: transparent; border: none; border-bottom: 1px solid rgba(35,32,28,.5); color: var(--ink); }
+  .controls output { min-width: 34px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .controls a { color: var(--ink); }
+  .seg-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+  .seg-row > span { min-width: 152px; }
+  .seg { display: inline-flex; border: 1px solid #c9c1b2; border-radius: 4px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12.5px; padding: 2px 9px; border: none; background: transparent; color: var(--faint); cursor: pointer; }
+  .seg button + button { border-left: 1px solid #d6cfc1; }
+  .seg button:hover { background: rgba(22, 20, 15, .05); color: var(--ink-2); }
+  .seg button[aria-pressed="true"] { background: #ddd5c6; color: var(--ink); }
+
+  .north { position: fixed; right: 30px; top: 26px; z-index: 4; width: 64px; height: 84px; pointer-events: none; }
+  .legend { position: fixed; right: 26px; bottom: 22px; z-index: 4; font-size: 12.5px; text-align: right; color: var(--ink-2); line-height: 1.7; pointer-events: none; }
+  .legend svg { vertical-align: middle; margin-left: 6px; }
+
+  .lbl { font-size: 13.5px; line-height: 1.15; color: var(--ink); white-space: nowrap; font-weight: 500;
+    transform: translateY(-50%); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper); }
+  .lbl.big { font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
+  .lbl.red { color: var(--red); }
+  .lbl.small { font-size: 12.5px; color: var(--ink-2); }
+  .lbl small { display: block; font-size: 11.5px; font-weight: 400; color: var(--faint); letter-spacing: .01em; }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5;
+    font-size: 17px; background: var(--paper); transition: opacity .8s; color: var(--ink-2); }
+
+  /* embedded preview (used by the live map) */
+  body.embed .cartouche, body.embed .controls, body.embed .legend { display: none; }
+  body.embed .north { width: 40px; height: 52px; top: 10px; right: 10px; }
+  body.embed #loading { font-size: 14px; }
+  body.shot .north, body.shot #labels { display: none; }
+  /* opened over the map: the map's × closes it, so no back link; keep the north arrow clear of the × */
+  body.modal .back { display: none; }
+  body.modal .north { right: 66px; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading > div { display: flex; align-items: center; gap: 12px; }
+  /* the pencil scribbles inside its own box, so it never runs into the text */
+  #loading .pencil { display: inline-block; width: 1.4em; text-align: left; animation: scribble 1s ease-in-out infinite alternate; }
+  @keyframes scribble { from { transform: translateX(-3px) rotate(4deg); } to { transform: translateX(5px) rotate(-8deg); } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="loading"><div><span class="pencil">✎</span><span id="loadMsg">Surveying the terrain…</span></div></div>
+<div id="stage"></div>
+<div id="labels"></div>
+
+<div class="cartouche">
+  <h1 id="vName">—</h1>
+  <div class="meta" id="vMeta"></div>
+  <div class="rule"></div>
+  <dl id="vFacts"></dl>
+</div>
+
+<svg class="north" id="north" viewBox="0 0 64 84" aria-label="North arrow">
+  <g id="northRot" style="transform-origin: 32px 46px">
+    <path d="M32 10 L42 58 L32 50 L22 58 Z" fill="none" stroke="#23201c" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M32 10 L32 50 L22 58 Z" fill="#23201c"/>
+    <text x="32" y="8" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600" fill="#16140f">N</text>
+  </g>
+</svg>
+
+<div class="controls">
+  <label><span>Vertical exaggeration</span><input type="range" id="exag" min="1" max="3" step="0.1" value="1.5"><output id="exagOut">×1.5</output></label>
+  <label><span>Sun direction</span><input type="range" id="sunAz" min="0" max="360" step="5" value="315"><output id="sunOut">NW</output></label>
+  <label><span>Contours</span><select id="interval"><option value="20">every 20 m</option><option value="50">every 50 m</option><option value="100" selected>every 100 m</option></select></label>
+  <div class="seg-row"><span>View</span>
+    <div class="seg" id="viewMode" role="group" aria-label="View">
+      <button type="button" data-mode="full" aria-pressed="false">Full</button>
+      <button type="button" data-mode="cut" aria-pressed="false">Cutaway</button>
+      <button type="button" data-mode="cycle" aria-pressed="true">Alternate</button>
+    </div>
+  </div>
+  <label><span>Slowly rotate</span><input type="checkbox" id="spin" checked></label>
+  <div class="back" style="margin-top:4px"><a href="index.html">← back to the live map</a></div>
+</div>
+
+<div class="legend">
+  <div>contours <span id="legInt">100</span> m, bold every <span id="legIdx">500</span> m
+    <svg width="44" height="12"><path d="M2 4 Q12 1 22 4 T42 4" stroke="#23201c" fill="none" stroke-width=".8"/><path d="M2 9 Q12 6 22 9 T42 9" stroke="#23201c" fill="none" stroke-width="1.8"/></svg></div>
+  <div id="legActive" style="color:var(--red)">active vent
+    <svg width="44" height="12"><circle cx="22" cy="6" r="5" stroke="#b8402f" fill="none" stroke-width="1.4"/></svg></div>
+  <div style="color:var(--blue)"><span id="legWater">lake / water</span>
+    <svg width="44" height="12"><path d="M4 4h10M18 4h8M30 4h10M8 9h12M24 9h12" stroke="#3e6c8f" stroke-width="1"/></svg></div>
+  <div style="margin-top:2px; font-size:11px; color:var(--faint)">Elevation: AWS Terrain Tiles (SRTM et al.) · Volcano data: Smithsonian GVP</div>
+</div>
+
+<script src="data/volcanoes.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ---------------------------------------------------------------- setup
+const params = new URLSearchParams(location.search);
+const VOLC = window.VOLCANOES || [];
+const V = VOLC.find(v => v.id === (params.get('v') || '357120')) || VOLC.find(v => v.name === 'Villarrica');
+// Half-width of the block, metres. Normally measured from the terrain (see measureEdifice); ?km= overrides.
+const KM_PARAM = params.get('km') ? +params.get('km') * 1000 : null;
+let HALF = KM_PARAM || 22000;
+let SC = HALF / 22000;                               // scale factor for sizes tuned on a 22 km block
+const N = 512;                                       // grid resolution per side
+let DEM_Z = 12;                                      // terrain tile zoom, chosen to suit the block size
+const NOW_YEAR = new Date().getUTCFullYear();
+const active = V && V.lastYear != null && NOW_YEAR - V.lastYear <= 1;
+const SHOT = params.get('shot') === '1';     // still image for social previews: the sketch alone, nothing else
+const EMBED = params.get('embed') === '1' || SHOT;   // small preview in the map's side panel: no controls or annotations
+if (SHOT) document.body.classList.add('shot');
+const MODAL = params.get('modal') === '1';   // full viewer opened over the map: the map supplies the close button
+if (MODAL) document.body.classList.add('modal');
+// Esc inside this frame never reaches the map page, so ask it to close the viewer
+if (MODAL) addEventListener('keydown', e => { if (e.key === 'Escape') parent.postMessage('close3d', location.origin); });
+const SUBMARINE = V && V.elev != null && V.elev < 0;   // summit below sea level: keep the true (negative) terrain
+let UNDERWATER = false;                                // ...and actually in the sea (decided once the terrain is in)
+const $ = id => document.getElementById(id);
+if (EMBED) document.body.classList.add('embed');
+
+// Cartouche
+if (V) {
+  document.title = `${V.name} — 3D sketch`;
+  $('vName').textContent = V.name;
+  $('vMeta').textContent = `${V.type || 'Volcano'} · ${V.country}`;
+  const fy = y => y == null ? 'unknown' : y < 0 ? `${-y} BCE` : y;
+  const facts = [
+    ['Summit', `${V.elev?.toLocaleString()} m${SUBMARINE ? ' (below sea level)' : ''}`],
+    ['Position', `${Math.abs(V.lat).toFixed(2)}°${V.lat < 0 ? 'S' : 'N'}, ${Math.abs(V.lon).toFixed(2)}°${V.lon < 0 ? 'W' : 'E'}`],
+    ['Last eruption', fy(V.lastYear) + (V.lastVei != null ? ` (VEI ${V.lastVei})` : '')],
+    ['Eruptions', `${V.nTotal} in the Holocene record`],
+    ['Setting', (V.tectonic || '').split('/')[0].trim()],
+  ];
+  $('vFacts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+if (!active) $('legActive').style.display = 'none';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+$('stage').appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer({ element: $('labels') });
+labelRenderer.setSize(innerWidth, innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 50, 1e6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 3000;
+controls.maxDistance = 200000;
+controls.autoRotateSpeed = EMBED ? 2.2 : 4;   // ~27 s per turn in the preview, ~15 s in the full viewer
+
+const block = new THREE.Group();          // everything in terrain metres; y scaled for exaggeration
+scene.add(block);
+
+// ---------------------------------------------------------------- DEM
+const lat0 = V.lat, lon0 = V.lon;
+const M_LAT = 110540, M_LON = 111320 * Math.cos(lat0 * Math.PI / 180);
+const toLatLon = (x, z) => [lat0 - z / M_LAT, lon0 + x / M_LON];
+const toXZ = (lat, lon) => [(lon - lon0) * M_LON, -(lat - lat0) * M_LAT];
+const worldPx = (lat, lon, z) => {
+  const s = 256 * 2 ** z, r = lat * Math.PI / 180;
+  return [(lon + 180) / 360 * s, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s];
+};
+
+// Load terrain tiles at zoom z covering a square of half-width `half` metres; returns a bilinear sampler.
+async function loadDEM(z, half, label) {
+  const worldPxZ = (lat, lon) => worldPx(lat, lon, z);
+  const [la1, lo1] = toLatLon(-half * 1.05, -half * 1.05), [la2, lo2] = toLatLon(half * 1.05, half * 1.05);
+  const [px1, py1] = worldPxZ(la1, lo1), [px2, py2] = worldPxZ(la2, lo2);
+  const tx0 = Math.floor(Math.min(px1, px2) / 256), tx1 = Math.floor(Math.max(px1, px2) / 256);
+  const ty0 = Math.floor(Math.min(py1, py2) / 256), ty1 = Math.floor(Math.max(py1, py2) / 256);
+  const w = (tx1 - tx0 + 1) * 256, h = (ty1 - ty0 + 1) * 256;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const jobs = [];
+  let done = 0, total = (tx1 - tx0 + 1) * (ty1 - ty0 + 1);
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    jobs.push(new Promise((res, rej) => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => { ctx.drawImage(img, (tx - tx0) * 256, (ty - ty0) * 256); $('loadMsg').textContent = `${label} ${++done}/${total}`; res(); };
+      img.onerror = rej;
+      img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${tx}/${ty}.png`;
+    }));
+  }
+  await Promise.all(jobs);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const H = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) H[i] = data[i * 4] * 256 + data[i * 4 + 1] + data[i * 4 + 2] / 256 - 32768;
+  const ox = tx0 * 256, oy = ty0 * 256;
+  return (lat, lon) => {               // bilinear sample
+    let [px, py] = worldPxZ(lat, lon); px -= ox + 0.5; py -= oy + 0.5;
+    const x0 = Math.max(0, Math.min(w - 2, Math.floor(px))), y0 = Math.max(0, Math.min(h - 2, Math.floor(py)));
+    const fx = px - x0, fy = py - y0, i = y0 * w + x0;
+    return (H[i] * (1 - fx) + H[i + 1] * fx) * (1 - fy) + (H[i + w] * (1 - fx) + H[i + w + 1] * fx) * fy;   // raw metres
+  };
+}
+
+// Measure how far the volcano itself extends, from a coarse terrain sample. From the summit, cast rays
+// outwards and stop each one where the edifice ends: at the coast, where the flank flattens into a
+// plain, or where the ground starts climbing again (the next hill or volcano). The block is then sized
+// to the typical ray length, so a small island volcano gets a small, detailed block and a large
+// stratovolcano a large one.
+function measureEdifice(s) {
+  let c = { x: 0, z: 0, y: -Infinity };
+  for (let z = -2000; z <= 2000; z += 100) for (let x = -2000; x <= 2000; x += 100) {
+    if (x * x + z * z > 4e6) continue;
+    const y = s(...toLatLon(x, z)); if (y > c.y) c = { x, y, z };
+  }
+  const RMAX = 26000, STEP = 150, BACK = Math.round(1200 / STEP), RAYS = 36, ends = [];
+  for (let k = 0; k < RAYS; k++) {
+    const a = k / RAYS * 2 * Math.PI, dx = Math.sin(a), dz = -Math.cos(a), prof = [c.y];
+    let minY = c.y, minR = 0, end = null;
+    for (let r = STEP; r <= RMAX && end == null; r += STEP) {
+      const y = s(...toLatLon(c.x + dx * r, c.z + dz * r));
+      prof.push(y);
+      if (!SUBMARINE && y <= 0.5) end = r;                                              // reached the sea
+      else if (y < minY) { minY = y; minR = r; }
+      // climbing the next hill (ignored within 3.5 km, where a ray may just be crossing a summit crater or caldera)
+      else if (r > 3500 && y > minY + Math.max(30, 0.1 * (c.y - minY))) end = minR;
+      // flattened out: the last ~1.2 km is far gentler than the average slope from the summit
+      // (relative, so the gentle flanks of shield volcanoes don't count as "flat")
+      if (end == null && prof.length > BACK && r > 3500) {   // beyond any summit crater/caldera floor
+        const local = (prof[prof.length - 1 - BACK] - y) / (STEP * BACK), avg = (c.y - y) / r;
+        if (c.y - y > 100 && local < Math.max(0.008, 0.25 * avg)) end = r;
+      }
+    }
+    ends.push(end ?? minR);
+  }
+  ends.sort((p, q) => p - q);
+  return { radius: ends[Math.floor(RAYS * 0.6)], rays: ends };   // 60th percentile: robust to long valleys
+}
+
+// ---------------------------------------------------------------- shaders
+const NOISE = /* glsl */`
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+    return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+  // anti-aliased line at integer values of k, width in screen pixels
+  float aaLine(float k, float wPx){ float d = abs(fract(k - 0.5) - 0.5); float fw = max(fwidth(k), 1e-5);
+    float hw = 0.5 * wPx * fw; return 1.0 - smoothstep(hw - 0.5*fw, hw + 0.5*fw, d); }
+  // pencil hatching with constant on-screen spacing: levels double/halve seamlessly
+  float hatch(vec2 p, float ang, float spacingPx, float wPx){
+    vec2 dir = vec2(cos(ang), sin(ang));
+    float mpp = max(length(fwidth(p)) * 0.7071, 1e-3);
+    float l = log2(spacingPx * mpp); float fl = floor(l); float f = l - fl;
+    float s0 = exp2(fl);
+    vec2 q = p + (vec2(noise(p / 420.0), noise(p / 420.0 + 17.0)) - 0.5) * 3.0 * s0;   // hand wobble
+    float k = dot(q, dir) / s0;
+    float line = aaLine(k, wPx);
+    float odd = mod(floor(k + 0.5), 2.0);
+    float gap = step(0.18, noise(vec2(k * 0.5, dot(q, vec2(-dir.y, dir.x)) / (s0 * 22.0))));  // broken strokes
+    return line * mix(1.0, 1.0 - f, odd) * mix(0.35, 1.0, gap);
+  }
+`;
+const COLORS = /* glsl */`
+  const vec3 PAPER = vec3(0.953, 0.933, 0.886);
+  const vec3 GRAPHITE = vec3(0.29, 0.29, 0.31);
+  const vec3 INK = vec3(0.137, 0.125, 0.11);
+  const vec3 RED = vec3(0.72, 0.25, 0.18);
+  const vec3 BLUE = vec3(0.24, 0.42, 0.56);
+  const vec3 SEA = vec3(0.62, 0.74, 0.82);
+`;
+
+const terrainMat = new THREE.ShaderMaterial({
+  extensions: { derivatives: true },
+  uniforms: {
+    uSun: { value: new THREE.Vector3() }, uExag: { value: 1.5 }, uInterval: { value: 50 },
+    uVent: { value: new THREE.Vector2() }, uVentR: { value: 250 }, uActive: { value: active ? 1 : 0 },
+    uFocusR: { value: HALF * 1.2 }, uScale: { value: 1 },
+    uClipZ: { value: 1e9 },          // everything south of this is hidden (animated during view transitions)
+    uUnder: { value: 0 }, uSeaDepth: { value: 1000 },   // submarine volcano: tint the sea floor by depth
+  },
+  vertexShader: /* glsl */`
+    attribute float aWater;
+    uniform float uExag;
+    varying vec3 vWorld; varying vec3 vN; varying float vElev; varying float vWater; varying vec2 vXZ;
+    void main(){
+      vElev = position.y; vWater = aWater; vXZ = position.xz;
+      vN = normalize(vec3(normal.x, normal.y / uExag, normal.z));
+      vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uSun; uniform float uInterval; uniform vec2 uVent; uniform float uVentR; uniform float uActive; uniform float uFocusR; uniform float uScale;
+    uniform float uClipZ; uniform float uUnder; uniform float uSeaDepth;
+    varying vec3 vWorld; varying vec3 vN; varying float vElev; varying float vWater; varying vec2 vXZ;
+    ${NOISE} ${COLORS}
+    void main(){
+      if (vXZ.y > uClipZ) discard;
+      vec3 n = normalize(vN);
+      float diff = max(dot(n, uSun), 0.0);
+      float slope = 1.0 - n.y;
+      float tone = clamp(1.05 - diff * 1.25 + slope * 0.35, 0.0, 1.0);
+      vec2 p = vXZ;
+
+      // graphite hatching in three tonal layers
+      // natural light: soft graphite wash (smudged pencil) from a Lambert + sky term ...
+      float sky = 0.5 + 0.5 * n.y;
+      float lum = clamp(0.18 + 0.72 * diff + 0.22 * sky, 0.0, 1.0);
+      float wash = smoothstep(0.22, 0.95, 1.0 - lum);
+      wash *= 0.85 + 0.3 * (noise(gl_FragCoord.xy / 3.0) - 0.5);           // paper tooth
+      // ... and sparse hatching reserved for the real shadows
+      float h1 = hatch(p, 0.80, 5.5, mix(0.6, 1.0, tone)) * smoothstep(0.55, 0.7, tone);
+      float h2 = hatch(p, -0.55, 6.5, 0.8) * smoothstep(0.78, 0.92, tone);
+      float shade = max(h1, h2 * 0.8);
+      float grain = 0.65 + 0.35 * hash(floor(gl_FragCoord.xy));
+      shade *= grain * 0.75;
+
+      // silhouette pen line where the surface turns edge-on to the viewer
+      vec3 viewDir = normalize(cameraPosition - vWorld);
+      float facing = abs(dot(normalize(vec3(n.x, n.y, n.z)), viewDir));
+      float sil = smoothstep(0.1, 0.03, facing);
+
+      // pen contours, index contour every 5th
+      float c1 = vElev / uInterval, c5 = vElev / (uInterval * 5.0);
+      float minor = aaLine(c1, 0.75) * (1.0 - smoothstep(0.2, 0.55, fwidth(c1)));
+      float major = aaLine(c5, 1.5) * (1.0 - smoothstep(0.25, 0.6, fwidth(c5)));
+      float contour = max(minor * 0.3, major * 0.62);
+
+      // focus: full detail around the volcano, looser and lighter towards the block edges
+      float focus = mix(1.0, 0.45, smoothstep(uFocusR * 0.35, uFocusR, length(vXZ - uVent)));
+
+      vec3 col = PAPER;
+      float water = smoothstep(0.45, 0.55, vWater);
+      col = mix(col, GRAPHITE, wash * 0.62 * mix(0.7, 1.0, focus) * (1.0 - water));
+      col = mix(col, GRAPHITE, shade * 0.85 * focus * (1.0 - water));
+      col = mix(col, INK, max(contour * mix(0.5, 1.0, focus), sil * 0.55 * focus) * (1.0 - water));
+
+      // water: blue pencil ripple dashes and a shoreline
+      float rip = hatch(p, 0.0, 8.0, 0.8) * step(0.56, noise(p / (vec2(260.0, 70.0) * max(uScale, 0.15))));
+      col = mix(col, BLUE, rip * 0.55 * water);
+      float shore = 1.0 - smoothstep(0.0, fwidth(vWater) * 1.6, abs(vWater - 0.5));
+      col = mix(col, BLUE, shore * 0.9);
+
+      // active vent: red pencil
+      if (uActive > 0.5) {
+        float d = length(vXZ - uVent);
+        float inside = 1.0 - smoothstep(uVentR * 0.92, uVentR, d);
+        float redH = hatch(p, 0.35, 3.2, 1.1);
+        col = mix(col, RED, inside * (0.35 + 0.55 * redH));
+        float ring = 1.0 - smoothstep(0.0, fwidth(d) * 1.8, abs(d - uVentR));
+        col = mix(col, RED, ring);
+      }
+      // under the sea: a blue wash that deepens with depth
+      if (uUnder > 0.5 && vElev < 0.0) col = mix(col, SEA, 0.16 + 0.34 * clamp(-vElev / uSeaDepth, 0.0, 1.0));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+
+const wallUniforms = {
+  uSun: terrainMat.uniforms.uSun, uExag: terrainMat.uniforms.uExag, uBase: { value: -4000 },
+  uVentU: { value: 0 }, uVentTop: { value: 2600 }, uScale: terrainMat.uniforms.uScale, uClipZ: terrainMat.uniforms.uClipZ,
+};
+const makeWallMat = (isCut, normal) => new THREE.ShaderMaterial({
+  extensions: { derivatives: true }, side: THREE.DoubleSide,
+  // uFade: 0 = blank paper face, 1 = fully drawn (used to draw the cut face in and out)
+  uniforms: Object.assign({ uCut: { value: isCut ? 1 : 0 }, uNormal: { value: normal }, uFade: { value: 1 } }, wallUniforms),
+  vertexShader: /* glsl */`
+    attribute float aTop; attribute float aU;
+    varying float vTop; varying float vU; varying float vY; varying float vZ;
+    void main(){ vTop = aTop; vU = aU; vY = position.y; vZ = position.z;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform float uCut; uniform vec3 uNormal; uniform vec3 uSun; uniform float uBase; uniform float uExag;
+    uniform float uVentU; uniform float uVentTop; uniform float uScale; uniform float uClipZ; uniform float uFade;
+    varying float vTop; varying float vU; varying float vY; varying float vZ;
+    ${NOISE} ${COLORS}
+    void main(){
+      if (vZ > uClipZ + 1.0) discard;
+      vec2 q = vec2(vU, vY * uExag);              // wall plane, in on-screen proportions
+      float depth = vTop - vY;
+      // strata: gently undulating bedding, every third one dashed
+      float sc = max(uScale, 0.08);                 // block size relative to a 22 km block
+      float wob = (noise(vec2(vU / (2600.0 * sc), 3.1)) - 0.5) * 420.0 * sc + (noise(vec2(vU / (700.0 * sc), 7.7)) - 0.5) * 70.0 * sc;
+      float sp = 480.0 * sc;                         // bedding spacing
+      float k = (vY + wob) / sp + (noise(vec2(vU / (1500.0 * sc), floor((vY + wob) / sp))) - 0.5) * 0.25;
+      float layer = floor(k);
+      float strata = aaLine(k, 0.9) * (1.0 - smoothstep(0.3, 0.6, fwidth(k)));
+      float dash = step(0.32, fract(vU / ((110.0 + 60.0 * hash(vec2(layer, 1.0))) * sc)));
+      strata *= mix(1.0, dash, step(2.5, mod(layer, 3.0) + 0.5) );
+      // soil / regolith stipple just under the surface
+      vec2 cell = floor(gl_FragCoord.xy / 3.0);
+      float stip = step(0.86, hash(cell)) * (1.0 - smoothstep(60.0 * sc, 160.0 * sc, depth));
+      // side shading: walls turned away from the sun get a light diagonal hatch
+      float away = 1.0 - max(dot(uNormal, uSun), 0.0);
+      float sh = hatch(q, 0.8, 6.0, 0.8) * smoothstep(0.55, 0.9, away) * 0.6;
+
+      float ink = max(strata * 0.55, max(stip * 0.7, sh * 0.8));
+
+      // feeder conduit on the cutaway face (schematic), from the crater floor to the base of the block
+      float magma = 0.0, outline = 0.0;
+      if (uCut > 0.5) {
+        float t = clamp((uVentTop - vY) / (uVentTop - uBase), 0.0, 1.0);
+        float halfW = mix(60.0, 150.0, t) * max(sc, 0.25);
+        float dx = abs(vU - uVentU);
+        magma = step(dx, halfW) * step(vY, vTop);
+        float fwU = max(fwidth(vU), 1e-3);
+        outline = (1.0 - smoothstep(0.0, 1.6 * fwU, abs(dx - halfW))) * step(vY, vTop - 10.0);
+      }
+      ink *= 1.0 - magma;
+
+      // block edges: top profile and base line in ink
+      float fwY = max(fwidth(vY), 1e-3);
+      float topLine = 1.0 - smoothstep(1.0, 2.2, depth / fwY);
+      float baseLine = 1.0 - smoothstep(1.0, 2.2, (vY - uBase) / fwY);
+
+      vec3 col = PAPER;
+      col = mix(col, GRAPHITE, ink * (0.6 + 0.4 * hash(floor(gl_FragCoord.xy))));
+      col = mix(col, RED, magma * (0.28 + 0.6 * hatch(q, 0.35, 3.5, 1.1)));
+      col = mix(col, RED, outline);
+      col = mix(PAPER, col, uFade);                  // drawing the face in/out; its frame stays inked
+      col = mix(col, INK, max(topLine, baseLine));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+
+// ---------------------------------------------------------------- geometry
+let sample, vent, ventTop, baseElev, summit, relief = 1000;
+let labelObjs = [];
+
+function buildTerrain(zMax) {
+  const nz = Math.max(2, Math.round(N * (zMax + HALF) / (2 * HALF)));
+  const geo = new THREE.PlaneGeometry(2 * HALF, zMax + HALF, N - 1, nz - 1);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0, (zMax - HALF) / 2);
+  const pos = geo.attributes.position;
+  const elev = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const [la, lo] = toLatLon(pos.getX(i), pos.getZ(i));
+    elev[i] = sample(la, lo);
+    pos.setY(i, elev[i]);
+  }
+  // water: perfectly flat neighbourhoods (lakes are flattened in the DEM)
+  // the flat window must span ≥ ~250 m whatever the block size, or flat lava fields read as lakes
+  const water = new Float32Array(pos.count), R = Math.max(2, Math.ceil(125 / (2 * HALF / N)));
+  for (let j = 0; j < nz; j++) for (let i = 0; i < N; i++) {
+    let mn = Infinity, mx = -Infinity;
+    for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) {
+      const jj = Math.min(nz - 1, Math.max(0, j + dj)), ii = Math.min(N - 1, Math.max(0, i + di));
+      const e = elev[jj * N + ii]; if (e < mn) mn = e; if (e > mx) mx = e;
+    }
+    water[j * N + i] = !SUBMARINE && ((mx - mn < 1.2 && mn > -5 && elev[j * N + i] < summit.y - Math.max(40, 0.2 * relief)) || elev[j * N + i] <= 0.5) ? 1 : 0;
+  }
+  geo.setAttribute('aWater', new THREE.BufferAttribute(water, 1));
+  geo.computeVertexNormals();
+  return { geo, nz, elev };
+}
+
+// ---- the sea, for submarine volcanoes: a translucent surface and water column, drawn like a textbook diagram
+const waterWallMat = new THREE.ShaderMaterial({
+  extensions: { derivatives: true }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uClipZ: terrainMat.uniforms.uClipZ, uSp: { value: 300 } },
+  vertexShader: /* glsl */`
+    attribute float aU; varying float vY; varying float vZ; varying float vU;
+    void main(){ vY = position.y; vZ = position.z; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform float uClipZ; uniform float uSp;
+    varying float vY; varying float vZ; varying float vU;
+    ${NOISE} ${COLORS}
+    void main(){
+      if (vZ > uClipZ + 1.0) discard;
+      // faint broken horizontal strokes through the water, and an inked sea-level line on top
+      float k = vY / uSp;
+      float lines = aaLine(k, 0.7) * step(0.45, noise(vec2(vU / (uSp * 2.5), floor(k + 0.5)))) * (1.0 - smoothstep(0.3, 0.6, fwidth(k)));
+      float surf = 1.0 - smoothstep(1.0, 2.2, abs(vY) / max(fwidth(vY), 1e-3));
+      vec3 col = mix(SEA, BLUE, max(lines * 0.5, surf));
+      gl_FragColor = vec4(col, max(0.32 + 0.3 * lines, surf * 0.95));
+    }`,
+});
+const seaSurfaceMat = new THREE.ShaderMaterial({
+  extensions: { derivatives: true }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uClipZ: terrainMat.uniforms.uClipZ, uScale: terrainMat.uniforms.uScale },
+  vertexShader: /* glsl */`
+    varying vec2 vXZ;
+    void main(){ vXZ = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform float uClipZ; uniform float uScale;
+    varying vec2 vXZ;
+    ${NOISE} ${COLORS}
+    void main(){
+      if (vXZ.y > uClipZ) discard;
+      vec2 p = vXZ;
+      float rip = hatch(p, 0.0, 9.0, 0.8) * step(0.6, noise(p / (vec2(260.0, 70.0) * max(uScale, 0.15))));
+      gl_FragColor = vec4(mix(SEA, BLUE, rip * 0.7), 0.14 + rip * 0.4);
+    }`,
+});
+// water column along one edge: from the sea floor (where it's below sea level) up to sea level
+function waterStrip(points) {
+  const n = points.length, pos = new Float32Array(n * 2 * 3), u = new Float32Array(n * 2), idx = [];
+  points.forEach((p, i) => {
+    pos.set([p.x, Math.min(p.y, 0), p.z, p.x, 0, p.z], i * 6);
+    u[i * 2] = u[i * 2 + 1] = p.u;
+    if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aU', new THREE.BufferAttribute(u, 1));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, waterWallMat); m.renderOrder = 2;
+  return m;
+}
+
+function wallStrip(points, isCut, normal) {
+  // points: [{x, z, y, u}] along the edge; strip down to base
+  const n = points.length, pos = new Float32Array(n * 2 * 3), top = new Float32Array(n * 2), u = new Float32Array(n * 2), idx = [];
+  points.forEach((p, i) => {
+    pos.set([p.x, p.y, p.z, p.x, baseElev, p.z], i * 6);
+    top[i * 2] = top[i * 2 + 1] = p.y; u[i * 2] = u[i * 2 + 1] = p.u;
+    if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aTop', new THREE.BufferAttribute(top, 1));
+  g.setAttribute('aU', new THREE.BufferAttribute(u, 1));
+  g.setIndex(idx);
+  return new THREE.Mesh(g, makeWallMat(isCut, normal));
+}
+
+// The full block and the cutaway are each built once and then shown/hidden, so switching is instant.
+const parts = {};          // { full: Group, cut: Group }
+let viewCut = false;
+// world-space clip used while slicing between the views (lines and sprites use three's clipping;
+// the terrain and wall shaders read the same value from uClipZ)
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e9);
+renderer.localClippingEnabled = true;
+function setClip(z) { clipPlane.constant = z; terrainMat.uniforms.uClipZ.value = z; }
+// CSS2DRenderer ignores parent visibility, so set it on every label's children
+function updateLabels(zMax, cut) {
+  labelObjs.forEach(o => { const vis = o.userData.z <= zMax + 1 && (!o.userData.cutOnly || cut); o.traverse(c => { c.visible = vis; }); });
+}
+function showBlock(cut) {
+  viewCut = cut;
+  const key = cut ? 'cut' : 'full';
+  if (!parts[key]) parts[key] = buildBlock(cut);
+  Object.entries(parts).forEach(([k, g]) => { g.visible = k === key; });
+  updateLabels(cut ? vent.z : HALF, cut);
+}
+
+function buildBlock(cut) {
+  const part = new THREE.Group();
+  block.add(part);
+  const walls = [];
+  const zMax = cut ? vent.z : HALF;
+  const { geo, nz, elev } = buildTerrain(zMax);
+  part.add(new THREE.Mesh(geo, terrainMat));
+
+  const P = (i, j) => { const k = j * N + i, pa = geo.attributes.position; return { x: pa.getX(k), y: elev[k], z: pa.getZ(k) }; };
+  const north = [], south = [], west = [], east = [];
+  for (let i = 0; i < N; i++) { north.push({ ...P(i, 0), u: P(i, 0).x }); south.push({ ...P(i, nz - 1), u: P(i, nz - 1).x }); }
+  for (let j = 0; j < nz; j++) { west.push({ ...P(0, j), u: P(0, j).z }); east.push({ ...P(N - 1, j), u: P(N - 1, j).z }); }
+  walls.push(wallStrip(north, false, new THREE.Vector3(0, 0, -1)));
+  walls.push(wallStrip(south, cut, new THREE.Vector3(0, 0, 1)));
+  walls.push(wallStrip(west, false, new THREE.Vector3(-1, 0, 0)));
+  walls.push(wallStrip(east, false, new THREE.Vector3(1, 0, 0)));
+  walls.forEach(w => part.add(w));
+  part.userData.face = walls[1].material;   // the south face (the cut face in the cutaway)
+
+  if (UNDERWATER) {                          // the sea: surface at sea level plus the water column on each side
+    const sg0 = new THREE.PlaneGeometry(2 * HALF, zMax + HALF, 1, 1);
+    sg0.rotateX(-Math.PI / 2); sg0.translate(0, 0, (zMax - HALF) / 2);
+    const sea = new THREE.Mesh(sg0, seaSurfaceMat); sea.renderOrder = 3;
+    part.add(sea);
+    [north, south, west, east].forEach(edge => part.add(waterStrip(edge)));
+  }
+
+  // ink corner verticals + base rectangle
+  const c = [P(0, 0), P(N - 1, 0), P(N - 1, nz - 1), P(0, nz - 1)];
+  const seg = [];
+  c.forEach((p, i) => { const q = c[(i + 1) % 4]; seg.push(p.x, p.y, p.z, p.x, baseElev, p.z, p.x, baseElev, p.z, q.x, baseElev, q.z); });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+  part.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x23201c, clippingPlanes: [clipPlane] })));
+
+  // scale bar under the front edge (in its own group so it can travel with the cut while slicing)
+  const bar = new THREE.Group(); part.add(bar); part.userData.bar = bar;
+  // a round step (…, 500 m, 1, 2, 5, 10 km) giving ~7 divisions across the block
+  const raw = 2 * HALF / 7, pow = 10 ** Math.floor(Math.log10(raw)), m = raw / pow;
+  const step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * pow;
+  const sb = [], z = zMax + 900 * SC, y = baseElev, x0 = -HALF;
+  for (let x = x0; x <= HALF + 1; x += step) sb.push(x, y, z, x, y, z + 700 * SC);
+  sb.push(x0, y, z + 350 * SC, HALF, y, z + 350 * SC);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sb, 3));
+  bar.add(new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: 0x23201c })));
+  for (let x = x0; !EMBED && x <= HALF + 1; x += step) {
+    // drawn in WebGL (not HTML) so the model hides the numbers like it hides the axis
+    const km = (x - x0) / 1000, txt = step < 1000 ? km.toFixed(1).replace(/\.0$/, '') : String(Math.round(km));
+    const o = textSprite(`${txt}${x + step > HALF + 1 ? ' km' : ''}`); o.position.set(x, y, z + 1500 * SC); bar.add(o); scaleLabels.push(o);
+  }
+  return part;
+}
+let scaleLabels = [];
+
+// Small depth-tested text label: a sprite with the text drawn to a canvas.
+function textSprite(text) {
+  const px = 44, pad = 8, cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const font = `500 ${px}px "Instrument Sans", system-ui, sans-serif`;
+  ctx.font = font;
+  cv.width = Math.ceil(ctx.measureText(text).width) + pad * 2; cv.height = px + pad * 2;
+  ctx.font = font; ctx.fillStyle = '#2e2a24'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, cv.width / 2, cv.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
+  const h = HALF * 0.032;                     // world height of the text, metres
+  s.userData.size = [h * cv.width / cv.height, h];
+  s.scale.set(s.userData.size[0], s.userData.size[1] / block.scale.y, 1);   // undo the block's vertical exaggeration
+  return s;
+}
+
+function label(html, cls = '') {
+  const d = document.createElement('div'); d.className = 'lbl ' + cls; d.innerHTML = html;
+  return new CSS2DObject(d);
+}
+function leaderLabel(html, x, z, y, height, cls, opts = {}) {
+  const g = new THREE.Group();
+  const lean = (opts.left ? -1 : 1) * height * (opts.lean ?? 0.25);
+  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x + lean, y + height, z)]);
+  g.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: cls === 'red' ? 0xb8402f : 0x23201c })));
+  const o = label(html, cls); o.position.set(x + lean, y + height, z); o.center.set(opts.left ? 1.04 : -0.04, 0.5);
+  g.add(o);
+  g.userData = { z, ...opts };
+  block.add(g); labelObjs.push(g);
+  return g;
+}
+
+// ---------------------------------------------------------------- go
+async function init() {
+  try { await document.fonts.load('500 44px "Instrument Sans"'); } catch (e) { /* fall back to system font */ }
+  try {
+    // 1. coarse look (zoom 10, ~120 m/px). It sizes the block to the edifice, and it also supplies the sea
+    //    floor: the terrain tiles only carry ocean depths up to zoom 10 (deeper zooms read 0 m at sea).
+    const coarse = await loadDEM(10, Math.max(26000, KM_PARAM || 0), 'Finding the volcano…');
+    // Is it really underwater? A summit below sea level isn't enough (Dallol sits in a dry depression),
+    // so also require the GVP description to say so, or deep water close by.
+    let nearMin = Infinity;
+    for (let r = 2000; r <= 10000; r += 2000) for (let a = 0; a < 2 * Math.PI; a += Math.PI / 8)
+      nearMin = Math.min(nearMin, coarse(...toLatLon(Math.sin(a) * r, -Math.cos(a) * r)));
+    UNDERWATER = SUBMARINE && (/submarine|seamount|beneath the sea|under ?water/i.test(`${V.desc || ''} ${V.name}`) || nearMin < -300);
+    if (!KM_PARAM) {
+      const { radius } = measureEdifice(coarse);
+      const type = V.type || '';
+      const wide = /caldera|field|complex|shield/i.test(type) ? 1.3 : 1;          // broad forms need more context
+      // a caldera is a depression, so its rim isn't found by walking downhill: show at least a 24 km square
+      const floorHalf = /caldera/i.test(type) ? 12000 : 2500;
+      HALF = Math.round(Math.min(22000, Math.max(floorHalf, radius * 1.6 * wide)) / 100) * 100;
+    }
+    SC = HALF / 22000;
+    // 2. detailed terrain: pick the tile zoom so a grid cell is covered by ~2 DEM pixels
+    const cell = 2 * HALF / N, mpp0 = 156543.03 * Math.cos(V.lat * Math.PI / 180);
+    DEM_Z = Math.max(10, Math.min(14, Math.ceil(Math.log2(mpp0 / cell)) + 1));
+    applyScale();
+    document.body.dataset.block = `half-width ${HALF} m, terrain zoom ${DEM_Z}`;   // for inspection
+    const fine = await loadDEM(DEM_Z, HALF, 'Surveying the terrain…');
+    sample = (lat, lon) => {
+      let e = fine(lat, lon);
+      if (DEM_Z > 10 && Math.abs(e) < 0.01) { const c = coarse(lat, lon); if (c < -1) e = c; }   // fill in the sea floor
+      // land volcanoes: the sea is drawn as a flat water surface; below-sea-level volcanoes keep the true floor
+      return SUBMARINE ? e : Math.max(e, 0);
+    };
+  }
+  catch (e) { $('loadMsg').textContent = 'Could not load the elevation tiles.'; return; }
+
+  // find the summit/crater near the GVP point: highest ground nearby, crater centre = centroid of the rim zone
+  const SR = Math.min(2500, HALF * 0.45), sstep = Math.max(10, SR / 60);
+  let best = { y: -Infinity };
+  for (let z = -SR; z <= SR; z += sstep) for (let x = -SR; x <= SR; x += sstep) {
+    if (x * x + z * z > SR * SR) continue;
+    const y = sample(...toLatLon(x, z)); if (y > best.y) best = { x, y, z };
+  }
+  // If the highest point is at the edge of the search area, the ground is still climbing: we're on the flank
+  // of something bigger (e.g. Kilauea on Mauna Loa). Then trust the GVP coordinates for the summit/vent.
+  const onFlank = Math.hypot(best.x, best.z) > 0.85 * SR;
+  if (onFlank) best = { x: 0, z: 0, y: sample(lat0, lon0) };
+  summit = best;
+
+  // relief within the block (sets the plinth depth, contour interval, rim and lake tests)
+  let minE = Infinity;
+  const mstep = HALF / 44;
+  for (let z = -HALF; z <= HALF; z += mstep) for (let x = -HALF; x <= HALF; x += mstep) minE = Math.min(minE, sample(...toLatLon(x, z)));
+  relief = summit.y - minE;
+  if (UNDERWATER) {
+    terrainMat.uniforms.uUnder.value = 1;
+    terrainMat.uniforms.uSeaDepth.value = Math.max(50, -minE);
+    waterWallMat.uniforms.uSp.value = Math.max(15, -minE / 6);   // ~6 strokes through the water column
+    $('legWater').textContent = 'sea (translucent)';
+  }
+
+  const CW = Math.min(800, HALF * 0.2), cstep = Math.max(5, CW / 40), rim = Math.min(90, Math.max(15, relief * 0.12));
+  let sx = 0, sz = 0, sn = 0;
+  for (let z = -CW; z <= CW; z += cstep) for (let x = -CW; x <= CW; x += cstep) {
+    const X = summit.x + x, Z = summit.z + z, y = sample(...toLatLon(X, Z));
+    if (y > summit.y - rim) { sx += X; sz += Z; sn++; }
+  }
+  vent = onFlank || !sn ? { x: summit.x, z: summit.z } : { x: sx / sn, z: sz / sn };
+  ventTop = sample(...toLatLon(vent.x, vent.z));
+
+  // a shallow plinth: deep enough to read as a block and to show the conduit, no more
+  const floor0 = Math.min(0, minE);
+  baseElev = floor0 - Math.max(HALF * 0.025, 0.28 * (summit.y - floor0));
+  // contour interval to suit the relief (fewer lines on big volcanoes)
+  const ci = relief > 1500 ? 100 : relief > 600 ? 50 : relief > 200 ? 20 : 10;
+  if (![...$('interval').options].some(o => +o.value === ci)) $('interval').add(new Option(`every ${ci} m`, ci), 0);
+  $('interval').value = ci; $('interval').dispatchEvent(new Event('change'));
+  wallUniforms.uBase.value = baseElev;
+  terrainMat.uniforms.uVent.value.set(vent.x, vent.z);
+
+  // labels (none in the small preview)
+  if (!EMBED) leaderLabel(`${V.name}<small>${Math.round(summit.y).toLocaleString()} m (DEM) · ${V.elev?.toLocaleString()} m (GVP)</small>`,
+    summit.x, summit.z, summit.y, 2600 * SC, 'big', { lean: 0.35 });
+  if (active && !EMBED) leaderLabel(`active summit vent<small>erupted ${V.lastYear}</small>`, vent.x, vent.z, ventTop, 1300 * SC, 'red', { left: true, lean: 0.9 });
+  if (!EMBED) leaderLabel('feeder conduit<small>schematic</small>', vent.x + Math.max(40, 260 * SC), vent.z, (ventTop + baseElev) / 2, 0, 'red', { cutOnly: true });
+  VOLC.forEach(o => {
+    if (o.id === V.id || EMBED) return;
+    const [x, z] = toXZ(o.lat, o.lon);
+    if (Math.abs(x) > HALF * 0.95 || Math.abs(z) > HALF * 0.95) return;
+    const y = sample(o.lat, o.lon);
+    leaderLabel(`${o.name}<small>${o.type || ''}</small>`, x, z, y, 700 * SC, 'small');
+  });
+
+  wallUniforms.uVentU.value = vent.x;      // conduit position on the cutaway face
+  wallUniforms.uVentTop.value = ventTop;
+  showBlock(false);
+  setTimeout(() => { buildBlockIfNeeded('cut'); setViewMode(viewMode); }, 50);   // build the cutaway just after first paint
+  setSun(+$('sunAz').value);
+  setExag(+$('exag').value);
+
+  const d = HALF * (EMBED ? 2.6 : 2.9);
+  camera.position.set(d * 0.36, d * 0.6, d * 0.9);
+  controls.target.set(HALF * 0.05, baseElev * 0.6, HALF * (EMBED ? 0.05 : 0.22));
+  controls.autoRotate = $('spin').checked && !SHOT;   // slow rotation is on by default (not for stills)
+  if (SHOT) {
+    // a centred, slightly closer framing with a touch more relief, and no scale bar
+    setExag(1.8);
+    parts.full.userData.bar.visible = false;
+    const ds = HALF * 3.3;
+    controls.target.set(vent.x * 0.5, 0, vent.z * 0.5 + HALF * 0.12);
+    camera.position.set(controls.target.x + ds * 0.36, ds * 0.52, controls.target.z + ds * 0.86);
+    controls.update();
+    // export the current view as an image on the paper colour, at the given size (social preview)
+    window.__capture = (w = 1200, h = 630, type = 'image/jpeg', q = 0.86) => {
+      renderer.render(scene, camera);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#f3eee2'; x.fillRect(0, 0, w, h);
+      x.drawImage(renderer.domElement, 0, 0, w, h);
+      return c.toDataURL(type, q);
+    };
+    document.body.dataset.ready = '1';
+  }
+  controls.update();
+  $('loading').classList.add('done');
+  animate();
+}
+
+// Sizes that depend on the block size (set once HALF is known)
+function applyScale() {
+  terrainMat.uniforms.uScale.value = SC;
+  terrainMat.uniforms.uFocusR.value = HALF * 1.2;
+  terrainMat.uniforms.uVentR.value = Math.max(60, 250 * SC);
+  controls.minDistance = HALF * 0.15;
+  controls.maxDistance = HALF * 10;
+}
+
+function setSun(az) {
+  const a = az * Math.PI / 180, alt = 38 * Math.PI / 180;
+  terrainMat.uniforms.uSun.value.set(Math.sin(a) * Math.cos(alt), Math.sin(alt), -Math.cos(a) * Math.cos(alt)).normalize();
+  $('sunOut').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8];
+}
+function setExag(e) {
+  block.scale.y = e; terrainMat.uniforms.uExag.value = e; $('exagOut').textContent = `×${e.toFixed(1)}`;
+  scaleLabels.forEach(s => s.scale.set(s.userData.size[0], s.userData.size[1] / e, 1));
+}
+
+$('exag').oninput = e => setExag(+e.target.value);
+$('sunAz').oninput = e => setSun(+e.target.value);
+$('interval').onchange = e => { const v = +e.target.value; terrainMat.uniforms.uInterval.value = v; $('legInt').textContent = v; $('legIdx').textContent = v * 5; };
+// View: full block, cutaway section, or alternating between the two every few seconds
+const CYCLE_MS = 10000, SLICE_MS = 1600, FACE_MS = 500;
+let viewMode = SHOT ? 'full' : 'cycle', cycleTimer = null;
+// Seamless transitions: the camera never moves and rotation carries on.
+//  full -> cut: a cut sweeps from the front edge back to the crater, then the cut face draws itself in.
+//  cut -> full: the cut face fades back to blank paper, then the block grows forward to its full size.
+let steps = [], step = null;               // queued animation steps, run from the render loop
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+// The moving cut: a blank, ink-framed section wall that follows the clip, its top traced along the real
+// terrain profile at that position each frame (the elevation sampler is fast enough for 512 points).
+let cap = null;
+function makeCap() {
+  const pos = new Float32Array(N * 2 * 3), top = new Float32Array(N * 2), u = new Float32Array(N * 2), idx = [];
+  for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aTop', new THREE.BufferAttribute(top, 1));
+  g.setAttribute('aU', new THREE.BufferAttribute(u, 1));
+  g.setIndex(idx);
+  cap = new THREE.Mesh(g, makeWallMat(false, new THREE.Vector3(0, 0, 1)));
+  cap.material.uniforms.uFade.value = 0;   // blank paper with an inked frame
+  cap.frustumCulled = false; cap.visible = false;
+  block.add(cap);
+}
+function placeCap(z) {
+  const g = cap.geometry, pos = g.attributes.position.array, top = g.attributes.aTop.array, u = g.attributes.aU.array;
+  for (let i = 0; i < N; i++) {
+    const x = -HALF + 2 * HALF * i / (N - 1), y = sample(...toLatLon(x, z));
+    pos.set([x, y, z, x, baseElev, z], i * 6);
+    top[i * 2] = top[i * 2 + 1] = y; u[i * 2] = u[i * 2 + 1] = x;
+  }
+  g.attributes.position.needsUpdate = g.attributes.aTop.needsUpdate = g.attributes.aU.needsUpdate = true;
+}
+function sliceStep(from, to) {             // sweep the cut (clip, cap, scale bar and labels) from one z to another
+  return { dur: SLICE_MS, run: t => {
+    const z = from + (to - from) * ease(t);
+    setClip(z); placeCap(z);
+    parts.full.userData.bar.position.z = z - HALF;
+    updateLabels(z, false);
+  } };
+}
+function fadeStep(mat, from, to) {         // draw a face in (0 -> 1) or clear it back to paper (1 -> 0)
+  return { dur: FACE_MS, run: t => { mat.uniforms.uFade.value = from + (to - from) * ease(t); } };
+}
+const actionStep = fn => ({ dur: 0, run: fn });
+function transitionTo(cut) {
+  // queued behind any transition still running; decided when its turn comes
+  steps.push(actionStep(() => {
+    if (cut === viewCut) return;
+    buildBlockIfNeeded('full'); buildBlockIfNeeded('cut');
+    if (!cap) makeCap();
+    const cutFace = parts.cut.userData.face, fullFace = parts.full.userData.face, bar = parts.full.userData.bar;
+    if (cut) steps.unshift(
+      fadeStep(fullFace, 1, 0),                                            // clear the front face
+      actionStep(() => { placeCap(HALF); cap.visible = true; cutFace.uniforms.uFade.value = 0; }),
+      sliceStep(HALF, vent.z),                                             // cut back to the crater
+      actionStep(() => { cap.visible = false; showBlock(true); setClip(1e9); bar.position.z = 0; fullFace.uniforms.uFade.value = 1; }),
+      fadeStep(cutFace, 0, 1),                                             // draw the section in
+    );
+    else steps.unshift(
+      actionStep(() => updateLabels(vent.z, false)),                       // the conduit label goes with the drawing
+      fadeStep(cutFace, 1, 0),                                             // clear the section
+      actionStep(() => { setClip(vent.z); placeCap(vent.z); cap.visible = true; bar.position.z = vent.z - HALF;
+                         fullFace.uniforms.uFade.value = 0; showBlock(false); updateLabels(vent.z, false); }),
+      sliceStep(vent.z, HALF),                                             // grow back to the front edge
+      actionStep(() => { cap.visible = false; setClip(1e9); bar.position.z = 0; cutFace.uniforms.uFade.value = 1; }),
+      fadeStep(fullFace, 0, 1),                                            // draw the front face back in
+    );
+  }));
+}
+function runSteps(now) {
+  while (true) {
+    if (!step) { if (!steps.length) return; step = steps.shift(); step.t0 = now; }
+    const t = step.dur ? Math.min(1, (now - step.t0) / step.dur) : 1;
+    step.run(t);
+    if (t < 1) return;
+    step = null;
+  }
+}
+function buildBlockIfNeeded(key) { if (!parts[key]) { parts[key] = buildBlock(key === 'cut'); parts[key].visible = viewCut === (key === 'cut'); } }
+function setViewMode(mode) {
+  viewMode = mode;
+  document.querySelectorAll('#viewMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  clearInterval(cycleTimer); cycleTimer = null;
+  if (!vent) return;                                   // terrain not ready yet; init applies the mode
+  if (mode === 'cycle') cycleTimer = setInterval(() => { if (!step && !steps.length) transitionTo(!viewCut); }, CYCLE_MS);
+  // (a mode clicked mid-transition simply queues behind it)
+  else transitionTo(mode === 'cut');
+}
+document.querySelectorAll('#viewMode button').forEach(b => b.onclick = () => setViewMode(b.dataset.mode));
+$('spin').onchange = e => { controls.autoRotate = e.target.checked; };
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+});
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  runSteps(now ?? performance.now());
+  controls.update();
+  $('northRot').style.transform = `rotate(${controls.getAzimuthalAngle()}rad)`;
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+if (!V) $('loadMsg').textContent = 'Volcano not found. Use ?v=<GVP volcano number>.';
+else init();
+</script>
+</body>
+</html>

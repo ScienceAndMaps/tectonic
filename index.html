@@ -256,6 +256,8 @@
 <body>
 <div id="app">
   <aside id="left" class="side left">
+    <!-- phones: start put away before the first paint, so the panel doesn't flash open while the page loads -->
+    <script>if (matchMedia('(max-width: 820px)').matches) document.currentScript.parentNode.classList.add('collapsed');</script>
     <div class="side-clip"><div class="side-inner">
       <h1>Global Tectonic Activity</h1>
       <div class="sub">Explore recent global tectonic events with 3D volcanic terrain sketches.
@@ -702,22 +704,24 @@
   // Hover: the same name flag the selected volcano gets, in the same place (skipped if it's already flagged)
   const hoverFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2500, icon: flagIcon('') });
   function showHover(v) {
-    if (v.id === openId) return;
+    if (v.id === openId && !$('right').classList.contains('collapsed')) return;   // already labelled
     hoverFlag.setLatLng(markers.get(v.id).getLatLng()).setIcon(flagIcon(`<div class="vflag">${esc(v.name)}</div>`)).addTo(map);
   }
   function hideHover() { map.removeLayer(hoverFlag); }
   const selFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2000, icon: flagIcon('') });
   function updateFlags(sel) {
     const same = mostRecent && sel && sel.id === mostRecent.id;
+    // with the volcano panel put away, only the ring stays on the map (the name shows again on hover)
+    const labelled = !$('right').classList.contains('collapsed');
     // the latest-eruption flag only shows while that volcano is the one selected
     if (latestFlag) {
-      if (same) latestFlag.setIcon(flagIcon(`<div class="vflag latest" title="Latest global eruption"><span class="nm">${esc(mostRecent.name)} · </span>Latest eruption<small> · ${esc(shortDate(latestDate(mostRecent)))}</small></div>`)).addTo(map);
+      if (same && labelled) latestFlag.setIcon(flagIcon(`<div class="vflag latest" title="Latest global eruption"><span class="nm">${esc(mostRecent.name)} · </span>Latest eruption<small> · ${esc(shortDate(latestDate(mostRecent)))}</small></div>`)).addTo(map);
       else map.removeLayer(latestFlag);
     }
     if (!sel) { map.removeLayer(selFlag); return; }
     if (!selWrap) { track(selFlag, sel.lat, sel.lon); selWrap = wrapped[wrapped.length - 1]; }
     selWrap.lat = sel.lat; selWrap.lon = sel.lon;
-    selFlag.setLatLng([sel.lat, wrapLng(sel.lon)]).setIcon(flagIcon(`<div class="vring"></div>${same ? '' : `<div class="vflag">${esc(sel.name)}</div>`}`)).addTo(map);
+    selFlag.setLatLng([sel.lat, wrapLng(sel.lon)]).setIcon(flagIcon(`<div class="vring"></div>${same || !labelled ? '' : `<div class="vflag">${esc(sel.name)}</div>`}`)).addTo(map);
   }
 
   function volcFilter(v) {
@@ -809,6 +813,7 @@
       // stop the 3D preview while hidden; rebuild it when shown again
       if (collapsed) { const f = $('detail').querySelector('iframe'); if (f) f.src = 'about:blank'; }
       else if (openId) renderDetail(VOLC.find(v => v.id === openId));
+      if (openId) updateFlags(VOLC.find(v => v.id === openId));
     }
   }
   $('leftToggle').onclick = () => setCollapsed('left', !$('left').classList.contains('collapsed'));
@@ -877,7 +882,7 @@
     $('viewerFrame').src = 'about:blank';
     const v = VOLC.find(x => x.id === openId);
     if (v) setUrl(v, false);
-    if (v && !$('right').classList.contains('collapsed')) renderDetail(v);           // restart the preview
+    setCollapsed('right', true);   // back to the map itself; the volcano keeps its ring
   }
   $('viewerClose').onclick = closeViewer;
   $('viewerShare').innerHTML = `${SHARE_ICON}Share`;

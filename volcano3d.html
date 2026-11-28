@@ -878,7 +878,7 @@ async function init() {
       x.drawImage(renderer.domElement, 0, 0, w, h);
       return c.toDataURL(type, q);
     };
-    // "Story" image: the full block and the cutaway side by side, with an inked arrow between them.
+    // "Story" image: the full block and the cutaway side by side.
     // Each half is rendered at its own size, so neither block is cropped.
     window.__captureStory = (w = 1200, h = 630, type = 'image/jpeg', q = 0.86, dist = 4.3) => {
       buildBlockIfNeeded('cut');
@@ -898,11 +898,6 @@ async function init() {
         renderer.render(scene, camera);
         x.drawImage(renderer.domElement, 0, 0, half, h, i * half, 0, half, h);
       });
-      // a hand-inked arrow from the full block to the cutaway
-      x.strokeStyle = '#2e2a24'; x.lineWidth = 2.2; x.lineCap = 'round'; x.lineJoin = 'round';
-      const ay = h * 0.47, ax0 = half * 1.035, ax1 = half * 1.17;   // in the gap between the two blocks
-      x.beginPath(); x.moveTo(ax0, ay + 2); x.quadraticCurveTo(half, ay - 5, ax1, ay); x.stroke();
-      x.beginPath(); x.moveTo(ax1 - 11, ay - 8); x.lineTo(ax1, ay); x.lineTo(ax1 - 10, ay + 9); x.stroke();
       // restore the live view
       showBlock(false);
       renderer.setPixelRatio(keepPR); renderer.setSize(innerWidth, innerHeight);

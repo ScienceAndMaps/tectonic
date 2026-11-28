@@ -42,7 +42,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
-    font: 12.75px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+    font: 13px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
   /* paper grain over everything (multiplied, so the map reads as printed on paper) */
   /* (plain alpha, not mix-blend-mode: blending forced a full-screen re-composite on every map frame) */
   body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2000;
@@ -71,8 +71,9 @@
   .left .dock-toggle { right: -20px; border-left: none; border-radius: 0 5px 5px 0; }
   .right .dock-toggle { left: -20px; border-right: none; border-radius: 5px 0 0 5px; }
 
-  h1 { font-family: var(--display); font-size: 21px; font-weight: 650; line-height: 1.05; margin: 0; letter-spacing: -.6px; }
-  .sub { color: var(--ink-2); margin: 5px 0 14px; font-size: 12.5px; }
+  /* desktop type, shared by both panels: titles 24px, text 13px, notes 12.5px, small labels 11.5px */
+  h1 { font-family: var(--display); font-size: 24px; font-weight: 650; line-height: 1.05; margin: 0; letter-spacing: -.6px; }
+  .sub { color: var(--ink-2); margin: 5px 0 14px; font-size: 13px; }
   .gh { display: inline-flex; align-items: center; gap: 4px; margin-left: 5px; color: var(--ink); font-weight: 500;
     text-decoration: none; white-space: nowrap; position: relative; top: 2px; }
   .gh svg { position: relative; top: -.5px; }
@@ -80,7 +81,7 @@
 
   section { border-top: 1px solid var(--rule); padding: 12px 0 6px; }
   section > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  section > header label { text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: 11px;
+  section > header label { text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: 11.5px;
     display: flex; gap: 8px; align-items: center; cursor: pointer; }
   .row { display: flex; gap: 10px; align-items: center; margin: 5px 0; }
   .row > span:first-child { color: var(--faint); min-width: 62px; }
@@ -100,10 +101,10 @@
   input[type=range]:hover::-webkit-slider-thumb { background: #4f4a42; }
   input[type=range]:hover::-moz-range-thumb { background: #4f4a42; }
   input[type=checkbox] { accent-color: var(--red); width: 14px; height: 14px; margin: 0; }
-  .note { color: var(--faint); font-size: 12px; margin: 4px 0 6px; line-height: 1.4; }
+  .note { color: var(--faint); font-size: 12.5px; margin: 4px 0 6px; line-height: 1.4; }
   .status { color: var(--faint); font-size: 11.5px; }
   .status.err { color: var(--red); }
-  .key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0; font-size: 12px; color: var(--ink-2); }
+  .key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0; font-size: 12.5px; color: var(--ink-2); }
   .key span { display: inline-flex; align-items: center; gap: 5px; }
   .status.count { margin: 2px 0 0 72px; }
   /* volcanic ash: a soft grey-brown cloud (see the #ashCloud filter) */
@@ -123,8 +124,9 @@
   .results li.none { color: var(--faint); cursor: default; background: none; }
   .datebar { display: flex; gap: 6px; align-items: center; flex: 1; }
   .datebar input { flex: 1; }
-  .credits { color: var(--faint); font-size: 11px; margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 10px; line-height: 1.5; }
+  .credits { color: var(--faint); font-size: 11.5px; margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 10px; line-height: 1.5; }
   .credits a { color: var(--ink-2); }
+  .credits p { margin: 8px 0 0; }
 
   /* volcano markers: inked triangles */
   .vmark { display: block; overflow: visible; }
@@ -152,7 +154,7 @@
 
   /* right panel: volcano details */
   .v-head { padding: 22px 20px 4px; }
-  .v-head h2 { margin: 0; font-family: var(--display); font-size: 28px; font-weight: 650; line-height: 1.02; letter-spacing: -.7px; }
+  .v-head h2 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 650; line-height: 1.05; letter-spacing: -.6px; }   /* same as the menu title */
   .v-head .latest { color: var(--red); font-weight: 600; font-size: 13px; margin-top: 6px; }
   .v-head .where { color: var(--ink-2); margin-top: 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
   .sketch { margin: 12px 14px 4px; border: 1px solid var(--rule); background: var(--paper); }
@@ -163,7 +165,7 @@
     padding: 10px 12px; border-top: 1px solid var(--rule); text-decoration: none; color: var(--ink);
     background: var(--paper-2); transition: background .15s; }
   .sketch .open3d:hover { background: #e2d9c6; }
-  .sketch .open3d b { display: block; font-size: 14.5px; font-weight: 600; }
+  .sketch .open3d b { display: block; font-size: 14px; font-weight: 600; }
   .sketch .open3d span { display: block; color: var(--faint); font-size: 11.5px; }
   .sketch .open3d .go { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
     border: 1.3px solid var(--red); color: var(--red); transition: background .15s, color .15s; }
@@ -175,7 +177,7 @@
   .sketch .expand .ico { width: 11px; height: 11px; flex: none; }
   .sketch .expand:hover { background: var(--paper); color: var(--ink); border-color: var(--ink-2); }
   .v-body { padding: 8px 20px 20px; }
-  .v-body dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 6px 0 14px; font-size: 12.5px; }
+  .v-body dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 6px 0 14px; font-size: 13px; }
   .v-body dt { color: var(--faint); }
   .v-body dd { margin: 0; }
   .v-body p { margin: 0 0 10px; }
@@ -183,7 +185,7 @@
   .more { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 3px 10px; font-size: 12px; color: var(--ink-2); }
   .more .chev { transition: transform .2s; display: inline-block; }
   .more[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .desc { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin: 0 0 6px !important; }
+  .desc { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 0 0 6px !important; }
   .desc.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
     -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
   .empty { padding: 28px 20px; color: var(--faint); }
@@ -397,7 +399,7 @@
         <a href="https://aviationweather.gov" target="_blank" rel="noopener">Aviation Weather Center</a> ·
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
-        Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.
+        <p>Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>

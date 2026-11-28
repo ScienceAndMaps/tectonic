@@ -224,20 +224,23 @@
   /* phones and small tablets: both panels float over the map; the left one starts hidden (see MOBILE in the script) */
   .side-close { display: none; }
   @media (max-width: 820px) {
-    .side.left { --w: min(50vw, 400px); position: absolute; top: 0; bottom: 0; left: 0; }
-    .left .side-inner { padding: 18px 12px 22px; font-size: 11.75px; }   /* a touch smaller at half the screen */
-    .left h1 { font-size: 19px; }
-    .left .sub { font-size: 11.5px; }
-    .left .gh { display: flex; width: max-content; margin: 4px 0 0; top: 0; }   /* GitHub link on its own line */
-    .left .note, .left .key { font-size: 11px; }
-    .left .status { font-size: 10.5px; }
+    .side.left { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; left: 0; }
+    .left .side-inner { padding: 16px 11px 20px; font-size: 11px; }   /* smaller at half the screen */
+    .left h1 { font-size: 17.5px; }
+    .left .sub { font-size: 10.75px; }
+    /* GitHub link on its own line, flush with the text above */
+    .left .gh { display: flex; width: max-content; margin: 4px 0 0; padding: 0; top: 0; }
+    .left .note, .left .key { font-size: 10.5px; }
+    .left .status { font-size: 10px; }
+    .left section > header label { font-size: 10.5px; }
+    .left .credits { font-size: 10px; }
     /* status text (e.g. the earthquake update time) goes under its heading rather than squeezed beside it */
     .left section > header { flex-wrap: wrap; }
     .left section > header .status { flex-basis: 100%; margin-top: 2px; }
     .left .row { flex-wrap: wrap; gap: 2px 8px; }
-    .left .row > span:first-child { min-width: 0; flex-basis: 100%; font-size: 11px; }   /* label above its control */
+    .left .row > span:first-child { min-width: 0; flex-basis: 100%; font-size: 10.5px; }   /* label above its control */
     .left select, .left input[type=text], .left .datebar { flex: 1 1 100%; }
-    .side.right { --w: min(50vw, 400px); position: absolute; top: 0; bottom: 0; right: 0; }
+    .side.right { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; right: 0; }
     /* an × in each panel's top corner, outside the scrolling content so it stays in view */
     .side-close { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
       width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #c9c1b2;
@@ -693,10 +696,7 @@
     const k = statusOf(v), s = STATUS[k], w = s.size, h = w * 0.9;
     const icon = L.divIcon({ className: '', html: triSVG(k), iconSize: [w, h], iconAnchor: [w / 2, h * 0.7] });
     const m = L.marker([v.lat, v.lon], { icon, riseOnHover: true, zIndexOffset: { now: 400, decade: 300, recent: 200, old: 100, unknown: 0 }[k] });
-    m.on('click', () => {
-      openVolcano(v);
-      if (isMobile()) map.panTo(aimFor(m.getLatLng(), map.getZoom()));   // keep it visible beside the panel
-    });
+    m.on('click', () => pickOnMap(v, m.getLatLng()));
     m.on('mouseover', () => showHover(v)).on('mouseout', hideHover);
     track(m, v.lat, v.lon);
     markers.set(v.id, m);
@@ -708,7 +708,7 @@
   const shortDate = s => { const [y, m, d] = s.split('-'); return [d && +d, m && MONTHS[+m - 1].slice(0, 3), y].filter(Boolean).join(' '); };
   const flagIcon = html => L.divIcon({ className: '', html, iconSize: [0, 0] });
   const latestFlag = mostRecent && track(L.marker([mostRecent.lat, mostRecent.lon], { keyboard: false, zIndexOffset: 3000, icon: flagIcon('') })
-    .on('click', () => openVolcano(mostRecent)), mostRecent.lat, mostRecent.lon).addTo(map);
+    .on('click', e => pickOnMap(mostRecent, e.target.getLatLng())), mostRecent.lat, mostRecent.lon).addTo(map);
   let selWrap = null;   // tracking entry for the selection flag, retargeted on each selection
   // Hover: the same name flag the selected volcano gets, in the same place (skipped if it's already flagged)
   const hoverFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2500, icon: flagIcon('') });
@@ -974,8 +974,20 @@
   // volcano panel covers the right of the screen, so aim half a panel's width further right.
   function aimFor(latlng, zoom) {
     if (!isMobile()) return latlng;
-    const panel = Math.min(innerWidth * 0.5, 400);
+    const panel = Math.min(innerWidth * 0.55, 440);   // the phone panel width (see the CSS)
     return map.unproject(map.project(latlng, zoom).add([panel / 2, 0]), zoom);
+  }
+  // A volcano tapped on the map: open it and centre it in the part of the map still visible beside the panel.
+  // On computers the docked panel narrows the map as it slides open, so wait for it to settle first.
+  function pickOnMap(v, latlng) {
+    const wasClosed = $('right').classList.contains('collapsed');
+    openVolcano(v);
+    if (isMobile() || !wasClosed) { map.panTo(aimFor(latlng, map.getZoom())); return; }
+    let done = false;
+    const settle = () => { if (done) return; done = true; $('right').removeEventListener('transitionend', settle);
+      map.invalidateSize({ pan: false }); map.panTo(latlng); };
+    $('right').addEventListener('transitionend', settle);
+    setTimeout(settle, 700);   // in case the transition event never comes
   }
   function openVolcano(v) {
     if (!v) return;

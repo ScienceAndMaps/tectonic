@@ -57,10 +57,14 @@ jobs:
 
       - name: Commit the new data
         run: |
+          # the map's data, plus the CSV copies if the repository keeps them (data/raw is never saved)
           git add data/volcanoes.js data/ash.js
+          for f in data/volcanoes_all.csv data/volcanoes_active.csv; do
+            git ls-files --error-unmatch "$f" > /dev/null 2>&1 && git add "$f"
+          done
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update volcano data'
-          git pull --rebase
+          git pull --rebase --autostash   # take in anything saved meanwhile (e.g. by the ash job)
           git push

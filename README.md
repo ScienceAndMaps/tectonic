@@ -4,10 +4,10 @@
 
 [**Open the site →**](https://scienceandmaps.github.io/tectonic/)
 
-![Hand-drawn 3D block diagrams of Villarrica volcano, Chile: the full terrain and a cutaway through the crater](social-preview.jpg)
+![Hand-drawn 3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red](og_preview.jpg)
 
 Global Tectonic Activity is an interactive map of the world's volcanoes, set alongside live earthquakes and volcanic
-gas. Every volcano can be opened as a 3D terrain sketch: a block diagram drawn in pencil and pen from real elevation
+ash clouds. Every volcano can be opened as a 3D terrain sketch: a block diagram drawn in pencil and pen from real elevation
 data, in the style of a geology field notebook or textbook illustration.
 
 ## What it shows

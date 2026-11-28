@@ -4,7 +4,7 @@
 //  - basemap and terrain tiles (Esri, AWS Terrain Tiles) and plate boundaries: cache first, capped in size
 //  - live data (USGS earthquakes, NASA SO2): always from the network
 // Bump VERSION when the list of app files changes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP = `tectonic-app-${VERSION}`, LIBS = 'tectonic-libs', TILES = 'tectonic-tiles';
 const APP_FILES = ['./', 'index.html', 'volcano3d.html', 'data/volcanoes.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png'];

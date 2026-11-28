@@ -153,10 +153,13 @@
   .sketch .open3d b { display: block; font-size: 14.5px; font-weight: 600; }
   .sketch .open3d span { display: block; color: var(--faint); font-size: 11.5px; }
   .sketch .open3d .go { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    border: 1.3px solid var(--red); color: var(--red); font-size: 15px; transition: background .15s, color .15s; }
+    border: 1.3px solid var(--red); color: var(--red); transition: background .15s, color .15s; }
+  .sketch .open3d .go .ico { width: 13px; height: 13px; }
   .sketch .open3d:hover .go { background: var(--red); color: #fff; }
   .sketch .expand { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 9px; border-radius: 12px;
-    border: 1px solid #c9c1b2; background: rgba(243, 238, 226, .92); color: var(--ink-2); font-size: 11.5px; font-weight: 500; }
+    border: 1px solid #c9c1b2; background: rgba(243, 238, 226, .92); color: var(--ink-2); font-size: 11.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; line-height: 1.3; }
+  .sketch .expand .ico { width: 11px; height: 11px; flex: none; }
   .sketch .expand:hover { background: var(--paper); color: var(--ink); border-color: var(--ink-2); }
   .v-body { padding: 8px 20px 20px; }
   .v-body dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 6px 0 14px; font-size: 12.5px; }
@@ -219,19 +222,29 @@
   .paper-labels { opacity: .8; }
 
   /* phones and small tablets: both panels float over the map; the left one starts hidden (see MOBILE in the script) */
+  .side-close { display: none; }
   @media (max-width: 820px) {
     .side.left { --w: min(300px, 84vw); position: absolute; top: 0; bottom: 0; left: 0; }
-    .side.right { --w: 50vw; position: absolute; top: 0; bottom: 0; right: 0; }
+    .side.right { --w: min(50vw, 400px); position: absolute; top: 0; bottom: 0; right: 0; }
+    /* an × in each panel's top corner, outside the scrolling content so it stays in view */
+    .side-close { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
+      width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #c9c1b2;
+      background: rgba(243, 238, 226, .95); color: var(--ink-2); font: 300 20px/1 var(--sans); }
+    .side.collapsed .side-close { display: none; }
+    .left h1 { padding-right: 34px; }
     .v-head { padding: 16px 14px 4px; }
-    .v-head h2 { font-size: 22px; }
+    .v-head h2 { font-size: 22px; padding-right: 30px; }
+    .v-head { display: flex; flex-direction: column; align-items: flex-start; }
+    .v-head .share { position: static; margin-top: 8px; order: 9; }   /* under the name, leaving the corner for the × */
+    /* zoom buttons: top left, sliding across with the menu when it opens */
+    .leaflet-top.leaflet-left { transition: transform .28s ease; }
+    body.left-open .leaflet-top.leaflet-left { transform: translateX(min(300px, 84vw)); }
     .v-body { padding: 8px 14px 18px; }
     .sketch { margin: 10px 10px 4px; }
     .sketch iframe { height: 210px; }
     /* facts: label above value, as two columns are too narrow at half the screen */
     .v-body dl { grid-template-columns: 1fr; gap: 0; }
     .v-body dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
-    /* the zoom buttons sit under the left menu, so only show them while it's tucked away */
-    body.left-open .leaflet-control-zoom { display: none; }
     .vflag.latest .nm { display: none; }   /* the name is in the panel; keep the flag narrow enough for the map strip */
   }
 </style>
@@ -324,6 +337,7 @@
         Volcano records last fetched from the Smithsonian on <span id="vDate"></span>.
       </div>
     </div></div>
+    <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
     <button class="dock-toggle" id="leftToggle" title="Hide panel" aria-label="Hide left panel">‹</button>
   </aside>
 
@@ -331,6 +345,7 @@
 
   <aside id="right" class="side right">
     <div class="side-clip"><div class="side-inner" id="detail"><div class="empty">Click a volcano on the map to see its 3D sketch and details.</div></div></div>
+    <button class="side-close" id="rightClose" aria-label="Close the volcano panel">×</button>
     <button class="dock-toggle" id="rightToggle" title="Hide panel" aria-label="Hide right panel">›</button>
   </aside>
 </div>
@@ -772,10 +787,13 @@
   setInterval(loadQuakes, 5 * 60 * 1000);
 
   // ---------- Docked panels ----------
+  const isMobile = () => matchMedia('(max-width: 820px)').matches;
   function setCollapsed(side, collapsed) {
     const el = $(side), btn = $(side + 'Toggle');
     el.classList.toggle('collapsed', collapsed);
     if (side === 'left') document.body.classList.toggle('left-open', !collapsed);
+    // phones: the panels float over the map, so only one is open at a time
+    if (!collapsed && isMobile()) { const other = side === 'left' ? 'right' : 'left'; if (!$(other).classList.contains('collapsed')) setCollapsed(other, true); }
     const arrows = side === 'left' ? ['›', '‹'] : ['‹', '›'];
     btn.textContent = collapsed ? arrows[0] : arrows[1];
     btn.title = collapsed ? 'Show panel' : 'Hide panel';
@@ -787,6 +805,10 @@
   }
   $('leftToggle').onclick = () => setCollapsed('left', !$('left').classList.contains('collapsed'));
   $('rightToggle').onclick = () => setCollapsed('right', !$('right').classList.contains('collapsed'));
+  $('leftClose').onclick = () => setCollapsed('left', true);
+  $('rightClose').onclick = () => setCollapsed('right', true);
+  // phones: tapping the map (not a volcano) puts both panels away
+  map.on('click', () => { if (isMobile()) { setCollapsed('left', true); setCollapsed('right', true); } });
   // keep the map filling the space as the panels slide in and out
   new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('map'));
   // on phones the layer menu starts tucked away, leaving the map and the volcano panel
@@ -795,22 +817,14 @@
   setCollapsed('left', MOBILE);
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
   // ---------- Shareable links ----------
-  // The address always reflects what's open: ?v=<GVP number>, plus &3d=1 while the 3D viewer is open.
-  // Shared links always use the public address (even from a local copy or the installed app), in one form:
-  // https://scienceandmaps.github.io/tectonic/?v=<GVP number>[&3d=1]
+  // Links name the volcano: https://scienceandmaps.github.io/tectonic/?v=villarrica, plus &3d=1 while the 3D
+  // viewer is open. The names are unique (see Get-Volcanoes.ps1). Shared links always use the public address,
+  // even from a local copy or the installed app.
   const SITE = 'https://scienceandmaps.github.io/tectonic/';
-  function linkFor(base, v, with3d) {
-    const u = new URL(base);
-    u.search = '';
-    u.searchParams.set('v', v.id);
-    if (with3d) u.searchParams.set('3d', '1');
-    return u.toString();
-  }
+  const APP_BASE = location.origin + location.pathname.replace(/[^/]*$/, '');   // folder this page lives in
+  const linkFor = (base, v, with3d) => `${base}?v=${encodeURIComponent(v.slug || v.id)}${with3d ? '&3d=1' : ''}`;
   const shareUrl = (v, with3d) => linkFor(SITE, v, with3d);
-  // the address bar follows the same pattern on whatever server this is (index.html dropped, so it stays tidy)
-  function setUrl(v, with3d) {
-    history.replaceState(null, '', linkFor(location.origin + location.pathname.replace(/index\.html$/, ''), v, with3d));
-  }
+  function setUrl(v, with3d) { history.replaceState(null, '', linkFor(APP_BASE, v, with3d)); }
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
@@ -825,7 +839,17 @@
     try { await navigator.clipboard.writeText(url); toast('Link copied'); }
     catch (e) { prompt('Copy this link:', url); }
   }
-  const SHARE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.5M4.8 4.7 8 1.5l3.2 3.2M3 7.5H2.5v7h11v-7H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // drawn icons (the ⤢ text symbol rendered small and off-centre on phones)
+  const EXPAND_ICON = '<svg class="ico" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // a line under "Explore the 3D sketch" about this particular volcano
+  function sketchLine(v) {
+    const kind = (v.type || 'volcano').replace(/\((es|s)\)$/i, '').trim().toLowerCase();
+    const a = /^[aeiou]/.test(kind) ? 'An' : 'A';
+    if (v.elev == null) return `${a} ${kind}, with a cutaway through the crater`;
+    if (v.elev < 0) return `${a} ${kind} ${Math.abs(v.elev).toLocaleString()} m below the sea surface, in section`;
+    return `${a} ${kind} rising to ${v.elev.toLocaleString()} m, with a cutaway through the crater`;
+  }
+  const SHARE_ICON ='<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.5M4.8 4.7 8 1.5l3.2 3.2M3 7.5H2.5v7h11v-7H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- Full 3D viewer overlay ----------
   const viewerOpen = () => $('viewer').classList.contains('open');
@@ -879,11 +903,11 @@
         <div class="where">${esc(v.type || 'Volcano')} · ${esc(v.country)}</div>
       </div>
       <div class="sketch">
-        <button class="expand" id="expand3d" title="Open the full 3D sketch">⤢ Full screen</button>
+        <button class="expand" id="expand3d" title="Open the full 3D sketch">${EXPAND_ICON}Full screen</button>
         <iframe src="${url3d}&embed=1" title="3D sketch of ${esc(v.name)}"></iframe>
         <a class="open3d" id="open3d" href="${url3d}" target="_blank" rel="noopener">
-          <div><b>Explore the 3D sketch</b><span>Orbit · cutaway section · sun &amp; exaggeration</span></div>
-          <span class="go">⤢</span>
+          <div><b>Explore the 3D sketch</b><span>${esc(sketchLine(v))}</span></div>
+          <span class="go">${EXPAND_ICON}</span>
         </a>
       </div>
       <div class="v-body">
@@ -933,17 +957,22 @@
 
   // Start with the volcano named in the link (?v=<GVP number>, plus &3d=1 to open its 3D viewer),
   // otherwise with the most recent eruption in the dataset.
+  // Accepts ?v=<name> (or an older ?v=<number>), and &3d=1 (or #3d) to open the viewer.
   const qs = new URLSearchParams(location.search);
-  const wanted = (qs.get('v') || '').trim().replace(/^0+(?=\d)/, '');          // tolerate stray spaces / leading zeros
-  const linked = VOLC.find(v => v.id === wanted || v.id.replace(/^0+(?=\d)/, '') === wanted);
-  const open3d = /^(1|true|yes)$/i.test(qs.get('3d') || '');
+  const wanted = (qs.get('v') || '').trim().toLowerCase().replace(/^0+(?=\d)/, '');
+  const linked = wanted ? VOLC.find(v => v.slug === wanted || v.id === wanted || v.id.replace(/^0+(?=\d)/, '') === wanted) : null;
+  const open3d = /^#3d$/i.test(location.hash) || /^(1|true|yes)$/i.test(qs.get('3d') || '');
   const first = linked || mostRecent;
   if (first) {
     if (linked && !volcFilter(linked)) { $('vSince').value = 'all'; renderVolcanoes(); }   // make sure its marker shows
-    map.setView([first.lat, first.lon], linked ? 6 : 4);
+    // Start on the whole world, then glide in to the volcano, so it's obvious which one is being shown.
+    // (On phones the volcano panel covers the right half, so aim to put the volcano in the middle of the rest.)
+    const zoom = linked ? 6 : 5;
+    map.setView([first.lat, first.lon], 2, { animate: false });
     openVolcano(first);
-    // on phones the volcano panel covers the right half, so centre the volcano in the half left visible
-    if (MOBILE) map.panBy([innerWidth * 0.25, 0], { animate: false });
+    let aim = L.latLng(first.lat, first.lon);
+    if (MOBILE) aim = map.unproject(map.project(aim, zoom).add([innerWidth * 0.25, 0]), zoom);
+    setTimeout(() => map.flyTo(aim, zoom, { duration: 2.2 }), 700);
     if (linked && open3d) openViewer(linked);
   }
 

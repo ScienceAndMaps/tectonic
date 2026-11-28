@@ -49,10 +49,21 @@
   .cartouche dt { color: var(--faint); }
   .cartouche dd { margin: 0; font-weight: 500; }
 
-  .controls { position: fixed; left: 26px; bottom: 22px; z-index: 4; font-size: 13.5px;
-    background: rgba(243, 238, 226, .9); padding: 10px 14px 9px; border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
+  /* view options: above everything else (labels, legend, title); folds to a small "View options" button,
+     with a plain × in its corner when open. Starts open on desktop, closed on phones. */
+  .controls { position: fixed; left: 26px; bottom: 22px; z-index: 20; font-size: 13.5px; padding: 0;
+    background: rgba(243, 238, 226, .95); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
+  .controls.open { padding: 12px 38px 9px 14px; }
+  .controls > :not(.opts-toggle) { display: none; }
+  .controls.open > label, .controls.open > .seg-row { display: flex; }
+  .controls.open > .back { display: block; }
+  body.modal .controls.open > .back { display: none; }         /* over the map, the map's × closes it */
+  .opts-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; background: none;
+    font: 500 13px "Instrument Sans", system-ui, sans-serif; color: var(--ink-2); cursor: pointer; }
+  .controls.open .opts-toggle { position: absolute; top: 3px; right: 3px; padding: 2px 8px; font: 300 22px/1 "Instrument Sans", sans-serif; }
+  .opts-toggle:hover { color: var(--ink); }
   .controls label { display: flex; align-items: center; gap: 10px; margin: 3px 0; cursor: pointer; }
-  .controls label > span:first-child { min-width: 152px; }
+  .controls label > span:first-child { min-width: 92px; }
   /* sliders: a fine grey rule with a short upright line as the handle */
   .controls input[type=range] { -webkit-appearance: none; appearance: none; width: 120px; height: 16px; margin: 0; background: transparent; cursor: pointer; }
   .controls input[type=range]::-webkit-slider-runnable-track { height: 1.5px; background: #bdb5a7; border-radius: 1px; }
@@ -66,7 +77,7 @@
   .controls output { min-width: 34px; display: inline-block; font-variant-numeric: tabular-nums; }
   .controls a { color: var(--ink); }
   .seg-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
-  .seg-row > span { min-width: 152px; }
+  .seg-row > span { min-width: 92px; }
   .seg { display: inline-flex; border: 1px solid #c9c1b2; border-radius: 4px; overflow: hidden; }
   .seg button { font: inherit; font-size: 12.5px; padding: 2px 9px; border: none; background: transparent; color: var(--faint); cursor: pointer; }
   .seg button + button { border-left: 1px solid #d6cfc1; }
@@ -87,9 +98,6 @@
   #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5;
     font-size: 17px; background: var(--paper); transition: opacity .8s; color: var(--ink-2); }
 
-  /* view-options button: only used on small screens, where the controls fold away */
-  .opts-toggle { display: none; }
-
   /* phones: compact title, no facts table or legend, controls behind an "Options" button, smaller labels */
   @media (max-width: 600px) {
     /* the title sits in a paper box like the options panel, so the sketch passing behind it doesn't hurt it */
@@ -102,17 +110,16 @@
     /* north arrow: top right, outside the title box (under the × when opened over the map) */
     .north { width: 30px; height: 40px; top: 14px; right: 14px; }
     html body.modal .north { top: 64px; right: 18px; }          /* (more specific than the desktop modal rule) */
-    .legend { display: none; }
-    .controls { left: 10px; right: auto; bottom: 10px; padding: 0; font-size: 13px; max-width: calc(100% - 20px); }
-    .opts-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; background: none;
-      font: 500 13px var(--sans, "Instrument Sans", sans-serif); color: var(--ink-2); cursor: pointer; }
-    .controls > :not(.opts-toggle) { display: none; }
-    .controls.open { padding: 4px 12px 10px; }
-    .controls.open > label, .controls.open > .seg-row, .controls.open > .back { display: flex; }
-    .controls.open > .back { display: block; }
-    body.modal .controls.open > .back { display: none; }       /* over the map, the map's × closes it */
-    .controls label > span:first-child, .seg-row > span { min-width: 112px; }
-    .controls input[type=range] { width: 96px; }
+    /* legend: kept, but small, in a paper box at the bottom right (hidden while the options panel is open) */
+    .legend { right: 10px; bottom: 10px; font-size: 10px; line-height: 1.5; padding: 5px 8px; z-index: 4;
+      background: rgba(243, 238, 226, .92); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
+    .legend svg { width: 26px; height: 9px; margin-left: 4px; }
+    .legend > div:last-child { display: none; }                 /* the data credit */
+    body.opts-open .legend { display: none; }
+    .controls { left: 10px; right: auto; bottom: 10px; font-size: 13px; max-width: calc(100% - 20px); }
+    .controls.open { padding: 12px 36px 10px 12px; }
+    .controls label > span:first-child, .seg-row > span { min-width: 84px; }
+    .controls input[type=range] { width: 100px; }
     .lbl { font-size: 11.5px; }
     .lbl.big { font-size: 14.5px; }
     .lbl small { font-size: 10px; }
@@ -122,6 +129,7 @@
   /* embedded preview (used by the live map) */
   body.embed .cartouche, body.embed .controls, body.embed .legend { display: none; }
   body.embed .north { width: 40px; height: 52px; top: 10px; right: 10px; }
+  body.embed .north text { display: none; }    /* just the arrow in the small preview */
   body.embed #loading { font-size: 14px; }
   body.shot .north, body.shot #labels { display: none; }
   /* opened over the map: the map's × closes it, so no back link; keep the north arrow clear of the × */
@@ -162,17 +170,17 @@
 
 <div class="controls" id="controlsBox">
   <button type="button" class="opts-toggle" id="optsToggle" aria-expanded="false">⚙ View options</button>
-  <label><span>Vertical exaggeration</span><input type="range" id="exag" min="1" max="3" step="0.1" value="1.5"><output id="exagOut">×1.5</output></label>
-  <label><span>Sun direction</span><input type="range" id="sunAz" min="0" max="360" step="5" value="315"><output id="sunOut">NW</output></label>
+  <label><span>Vertical exag.</span><input type="range" id="exag" min="1" max="3" step="0.1" value="1.5"><output id="exagOut">×1.5</output></label>
+  <label><span>Sun</span><input type="range" id="sunAz" min="0" max="360" step="5" value="315"><output id="sunOut">NW</output></label>
   <label><span>Contours</span><select id="interval"><option value="20">every 20 m</option><option value="50">every 50 m</option><option value="100" selected>every 100 m</option></select></label>
   <div class="seg-row"><span>View</span>
     <div class="seg" id="viewMode" role="group" aria-label="View">
       <button type="button" data-mode="full" aria-pressed="false">Full</button>
       <button type="button" data-mode="cut" aria-pressed="false">Cutaway</button>
-      <button type="button" data-mode="cycle" aria-pressed="true">Alternate</button>
+      <button type="button" data-mode="cycle" aria-pressed="true" title="Swap between the full block and the cutaway">Swap</button>
     </div>
   </div>
-  <label><span>Slowly rotate</span><input type="checkbox" id="spin" checked></label>
+  <label><span>Rotation</span><input type="checkbox" id="spin" checked></label>
   <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share this view</a></div>
 </div>
 
@@ -236,15 +244,13 @@ if (!active) $('legActive').style.display = 'none';
 // Sharing (standalone page only; over the map, the map's own Share button is used). The link opens the map
 // with this volcano selected and its 3D viewer open, which also carries the site's link-preview image.
 if (V) {
-  const mapUrl = new URL('./', location.href);            // the map on this server (for "back")
-  mapUrl.search = ''; mapUrl.searchParams.set('v', V.id);
-  $('backLink').href = mapUrl.toString();
+  const name = encodeURIComponent(V.slug || V.id);
+  $('backLink').href = new URL('./?v=' + name, location.href).toString();  // the map on this server (for "back")
   // shared links always use the public address, in the same form as the map's Share buttons
-  const shareUrl = new URL('https://scienceandmaps.github.io/tectonic/');
-  shareUrl.searchParams.set('v', V.id); shareUrl.searchParams.set('3d', '1');
+  const shareUrl = `https://scienceandmaps.github.io/tectonic/?v=${name}&3d=1`;
   $('shareLink').onclick = async e => {
     e.preventDefault();
-    const url = shareUrl.toString();
+    const url = shareUrl;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ url }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
@@ -694,6 +700,7 @@ function buildBlock(cut) {
 
   // scale bar under the front edge (in its own group so it can travel with the cut while slicing)
   const bar = new THREE.Group(); part.add(bar); part.userData.bar = bar;
+  bar.visible = !EMBED;                       // no scale bar in the small preview
   // a round step (…, 500 m, 1, 2, 5, 10 km) giving ~7 divisions across the block
   const raw = 2 * HALF / 7, pow = 10 ** Math.floor(Math.log10(raw)), m = raw / pow;
   const step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * pow;
@@ -1045,12 +1052,16 @@ function setViewMode(mode) {
 }
 document.querySelectorAll('#viewMode button').forEach(b => b.onclick = () => setViewMode(b.dataset.mode));
 $('spin').onchange = e => { controls.autoRotate = e.target.checked; };
-// phones: the controls fold away behind a "View options" button
-$('optsToggle').onclick = () => {
-  const open = $('controlsBox').classList.toggle('open');
+// view options: open with a × to close, or folded to a "View options" button (open by default on desktop)
+function setOptions(open) {
+  $('controlsBox').classList.toggle('open', open);
+  document.body.classList.toggle('opts-open', open);
   $('optsToggle').setAttribute('aria-expanded', open);
-  $('optsToggle').textContent = open ? '✕ Close options' : '⚙ View options';
-};
+  $('optsToggle').setAttribute('aria-label', open ? 'Close view options' : 'View options');
+  $('optsToggle').textContent = open ? '×' : '⚙ View options';
+}
+$('optsToggle').onclick = () => setOptions(!$('controlsBox').classList.contains('open'));
+setOptions(!matchMedia('(max-width: 600px)').matches);
 
 // Field of view and camera distance for a given screen aspect (width / height). The defaults suit a wide
 // desktop window; on portrait phones the block would overflow the sides and run into the title.

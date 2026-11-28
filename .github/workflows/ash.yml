@@ -1,0 +1,50 @@
+# Copies the current volcanic ash advisories (international SIGMETs for volcanic ash) from the US Aviation
+# Weather Center into data/ash.js, about every 30 minutes. The feed can't be read straight from a web page on
+# another site (it sends no CORS headers), so the map loads this copy instead. It's a script (window.ASH = ...),
+# like data/volcanoes.js, so it also loads when the page is opened straight from disk. GitHub may run scheduled
+# jobs a little late at busy times.
+name: Volcanic ash advisories
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch: {}     # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data               # shared with the volcano data job, so the two never save at the same time
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the advisories
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 --max-time 60 \
+            'https://aviationweather.gov/api/data/isigmet?format=geojson&hazard=va' -o ash.raw.json
+          # keep the previous copy unless this is a proper GeoJSON feature collection
+          jq -e '.type == "FeatureCollection" and (.features | type == "array")' ash.raw.json > /dev/null
+          jq -c --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{type, fetched: $t, features}' ash.raw.json > ash.new.json
+          # only rewrite the file when the advisories themselves changed (not just the fetch time)
+          old=$( [ -f data/ash.js ] && sed -e 's/^window\.ASH = //' -e 's/;$//' data/ash.js | jq -c .features || echo none )
+          if [ "$old" = "$(jq -c .features ash.new.json)" ]; then echo "No change."; else
+            printf 'window.ASH = %s;\n' "$(cat ash.new.json)" > data/ash.js
+          fi
+          rm -f ash.raw.json ash.new.json
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/ash.js && git ls-files --error-unmatch data/ash.js > /dev/null 2>&1; then
+            echo "Nothing to commit."; exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git add data/ash.js
+          git commit -m 'Update volcanic ash advisories'
+          git pull --rebase           # in case anything else was saved since this job started
+          git push

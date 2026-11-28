@@ -1,6 +1,6 @@
 {
-  "name": "Global Tectonic Activity",
-  "short_name": "Tectonic",
+  "name": "Tectonic 3D",
+  "short_name": "Tectonic 3D",
   "description": "Explore recent global tectonic events with 3D volcanic terrain sketches.",
   "id": "./",
   "start_url": "./",

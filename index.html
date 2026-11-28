@@ -394,9 +394,10 @@
       <div class="credits">
         Data: <a href="https://volcano.si.edu" target="_blank" rel="noopener">Global Volcanism Program, Smithsonian Institution</a> ·
         <a href="https://earthquake.usgs.gov" target="_blank" rel="noopener">USGS</a> ·
+        <a href="https://aviationweather.gov" target="_blank" rel="noopener">Aviation Weather Center</a> ·
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
-        Volcano records last fetched from the Smithsonian on <span id="vDate"></span>.
+        Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -559,7 +560,6 @@
 
   // ---------- Volcanoes ----------
   const VOLC = (window.VOLCANOES || []).filter(v => v.lat != null && v.lon != null);
-  $('vDate').textContent = window.VOLCANO_DATE || 'unknown date';
   let openId = null;
 
   const STATUS = {

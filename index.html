@@ -83,7 +83,14 @@
   select:focus, input:focus { outline: none; border-bottom-color: var(--red); }
   button { cursor: pointer; border: 1px solid rgba(22, 20, 15, .3); border-radius: 4px; padding: 0 8px; }
   button:hover { background: rgba(22, 20, 15, .06); }
-  input[type=range] { flex: 1; accent-color: var(--ink); }
+  /* sliders: a fine grey rule with a short upright line as the handle (as in the 3D viewer) */
+  input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 16px; margin: 0; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 1.5px; background: #bdb5a7; border-radius: 1px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2.5px; height: 13px; margin-top: -5.75px; background: #7a7367; border-radius: 1px; }
+  input[type=range]::-moz-range-track { height: 1.5px; background: #bdb5a7; border-radius: 1px; }
+  input[type=range]::-moz-range-thumb { width: 2.5px; height: 13px; background: #7a7367; border: none; border-radius: 1px; }
+  input[type=range]:hover::-webkit-slider-thumb { background: #4f4a42; }
+  input[type=range]:hover::-moz-range-thumb { background: #4f4a42; }
   input[type=checkbox] { accent-color: var(--red); width: 14px; height: 14px; margin: 0; }
   .note { color: var(--faint); font-size: 12px; margin: 4px 0 6px; line-height: 1.4; }
   .status { color: var(--faint); font-size: 11.5px; }
@@ -206,12 +213,15 @@
   /* phones and small tablets: both panels float over the map; the left one starts hidden (see MOBILE in the script) */
   @media (max-width: 820px) {
     .side.left { --w: min(300px, 84vw); position: absolute; top: 0; bottom: 0; left: 0; }
-    .side.right { --w: 60vw; position: absolute; top: 0; bottom: 0; right: 0; }
+    .side.right { --w: 50vw; position: absolute; top: 0; bottom: 0; right: 0; }
     .v-head { padding: 16px 14px 4px; }
     .v-head h2 { font-size: 22px; }
     .v-body { padding: 8px 14px 18px; }
     .sketch { margin: 10px 10px 4px; }
     .sketch iframe { height: 210px; }
+    /* facts: label above value, as two columns are too narrow at half the screen */
+    .v-body dl { grid-template-columns: 1fr; gap: 0; }
+    .v-body dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
     /* the zoom buttons sit under the left menu, so only show them while it's tucked away */
     body.left-open .leaflet-control-zoom { display: none; }
     .vflag.latest .nm { display: none; }   /* the name is in the panel; keep the flag narrow enough for the map strip */
@@ -915,8 +925,8 @@
     if (linked && !volcFilter(linked)) { $('vSince').value = 'all'; renderVolcanoes(); }   // make sure its marker shows
     map.setView([first.lat, first.lon], linked ? 6 : 4);
     openVolcano(first);
-    // on phones the volcano panel covers the right 60%, so centre the volcano in the strip left visible
-    if (MOBILE) map.panBy([innerWidth * 0.3, 0], { animate: false });
+    // on phones the volcano panel covers the right half, so centre the volcano in the half left visible
+    if (MOBILE) map.panBy([innerWidth * 0.25, 0], { animate: false });
     if (linked && qs.get('3d') === '1') openViewer(linked);
   }
 })();

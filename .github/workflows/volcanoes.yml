@@ -1,0 +1,44 @@
+# Refreshes the volcano records (data/volcanoes.js) from the Smithsonian Global Volcanism Program once a week,
+# by running the same script used locally (scripts/Get-Volcanoes.ps1, in PowerShell 7 on GitHub's Linux machines).
+# The script also refreshes the ash advisories. Free for public repositories.
+name: Volcano data
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'    # Mondays, 05:23 UTC (GVP publishes weekly reports on Wednesdays)
+  workflow_dispatch: {}     # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data               # shared with the ash job, so the two never save at the same time
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and rebuild the volcano data
+        shell: pwsh
+        run: ./scripts/Get-Volcanoes.ps1
+
+      - name: Check the result looks complete
+        run: |
+          size=$(stat -c %s data/volcanoes.js)
+          count=$(grep -o '"slug":' data/volcanoes.js | wc -l)
+          echo "volcanoes.js: $size bytes, $count volcanoes"
+          [ "$size" -gt 500000 ] && [ "$count" -gt 1000 ] || { echo "Looks incomplete; not saving."; exit 1; }
+
+      - name: Commit the new data
+        run: |
+          git add data/volcanoes.js data/ash.js
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update volcano data'
+          git pull --rebase
+          git push

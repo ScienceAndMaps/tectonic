@@ -479,6 +479,7 @@ const terrainMat = new THREE.ShaderMaterial({
 const wallUniforms = {
   uSun: terrainMat.uniforms.uSun, uExag: terrainMat.uniforms.uExag, uBase: { value: -4000 },
   uVentU: { value: 0 }, uVentTop: { value: 2600 }, uScale: terrainMat.uniforms.uScale, uClipZ: terrainMat.uniforms.uClipZ,
+  uEdge: { value: EMBED && !SHOT ? 0.5 : 1 },   // block outline weight: finer in the small preview
 };
 const makeWallMat = (isCut, normal) => new THREE.ShaderMaterial({
   extensions: { derivatives: true }, side: THREE.DoubleSide,
@@ -491,7 +492,7 @@ const makeWallMat = (isCut, normal) => new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */`
     uniform float uCut; uniform vec3 uNormal; uniform vec3 uSun; uniform float uBase; uniform float uExag;
-    uniform float uVentU; uniform float uVentTop; uniform float uScale; uniform float uClipZ; uniform float uFade;
+    uniform float uVentU; uniform float uVentTop; uniform float uScale; uniform float uClipZ; uniform float uFade; uniform float uEdge;
     varying float vTop; varying float vU; varying float vY; varying float vZ;
     ${NOISE} ${COLORS}
     void main(){
@@ -530,8 +531,8 @@ const makeWallMat = (isCut, normal) => new THREE.ShaderMaterial({
 
       // block edges: top profile and base line in ink
       float fwY = max(fwidth(vY), 1e-3);
-      float topLine = 1.0 - smoothstep(1.0, 2.2, depth / fwY);
-      float baseLine = 1.0 - smoothstep(1.0, 2.2, (vY - uBase) / fwY);
+      float topLine = (1.0 - smoothstep(uEdge, 2.2 * uEdge, depth / fwY)) * mix(0.75, 1.0, step(0.9, uEdge));
+      float baseLine = (1.0 - smoothstep(uEdge, 2.2 * uEdge, (vY - uBase) / fwY)) * mix(0.75, 1.0, step(0.9, uEdge));
 
       vec3 col = PAPER;
       col = mix(col, GRAPHITE, ink * (0.6 + 0.4 * hash(floor(gl_FragCoord.xy))));
@@ -697,7 +698,7 @@ function buildBlock(cut) {
   const seg = [];
   c.forEach((p, i) => { const q = c[(i + 1) % 4]; seg.push(p.x, p.y, p.z, p.x, baseElev, p.z, p.x, baseElev, p.z, q.x, baseElev, q.z); });
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  part.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x23201c, clippingPlanes: [clipPlane] })));
+  part.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: EMBED && !SHOT ? 0x5c574f : 0x23201c, clippingPlanes: [clipPlane] })));
 
   // scale bar under the front edge (in its own group so it can travel with the cut while slicing)
   const bar = new THREE.Group(); part.add(bar); part.userData.bar = bar;
@@ -825,7 +826,9 @@ async function init() {
   ventTop = sample(...toLatLon(vent.x, vent.z));
 
   // a shallow plinth: deep enough to read as a block and to show the conduit, no more
-  const floor0 = Math.min(0, minE);
+  // measured down from the lowest ground in the block, not from sea level: volcanoes on high plateaus
+  // (e.g. Irruputuncu on the Altiplano, ~4,000 m) otherwise sat on kilometres of bedrock
+  const floor0 = minE;
   baseElev = floor0 - Math.max(HALF * 0.025, 0.28 * (summit.y - floor0));
   // contour interval to suit the relief (fewer lines on big volcanoes)
   const ci = relief > 1500 ? 100 : relief > 600 ? 50 : relief > 200 ? 20 : 10;

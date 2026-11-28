@@ -4,7 +4,7 @@
 //  - basemap and terrain tiles (Esri, AWS Terrain Tiles) and plate boundaries: cache first, capped in size
 //  - live data (USGS earthquakes, ash advisories): always from the network
 // Bump VERSION when the list of app files changes.
-const VERSION = 'v9';   // v9: maskable icon lifted a little (dy -9); v7: icons (contoured volcano), app name "Tectonic 3D"
+const VERSION = 'v10';   // v10: maskable icon lifted a little (dy -6); v7: icons (contoured volcano), app name "Tectonic 3D"
 const APP = `tectonic-app-${VERSION}`, LIBS = 'tectonic-libs', TILES = 'tectonic-tiles';
 const APP_FILES = ['./', 'index.html', 'volcano3d.html', 'data/volcanoes.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png'];

@@ -2,7 +2,7 @@
 // contour rings (every fourth bold), gullies, hatching on the side away from the light (upper left), and a crater.
 // Run in a browser: iconSVG({ scale, bleed, dy }) -> 512x512 SVG string; iconPNG(size, { scale, dy }) -> PNG data URL.
 // scale < 1 shrinks the drawing into the centre; dy moves it down (negative = up), in 512 px units after scaling.
-// Maskable Android icon: { scale: .76, dy: -9 } (the wide foot makes it look low inside a circle).
+// Maskable Android icon: { scale: .76, dy: -6 } (the wide foot makes it look low inside a circle).
 window.iconSVG = ({ scale = 1, bleed = true, dy = 0 } = {}) => {
   let seed = 5;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

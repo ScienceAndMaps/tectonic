@@ -105,9 +105,22 @@
   .status.err { color: var(--red); }
   .key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0; font-size: 12px; color: var(--ink-2); }
   .key span { display: inline-flex; align-items: center; gap: 5px; }
-  .so2-legend { margin: 6px 0 2px; }
-  .so2-legend .ramp { height: 8px; border: 1px solid var(--rule); background-color: var(--paper); }
-  .so2-legend .ramp-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); }
+  .status.count { margin: 2px 0 0 72px; }
+  /* volcanic ash: a soft grey-brown cloud (see the #ashCloud filter) */
+  .ash-cloud { fill: #6a5f57; fill-opacity: .6; stroke: #6a5f57; stroke-opacity: .5; stroke-width: 8; stroke-linejoin: round; filter: url(#ashCloud); }
+  .leaflet-ash-pane .ash-cloud:hover { fill-opacity: .75; }
+  .key .ash-cloud { filter: url(#ashKey); stroke-width: 1; fill-opacity: .5; }
+  .ash-cloud.puff { stroke-width: 2; filter: url(#ashPuff); }   /* keeps a small cloud visible when zoomed out */
+  /* volcano search: a list of matches under the box; nothing happens until one is picked */
+  .search { position: relative; flex: 1; min-width: 0; display: flex; }
+  .search input { flex: 1; }
+  .results { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 2px 0 0; padding: 3px 0; list-style: none;
+    background: var(--paper); border: 1px solid #c9c1b2; border-radius: 4px; box-shadow: 0 4px 14px rgba(60, 45, 25, .18);
+    max-height: 240px; overflow-y: auto; }
+  .results li { padding: 4px 9px; cursor: pointer; line-height: 1.3; }
+  .results li small { display: block; color: var(--faint); font-size: .88em; }
+  .results li[aria-selected="true"], .results li:hover { background: var(--paper-2); }
+  .results li.none { color: var(--faint); cursor: default; background: none; }
   .datebar { display: flex; gap: 6px; align-items: center; flex: 1; }
   .datebar input { flex: 1; }
   .credits { color: var(--faint); font-size: 11px; margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 10px; line-height: 1.5; }
@@ -250,7 +263,8 @@
     .left section > header .status { flex-basis: 100%; margin-top: 2px; }
     .left .row { flex-wrap: wrap; gap: 2px 8px; }
     .left .row > span:first-child { min-width: 0; flex-basis: 100%; font-size: 11px; }   /* label above its control */
-    .left select, .left input[type=text], .left .datebar { flex: 1 1 100%; }
+    .left select, .left input[type=text], .left .datebar, .left .search { flex: 1 1 100%; }
+    .status.count { margin-left: 0; }
     .side.right { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; right: 0; }
     /* an × in each panel's top corner, outside the scrolling content so it stays in view */
     .side-close { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
@@ -277,6 +291,30 @@
 </style>
 </head>
 <body>
+<!-- ash clouds: ragged, billowing edges (noise displacement), soft blur and a mottled density -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ashCloud" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="4" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="34" xChannelSelector="R" yChannelSelector="G" result="billow"/>
+    <feGaussianBlur in="billow" stdDeviation="5" result="soft"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="11" result="grain"/>
+    <feGaussianBlur in="grain" stdDeviation="2" result="grainSoft"/>
+    <feColorMatrix in="grainSoft" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.6 -.75" result="puffs"/>
+    <feComposite in="soft" in2="puffs" operator="arithmetic" k1=".75" k2=".55" result="mottled"/>
+    <feComposite in="mottled" in2="soft" operator="in"/>
+  </filter>
+  <filter id="ashPuff" x="-60%" y="-60%" width="220%" height="220%">
+    <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="7" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="7" xChannelSelector="R" yChannelSelector="G" result="billow"/>
+    <feGaussianBlur in="billow" stdDeviation="2"/>
+  </filter>
+  <!-- the same, scaled down for the small swatch in the menu -->
+  <filter id="ashKey" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="2" seed="4" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="billow"/>
+    <feGaussianBlur in="billow" stdDeviation=".9"/>
+  </filter>
+</svg>
 <div id="app">
   <aside id="left" class="side left">
     <!-- phones: start put away before the first paint, so the panel doesn't flash open while the page loads -->
@@ -287,7 +325,12 @@
         <a class="gh" href="https://github.com/ScienceAndMaps" target="_blank" rel="noopener" title="ScienceAndMaps on GitHub"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>@ScienceAndMaps</a></div>
 
       <section>
-        <header><label><input type="checkbox" id="vOn" checked> Volcanoes</label><span class="status" id="vCount"></span></header>
+        <header><label><input type="checkbox" id="vOn" checked> Volcanoes</label></header>
+        <div class="row"><span>Search</span>
+          <div class="search"><input type="text" id="vFind" placeholder="a volcano by name…" autocomplete="off" spellcheck="false"
+            role="combobox" aria-expanded="false" aria-controls="vResults" aria-autocomplete="list">
+            <ul class="results" id="vResults" role="listbox" hidden></ul></div>
+        </div>
         <div class="row"><span>Erupted</span>
           <select id="vSince">
             <option value="1">in the last year</option>
@@ -297,7 +340,7 @@
             <option value="all">any time (all Holocene)</option>
           </select>
         </div>
-        <div class="row"><span>Find</span><input type="text" id="vFind" list="vList" placeholder="a volcano by name…"><datalist id="vList"></datalist></div>
+        <div class="status count" id="vCount"></div>
         <div class="key" id="vKey"></div>
       </section>
 
@@ -322,19 +365,9 @@
       </section>
 
       <section>
-        <header><label><input type="checkbox" id="sOn" checked> Sulfur dioxide</label></header>
-        <div class="row"><span>Product</span>
-          <select id="sProd">
-            <option value="OMPS_NOAA20_SO2_Planetary_Boundary_Layer">OMPS: boundary layer (~1 km)</option>
-            <option value="OMPS_NOAA20_SO2_Lower_Troposphere" selected>OMPS: lower troposphere (~3 km)</option>
-            <option value="OMPS_NOAA20_SO2_Middle_Troposphere">OMPS: middle troposphere (~8 km)</option>
-            <option value="OMPS_NOAA20_SO2_Upper_Troposphere_and_Stratosphere">OMPS: upper trop./strat. (~16 km)</option>
-            <option value="TROPOMI_L2_Sulfur_Dioxide_Total_Vertical_Column">TROPOMI: total column (lags ~2 wks)</option>
-          </select>
-        </div>
-        <div class="row"><span>Opacity</span><input type="range" id="sOpac" min="0.2" max="1" step="0.05" value="0.75"></div>
-        <div id="sLegend" class="so2-legend" aria-label="SO₂ colour scale"></div>
-        <div class="note">Low layers show degassing; high layers show big eruptions. Polar caps are hidden.</div>
+        <header><label><input type="checkbox" id="aOn" checked> Volcanic ash</label><span class="status" id="aStatus">loading…</span></header>
+        <div class="key"><span><svg width="30" height="18" viewBox="0 0 30 18" overflow="visible"><path class="ash-cloud" d="M4 12 C3 7 9 5 12 7 C14 3 21 4 22 8 C27 8 28 13 24 14 L7 14 C5 14 4 13 4 12 Z"/></svg>ash cloud, observed or forecast</span></div>
+        <div class="note">From aviation ash advisories (SIGMETs). Hover a cloud for its height and drift; click it to open the volcano.</div>
       </section>
 
       <section>
@@ -355,7 +388,7 @@
             <button id="dNext" title="Next day">›</button>
           </div>
         </div>
-        <div class="note">UTC date for SO₂ and NASA true colour. It defaults to yesterday, because today's passes are still arriving.</div>
+        <div class="note">UTC date for the NASA true-colour basemap. It defaults to yesterday, because today's passes are still arriving.</div>
       </section>
 
       <div class="credits">
@@ -418,6 +451,7 @@
   map.createPane('base');   map.getPane('base').style.zIndex = 150;
   map.createPane('labels'); map.getPane('labels').style.zIndex = 460; map.getPane('labels').style.pointerEvents = 'none';
   map.createPane('plates'); map.getPane('plates').style.zIndex = 420;
+  map.createPane('ash');    map.getPane('ash').style.zIndex = 440;
   map.createPane('quakes'); map.getPane('quakes').style.zIndex = 450;
   const quakeRenderer = L.canvas({ pane: 'quakes', padding: 1 });   // draw a screen's width around the view, so dragging doesn't reveal gaps
 
@@ -426,118 +460,6 @@
   $('date').value = date; $('date').max = maxDate;
 
   const gibsUrl = (layer, tms, ext) => `${GIBS}/wmts/epsg3857/best/${layer}/default/{time}/${tms}/{z}/{y}/{x}.${ext}`;
-
-  // GIBS SO2 products share a "Blues" ramp, (8,40,100) -> (247,251,255), whose brightness rises
-  // linearly with value. Recover the position t in 0..1 from brightness and redraw it in an
-  // ink ramp that reads on paper: transparent -> ochre -> red -> plum. t < 0.1 (~3 DU) is noise.
-  const SO2_STOPS = [[0.10, [222, 186, 96, 0.0]], [0.16, [222, 186, 96, 0.45]], [0.35, [214, 140, 52, 0.7]],
-                     [0.6, [190, 76, 44, 0.85]], [0.82, [132, 36, 40, 0.92]], [1.0, [70, 22, 50, 0.96]]];
-  const SO2_LUT = (() => {
-    const lut = new Uint8ClampedArray(256 * 4);
-    for (let i = 0; i < 256; i++) {
-      const t = i / 255; let k = 0;
-      while (k < SO2_STOPS.length - 2 && t > SO2_STOPS[k + 1][0]) k++;
-      const [t0, c0] = SO2_STOPS[k], [t1, c1] = SO2_STOPS[k + 1];
-      const f = t < t0 ? -1 : Math.min(1, (t - t0) / (t1 - t0));
-      for (let j = 0; j < 4; j++) lut[i * 4 + j] = f < 0 ? 0 : (c0[j] + (c1[j] - c0[j]) * f) * (j === 3 ? 255 : 1);
-    }
-    return lut;
-  })();
-  const so2Gradient = 'linear-gradient(90deg,' + SO2_STOPS.map(([t, c]) => `rgba(${c[0]},${c[1]},${c[2]},${c[3]}) ${((t - .1) / .9 * 100).toFixed(0)}%`).join(',') + ')';
-
-  // Polar caps: retrievals are unreliable at low sun. Hide beyond the polar circle in the winter
-  // hemisphere and beyond 80° in the summer one, per selected date.
-  const polarLimits = d => { const m = +d.slice(5, 7); return (m >= 10 || m <= 3) ? { n: 66.5, s: -80 } : { n: 80, s: -66.5 }; };
-  const mercY = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z; };
-  // GIBS serves each zoom level as a separately resampled image, and the amount of SO2 differs a lot
-  // between levels (about 5x more per area at z2 than at z6), so plumes grew and shrank as you zoomed.
-  // Instead, read one source level (see srcZoomFor), clean and recolour each source tile once, cache it,
-  // and draw every map zoom from those.
-  // Source level: z5 (~5 km/px) agrees closely with GIBS's full-detail z6, while z4 and coarser inflate
-  // plumes. Only the whole-world view (map zoom 2) reads z4, to avoid fetching ~1,000 tiles at once.
-  const srcZoomFor = z => (z <= 2 ? 4 : 5);
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  function processSO2(img) {
-    const c = document.createElement('canvas'); c.width = c.height = 256;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0);
-    const d = ctx.getImageData(0, 0, 256, 256), a = d.data;
-    for (let i = 0; i < a.length; i += 4) {
-      if (!a[i + 3]) continue;
-      // only colours on the Blues ramp are data; neutral greys are a semi-transparent swath mask
-      if (a[i + 3] < 200 || a[i + 2] - a[i] < 6) { a[i + 3] = 0; continue; }
-      const t = Math.max(0, Math.min(255, Math.round((a[i] + a[i + 1] + a[i + 2] - 148) / 605 * 255))) * 4;
-      a[i] = SO2_LUT[t]; a[i + 1] = SO2_LUT[t + 1]; a[i + 2] = SO2_LUT[t + 2]; a[i + 3] = SO2_LUT[t + 3];
-    }
-    // despeckle: a real plume is spatially continuous, so drop pixels with no lit neighbour
-    const lit = new Uint8Array(256 * 256);
-    for (let p = 0; p < lit.length; p++) lit[p] = a[p * 4 + 3] ? 1 : 0;
-    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-      const p = y * 256 + x; if (!lit[p]) continue;
-      const nb = (x > 0 && lit[p - 1]) || (x < 255 && lit[p + 1]) || (y > 0 && lit[p - 256]) || (y < 255 && lit[p + 256]);
-      if (!nb) a[p * 4 + 3] = 0;
-    }
-    let any = false;
-    for (let i = 3; i < a.length && !any; i += 4) if (a[i]) any = true;
-    if (!any) return null;              // nothing to draw: cache as empty, cheaply
-    ctx.putImageData(d, 0, 0);
-    return c;
-  }
-  const SO2Layer = L.TileLayer.extend({
-    initialize(url, options) { L.TileLayer.prototype.initialize.call(this, url, options); this._src = new Map(); },
-    // A processed source tile (canvas, or null if empty), cached per date. GIBS sometimes answers with a
-    // brief server error, so retry with back-off, and never cache a failure (it would leave a permanent hole).
-    _source(sz, x, y) {
-      const key = `${this.options.time}/${sz}/${x}/${y}`;
-      if (this._src.has(key)) return this._src.get(key);
-      const url = L.Util.template(this._url, { time: this.options.time, z: sz, x, y });
-      const p = (async () => {
-        for (let attempt = 0; attempt < 4; attempt++) {
-          try {
-            const r = await fetch(url);
-            if (r.ok) return processSO2(await createImageBitmap(await r.blob()));
-            if (r.status === 404) return null;                       // genuinely no tile
-          } catch (e) { /* network hiccup: retry */ }
-          await sleep(400 * 2 ** attempt);
-        }
-        throw new Error('SO2 tile failed');
-      })();
-      p.catch(() => this._src.delete(key));                         // forget failures so a later view retries
-      this._src.set(key, p);
-      if (this._src.size > 1200) this._src.delete(this._src.keys().next().value);   // bound memory
-      return p.catch(() => null);
-    },
-    createTile(coords, done) {
-      const tile = document.createElement('canvas');
-      tile.width = tile.height = 256;
-      const ctx = tile.getContext('2d');
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      const sz = srcZoomFor(coords.z), jobs = [];
-      // each source piece is drawn as soon as it arrives
-      if (coords.z <= sz) {      // zoomed out: tile together the source tiles under this one
-        const n = 2 ** (sz - coords.z), s = 256 / n;
-        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++)
-          jobs.push(this._source(sz, coords.x * n + i, coords.y * n + j).then(src => { if (src) ctx.drawImage(src, i * s, j * s, s, s); }));
-      } else {                   // zoomed in: enlarge the matching part of one source tile
-        const d = 2 ** (coords.z - sz), s = 256 / d;
-        jobs.push(this._source(sz, Math.floor(coords.x / d), Math.floor(coords.y / d)).then(src => {
-          if (src) ctx.drawImage(src, (coords.x % d) * s, (coords.y % d) * s, s, s, 0, 0, 256, 256);
-        }));
-      }
-      // Tell Leaflet the tile is ready when every piece is in, or after 1.5 s at most, so one slow piece
-      // can't hold the whole tile back (late pieces still draw into it).
-      let finished = false;
-      const finish = () => { if (!finished) { finished = true; done(null, tile); } };
-      Promise.all(jobs).then(finish);
-      setTimeout(finish, 1500);
-      const { n, s } = polarLimits(this.options.time);
-      const top = Math.min(1, Math.max(0, mercY(n, coords.z) - coords.y));
-      const bottom = Math.min(1, Math.max(0, coords.y + 1 - mercY(s, coords.z)));
-      if (top + bottom >= 1) tile.style.visibility = 'hidden';
-      else if (top || bottom) tile.style.clipPath = `inset(${(top * 100).toFixed(3)}% 0 ${(bottom * 100).toFixed(3)}% 0)`;
-      return tile;
-    },
-  });
 
   // "Paper relief": Esri's shaded relief toned to graphite on paper. The tone used to be a CSS filter
   // (grayscale, sepia .32, contrast .78, brightness 1.1); it's now applied once per tile via a lookup
@@ -600,35 +522,10 @@
   let currentBase = basemaps.paper.addTo(map);
   $('basemap').onchange = e => { map.removeLayer(currentBase); currentBase = basemaps[e.target.value].addTo(map); };
 
-  // ---------- SO2 ----------
-  const so2Range = {   // legend end labels (Dobson units), from the GIBS colour maps
-    OMPS_NOAA20_SO2_Planetary_Boundary_Layer: ['~1.8 DU', '4.5+ DU'],
-    OMPS_NOAA20_SO2_Lower_Troposphere: ['~3 DU', '32+ DU'],
-    OMPS_NOAA20_SO2_Middle_Troposphere: ['~3 DU', '32+ DU'],
-    OMPS_NOAA20_SO2_Upper_Troposphere_and_Stratosphere: ['~3 DU', '32+ DU'],
-    TROPOMI_L2_Sulfur_Dioxide_Total_Vertical_Column: ['low', 'high'],
-  };
-  let so2 = null;
-  function setSO2() {
-    if (so2) map.removeLayer(so2);
-    const prod = $('sProd').value;
-    so2 = new SO2Layer(gibsUrl(prod, 'GoogleMapsCompatible_Level6', 'png'), { time: date, maxNativeZoom: 9, maxZoom: 18,
-      bounds: [[-85.05, -180], [85.05, 180]], attribution: 'NASA GIBS', opacity: +$('sOpac').value, zIndex: 3,
-      updateWhenZooming: false, keepBuffer: 4, prefetch: 0.25 });
-    if ($('sOn').checked) so2.addTo(map);
-    const [lo, hi] = so2Range[prod];
-    $('sLegend').innerHTML = `<div class="ramp" style="background:${so2Gradient}"></div>
-      <div class="ramp-labels"><span>${lo}</span><span>${hi}</span></div>`;
-  }
-  $('sProd').onchange = setSO2;
-  $('sOn').onchange = e => e.target.checked ? so2.addTo(map) : map.removeLayer(so2);
-  $('sOpac').oninput = e => so2.setOpacity(+e.target.value);
-  setSO2();
-
   function setDate(d) {
     if (!d || d > maxDate) return;
     date = d; $('date').value = d;
-    [basemaps.truecolor, so2].forEach(l => { l.options.time = d; l.redraw(); });
+    basemaps.truecolor.options.time = d; basemaps.truecolor.redraw();
   }
   const shift = n => { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); setDate(d.toISOString().slice(0, 10)); };
   $('date').onchange = e => setDate(e.target.value);
@@ -718,7 +615,6 @@
     track(m, v.lat, v.lon);
     markers.set(v.id, m);
   });
-  $('vList').innerHTML = VOLC.map(v => `<option value="${esc(v.name)}">${esc(v.country)}</option>`).join('');
 
   // Map flags: a red flag on the latest eruption in the dataset (always shown), and a ring + name
   // tag on whichever volcano is open in the right panel. When they're the same volcano, one flag says both.
@@ -750,8 +646,8 @@
     selFlag.setLatLng([sel.lat, wrapLng(sel.lon)]).setIcon(flagIcon(`<div class="vring"></div>${same || !labelled ? '' : `<div class="vflag">${esc(sel.name)}</div>`}`)).addTo(map);
   }
 
-  function volcFilter(v) {
-    const f = $('vSince').value, y = v.lastYear;
+  function volcFilter(v, f = $('vSince').value) {
+    const y = v.lastYear;
     if (f === 'all') return true;
     if (y == null) return false;
     if (f === 'since1960') return y >= 1960;
@@ -766,25 +662,134 @@
   }
   $('vSince').onchange = renderVolcanoes;
   $('vOn').onchange = e => e.target.checked ? volcLayer.addTo(map) : map.removeLayer(volcLayer);
-  // Search: picking a suggestion opens that volcano as if its marker had been tapped. Browsers report a pick
-  // from the list as typing ("input"), not as "change", so exact names are acted on straight away; Enter or
-  // leaving the box takes the first partial match.
-  function findVolcano(q, exactOnly) {
-    q = q.trim().toLowerCase();
-    if (!q) return;
-    const v = VOLC.find(x => x.name.toLowerCase() === q) || (!exactOnly && VOLC.find(x => x.name.toLowerCase().includes(q)));
-    if (!v || (v.id === openId && !$('right').classList.contains('collapsed'))) return;
-    if (!volcFilter(v)) { $('vSince').value = 'all'; renderVolcanoes(); }
-    $('vFind').blur();                      // put the phone keyboard away
-    openVolcano(v);                         // on phones this also puts the menu away
-    const z = Math.max(map.getZoom(), 7);
-    const at = markers.get(v.id).getLatLng();   // the copy of the world in view
-    map.flyTo(aimFor(at, z), z, { duration: 1.2 });
+  // If a volcano isn't in the current "Erupted" list, switch to the most recent list that includes it
+  // (the options run from most recent to all), so it shows on the map with others like it.
+  function fitFilter(v) {
+    if (volcFilter(v)) return;
+    const opt = [...$('vSince').options].find(o => volcFilter(v, o.value));
+    $('vSince').value = opt ? opt.value : 'all';
+    renderVolcanoes();
   }
-  $('vFind').addEventListener('input', e => findVolcano(e.target.value, true));
-  $('vFind').addEventListener('change', e => findVolcano(e.target.value, false));
-  $('vFind').addEventListener('keydown', e => { if (e.key === 'Enter') findVolcano(e.target.value, false); });
+
+  // ---------- Search ----------
+  // Typing lists matching volcanoes (any volcano, whatever the "Erupted" filter); nothing happens until one is
+  // picked (click, or arrow keys and Enter). Picking opens it as if its marker had been tapped.
+  const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  VOLC.forEach(v => { v._q = fold(v.name); });
+  let hits = [], active = -1;
+  function showResults() {
+    const q = fold($('vFind').value.trim()), list = $('vResults');
+    if (!q) { hideResults(); return; }
+    const rank = v => v._q.startsWith(q) ? 0 : v._q.includes(' ' + q) || v._q.includes('-' + q) ? 1 : v._q.includes(q) ? 2 : 9;
+    hits = VOLC.map(v => [rank(v), v]).filter(([r]) => r < 9)
+      .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 8).map(([, v]) => v);
+    active = -1;
+    list.innerHTML = hits.length
+      ? hits.map((v, i) => `<li role="option" data-i="${i}">${esc(v.name)}<small>${esc(v.country)} · last eruption ${esc(fmtYear(v.lastYear))}</small></li>`).join('')
+      : '<li class="none">No volcano by that name</li>';
+    list.hidden = false; $('vFind').setAttribute('aria-expanded', 'true');
+  }
+  function hideResults() { $('vResults').hidden = true; $('vFind').setAttribute('aria-expanded', 'false'); active = -1; }
+  function highlight(i) {
+    active = i;
+    [...$('vResults').children].forEach((li, j) => li.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    $('vResults').children[i]?.scrollIntoView({ block: 'nearest' });
+  }
+  function pickResult(v) {
+    $('vFind').value = v.name;
+    hideResults();
+    $('vFind').blur();                          // put the phone keyboard away
+    fitFilter(v);
+    openVolcano(v);                             // on phones this also puts the menu away
+    const z = Math.max(map.getZoom(), 7);
+    map.flyTo(aimFor(markers.get(v.id).getLatLng(), z), z, { duration: 1.2 });   // the copy of the world in view
+  }
+  $('vFind').addEventListener('input', showResults);
+  $('vFind').addEventListener('focus', () => { if ($('vFind').value.trim()) showResults(); });
+  $('vFind').addEventListener('keydown', e => {
+    if ($('vResults').hidden || !hits.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); highlight((active + 1) % hits.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight((active - 1 + hits.length) % hits.length); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pickResult(hits[active]); }
+    else if (e.key === 'Escape') hideResults();
+  });
+  // keep focus in the box while clicking the list (so it doesn't close first); a click picks, and on phones
+  // a drag scrolls the list without picking
+  $('vResults').addEventListener('mousedown', e => e.preventDefault());
+  $('vResults').addEventListener('click', e => {
+    const li = e.target.closest('li[data-i]'); if (li) pickResult(hits[+li.dataset.i]);
+  });
+  $('vFind').addEventListener('blur', () => setTimeout(hideResults, 150));
   renderVolcanoes();
+
+  // ---------- Volcanic ash advisories ----------
+  // International SIGMETs for volcanic ash, issued by aviation centres: the outline of an ash cloud (observed
+  // or forecast), its height and drift, and when the warning is valid. The feed can't be read from another
+  // site, so it's copied to data/ash.js along with the other data (scripts/Get-Ash.ps1, or the optional
+  // scheduled job in .github/workflows/ash.yml).
+  const ashLayer = L.layerGroup().addTo(map);
+  // which volcano an advisory is about: nearest to its "PSN" (position) if given, else by name
+  const dms = (h, d) => (+d.slice(0, -2) + +d.slice(-2) / 60) * (/[SW]/.test(h) ? -1 : 1);
+  function ashVolcano(p) {
+    const m = /PSN\s+([NS])(\d{4})\s+([EW])(\d{5})/.exec(p.rawSigmet || '');
+    if (m) {
+      const lat = dms(m[1], m[2]), lon = dms(m[3], m[4]);
+      let best = null, bd = Infinity;
+      VOLC.forEach(v => { const d = Math.hypot(v.lat - lat, (v.lon - lon) * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = v; } });
+      if (best && bd < 0.3) return best;           // within ~30 km
+    }
+    const q = fold((p.qualifier || '').replace(/^MT\.?\s+/i, ''));
+    return q ? VOLC.find(v => v._q === q) || VOLC.find(v => v._q.startsWith(q + ' ') || v._q.startsWith(q + ',')) : null;
+  }
+  const flText = (b, t) => t ? `${b ? `${(+b).toLocaleString()}–` : 'up to '}${(+t).toLocaleString()} ft` : '';
+  const hhmm = s => s ? new Date(s).toISOString().slice(11, 16) + ' UTC' : '';
+  const ashWhen = s => s ? `${shortDate(s.slice(0, 10))}, ${new Date(s).toISOString().slice(11, 16)}` : '';
+  // data/ash.js is a script (window.ASH = ...), like data/volcanoes.js, so it loads even when the page is opened
+  // straight from disk, where reading a JSON file is blocked. Re-added with a fresh query each time to get the latest.
+  const fetchAsh = () => new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = `data/ash.js?t=${Date.now()}`;
+    s.onload = () => { s.remove(); window.ASH ? ok(window.ASH) : fail(new Error('empty')); };
+    s.onerror = () => { s.remove(); fail(new Error('missing')); };
+    document.head.appendChild(s);
+  });
+  async function loadAsh() {
+    try {
+      // The file is refreshed along with the other data, so every advisory in it is shown, dated, rather than
+      // hidden once its valid period ends.
+      const g = await fetchAsh(), seen = new Set();
+      const feats = (g.features || []).filter(f => f.geometry && /Polygon/.test(f.geometry.type)
+        && !seen.has(f.properties.rawSigmet) && seen.add(f.properties.rawSigmet));
+      ashLayer.clearLayers();
+      const names = new Set();
+      feats.forEach(f => {
+        const p = f.properties, v = ashVolcano(p), name = v ? v.name : (p.qualifier || 'Unnamed volcano');
+        names.add(name);
+        const tip = `<b>Ash from ${esc(name)}</b><br>${[flText(p.base, p.top), p.dir && p.spd ? `drifting ${esc(p.dir)} at ${esc(p.spd)} kt` : '']
+          .filter(Boolean).join(' · ')}<br><span class="hint">advisory for ${ashWhen(p.validTimeFrom)}–${hhmm(p.validTimeTo)}</span>`;
+        const open = () => { if (v) { fitFilter(v); pickOnMap(v, markers.get(v.id).getLatLng()); } };
+        [-360, 0, 360].forEach(off => {
+          const cloud = L.geoJSON(f, {
+            pane: 'ash', coordsToLatLng: c => L.latLng(c[1], c[0] + off), bubblingMouseEvents: false,   // not a map tap
+            style: { className: 'ash-cloud', stroke: true, fill: true },   // colours in CSS (.ash-cloud)
+          }).bindTooltip(tip, { sticky: true }).on('click', open);
+          // a small puff at the cloud's centre, so clouds only a few kilometres across still show when zoomed out
+          const puff = L.circleMarker(cloud.getBounds().getCenter(), { pane: 'ash', radius: 7, className: 'ash-cloud puff', bubblingMouseEvents: false })
+            .bindTooltip(tip, { sticky: true }).on('click', open);
+          ashLayer.addLayer(cloud).addLayer(puff);
+        });
+      });
+      const asOf = g.fetched ? ` · ${shortDate(g.fetched.slice(0, 10))}` : '';
+      $('aStatus').textContent = `${feats.length} instance${feats.length === 1 ? '' : 's'}` + asOf;   // one per advisory
+      $('aStatus').title = feats.length ? [...names].join(', ') : '';
+      $('aStatus').classList.remove('err');
+    } catch (e) {
+      $('aStatus').textContent = 'unavailable'; $('aStatus').classList.add('err');
+    }
+  }
+  loadAsh();
+  setInterval(loadAsh, 10 * 60 * 1000);
+  $('aOn').onchange = e => e.target.checked ? ashLayer.addTo(map) : map.removeLayer(ashLayer);
 
   // ---------- Earthquakes: quiet ripples ----------
   let quakes = [];
@@ -1032,7 +1037,7 @@
   const open3d = /^#3d$/i.test(location.hash) || /^(1|true|yes)$/i.test(qs.get('3d') || '');
   const first = linked || mostRecent;
   if (first) {
-    if (linked && !volcFilter(linked)) { $('vSince').value = 'all'; renderVolcanoes(); }   // make sure its marker shows
+    if (linked) fitFilter(linked);   // make sure its marker shows
     // Start on the whole world, then glide in to the volcano, so it's obvious which one is being shown.
     // (On phones the volcano panel covers the right half, so aim to put the volcano in the middle of the rest.)
     const zoom = MOBILE ? (linked ? 5 : 3) : (linked ? 6 : 5);   // phones: pull back to show more of the map

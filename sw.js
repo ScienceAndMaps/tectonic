@@ -2,7 +2,7 @@
 //  - the site's own files: network first (so updates arrive), falling back to the last copy when offline
 //  - code libraries and fonts (unpkg, Google Fonts): cache first
 //  - basemap and terrain tiles (Esri, AWS Terrain Tiles) and plate boundaries: cache first, capped in size
-//  - live data (USGS earthquakes, NASA SO2): always from the network
+//  - live data (USGS earthquakes, ash advisories): always from the network
 // Bump VERSION when the list of app files changes.
 const VERSION = 'v2';
 const APP = `tectonic-app-${VERSION}`, LIBS = 'tectonic-libs', TILES = 'tectonic-tiles';

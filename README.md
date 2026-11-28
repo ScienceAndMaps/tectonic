@@ -16,8 +16,8 @@ data, in the style of a geology field notebook or textbook illustration.
   each last erupted. The site opens on the most recent eruption in the dataset.
 - **Earthquakes.** The US Geological Survey's real-time feed, drawn as quiet ripples sized by magnitude and fading
   with age. Events from the last few hours gently pulse.
-- **Sulfur dioxide.** Daily satellite measurements of SO₂, the gas that volcanoes release when degassing or erupting,
-  at several plume heights.
+- **Volcanic ash.** Aviation ash advisories: drifting ash clouds, with their height and direction, linked to the
+  volcano that produced them.
 - **Plate boundaries.** The edges of the tectonic plates, where most of this activity happens.
 
 ## The 3D sketches
@@ -37,13 +37,15 @@ exaggerate the relief. Volcanoes beneath the sea are drawn under a translucent s
 
 - Volcanoes: Global Volcanism Program, Smithsonian Institution, *Volcanoes of the World*
 - Earthquakes: US Geological Survey, real-time earthquake feeds
-- Sulfur dioxide and daily imagery: NASA Global Imagery Browse Services (GIBS)
+- Volcanic ash advisories: international SIGMETs, via the US Aviation Weather Center
+- Daily satellite imagery (optional basemap): NASA Global Imagery Browse Services (GIBS)
 - Elevation: AWS Terrain Tiles (SRTM and other sources)
 - Basemap: Esri World Shaded Relief
 - Plate boundaries: Bird (2003), via [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)
 
-The volcano records are a periodically refreshed copy of the Smithsonian database. Earthquakes and sulfur dioxide
-load live from their sources each time the site is opened.
+The volcano records are refreshed weekly and the ash advisories about every 30 minutes, by scheduled jobs in this
+repository. Earthquakes load live
+from the USGS each time the site is opened.
 
 The 3D cutaways are illustrations: the conduit is schematic, not a measured structure.
 

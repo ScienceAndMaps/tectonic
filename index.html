@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global Tectonic Activity</title>
+<!-- installable app (PWA): manifest, icons, colours; the service worker is registered at the end of the page -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3eee2">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tectonic">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Explore recent global tectonic events with 3D volcanic terrain sketches.">
 <!-- link previews (WhatsApp, iMessage, Slack, LinkedIn, X…). Image URLs must be absolute. -->
 <meta property="og:type" content="website">
@@ -788,13 +796,21 @@
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
   // ---------- Shareable links ----------
   // The address always reflects what's open: ?v=<GVP number>, plus &3d=1 while the 3D viewer is open.
-  function shareUrl(v, with3d) {
-    const u = new URL(location.pathname, location.origin);
+  // Shared links always use the public address (even from a local copy or the installed app), in one form:
+  // https://scienceandmaps.github.io/tectonic/?v=<GVP number>[&3d=1]
+  const SITE = 'https://scienceandmaps.github.io/tectonic/';
+  function linkFor(base, v, with3d) {
+    const u = new URL(base);
+    u.search = '';
     u.searchParams.set('v', v.id);
     if (with3d) u.searchParams.set('3d', '1');
     return u.toString();
   }
-  function setUrl(v, with3d) { history.replaceState(null, '', shareUrl(v, with3d)); }
+  const shareUrl = (v, with3d) => linkFor(SITE, v, with3d);
+  // the address bar follows the same pattern on whatever server this is (index.html dropped, so it stays tidy)
+  function setUrl(v, with3d) {
+    history.replaceState(null, '', linkFor(location.origin + location.pathname.replace(/index\.html$/, ''), v, with3d));
+  }
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
@@ -802,9 +818,8 @@
   // Phones and tablets get the native share sheet (WhatsApp, Messages…); computers copy the link.
   async function shareLink(v, with3d) {
     const url = shareUrl(v, with3d);
-    const title = `${v.name}${with3d ? ' in 3D' : ''} · Global Tectonic Activity`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title, text: title, url }); return; }
+      try { await navigator.share({ url }); return; }          // just the link: the preview carries the title
       catch (e) { if (e.name === 'AbortError') return; }      // cancelled: fine; otherwise fall back to copying
     }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); }
@@ -919,7 +934,9 @@
   // Start with the volcano named in the link (?v=<GVP number>, plus &3d=1 to open its 3D viewer),
   // otherwise with the most recent eruption in the dataset.
   const qs = new URLSearchParams(location.search);
-  const linked = VOLC.find(v => v.id === qs.get('v'));
+  const wanted = (qs.get('v') || '').trim().replace(/^0+(?=\d)/, '');          // tolerate stray spaces / leading zeros
+  const linked = VOLC.find(v => v.id === wanted || v.id.replace(/^0+(?=\d)/, '') === wanted);
+  const open3d = /^(1|true|yes)$/i.test(qs.get('3d') || '');
   const first = linked || mostRecent;
   if (first) {
     if (linked && !volcFilter(linked)) { $('vSince').value = 'all'; renderVolcanoes(); }   // make sure its marker shows
@@ -927,8 +944,11 @@
     openVolcano(first);
     // on phones the volcano panel covers the right half, so centre the volcano in the half left visible
     if (MOBILE) map.panBy([innerWidth * 0.25, 0], { animate: false });
-    if (linked && qs.get('3d') === '1') openViewer(linked);
+    if (linked && open3d) openViewer(linked);
   }
+
+  // installable app: offline shell and cached tiles (see sw.js)
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
 </script>
 </body>

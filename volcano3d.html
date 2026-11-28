@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Volcano sketch — 3D</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3eee2">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="description" content="A hand-drawn 3D terrain sketch of a volcano, from Global Tectonic Activity.">
 <!-- link previews: crawlers don't run JavaScript, so these are generic rather than per volcano -->
 <meta property="og:type" content="website">
@@ -233,15 +236,17 @@ if (!active) $('legActive').style.display = 'none';
 // Sharing (standalone page only; over the map, the map's own Share button is used). The link opens the map
 // with this volcano selected and its 3D viewer open, which also carries the site's link-preview image.
 if (V) {
-  const mapUrl = new URL('./', location.href);
-  mapUrl.searchParams.set('v', V.id);
+  const mapUrl = new URL('./', location.href);            // the map on this server (for "back")
+  mapUrl.search = ''; mapUrl.searchParams.set('v', V.id);
   $('backLink').href = mapUrl.toString();
-  const shareUrl = new URL(mapUrl); shareUrl.searchParams.set('3d', '1');
+  // shared links always use the public address, in the same form as the map's Share buttons
+  const shareUrl = new URL('https://scienceandmaps.github.io/tectonic/');
+  shareUrl.searchParams.set('v', V.id); shareUrl.searchParams.set('3d', '1');
   $('shareLink').onclick = async e => {
     e.preventDefault();
-    const url = shareUrl.toString(), title = `${V.name} in 3D · Global Tectonic Activity`;
+    const url = shareUrl.toString();
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title, text: title, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
+      try { await navigator.share({ url }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(url); e.target.textContent = 'link copied ✓'; setTimeout(() => { e.target.textContent = 'share this view'; }, 2000); }
     catch (err) { prompt('Copy this link:', url); }
@@ -262,7 +267,9 @@ controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.minDistance = 3000;
 controls.maxDistance = 200000;
-controls.autoRotateSpeed = EMBED ? 2.2 : 4;   // ~27 s per turn in the preview, ~15 s in the full viewer
+controls.autoRotateSpeed = EMBED ? 2.2 : 3.4;   // ~27 s per turn in the preview, ~18 s in the full viewer
+// once someone has turned or zoomed the model themselves, keep rotating but more gently
+controls.addEventListener('start', () => { controls.autoRotateSpeed = EMBED ? 1.1 : 1.4; });
 
 const block = new THREE.Group();          // everything in terrain metres; y scaled for exaggeration
 scene.add(block);
@@ -1068,6 +1075,7 @@ function animate(now) {
   labelRenderer.render(scene, camera);
 }
 
+if ('serviceWorker' in navigator && !EMBED) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!V) $('loadMsg').textContent = 'Volcano not found. Use ?v=<GVP volcano number>.';
 else init();
 </script>

@@ -228,22 +228,8 @@
     padding: 7px 14px; border-radius: 16px; background: var(--ink); color: var(--paper); font: 500 13px var(--sans);
     pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  /* "install the app" suggestion (phones and tablets) */
-  .install { position: fixed; left: 50%; bottom: 16px; z-index: 3500; width: min(440px, calc(100vw - 24px));
-    display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 14px;
-    background: rgba(243, 238, 226, .97); border: 1px solid #c9c1b2; box-shadow: 0 6px 24px rgba(22, 20, 15, .18);
-    transform: translate(-50%, 0); transition: opacity .25s, transform .25s; }
-  .install[hidden] { display: none; }
-  .install.hiding { opacity: 0; transform: translate(-50%, 16px); }
-  .install img { border-radius: 10px; flex: none; }
-  .install-txt { flex: 1; min-width: 0; line-height: 1.35; }
-  .install-txt b { display: block; font: 600 14px var(--sans); color: var(--ink); }
-  .install-txt span { display: block; font-size: 12.5px; color: var(--faint); }
-  .install-txt svg { vertical-align: -2px; margin: 0 1px; }
-  .install-btn { flex: none; padding: 7px 14px; border-radius: 16px; border: 1px solid #b98a5c; background: #f3dbc0;
-    color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
-  .install-btn[hidden] { display: none; }
-  .install-x { flex: none; width: 30px; height: 30px; border: 0; background: none; color: var(--faint); font: 300 22px/1 var(--sans); cursor: pointer; }
+  /* the quiet "Install as an app" line in the menu footer (phones and tablets that can install it) */
+  .install-line span { display: block; margin-top: 2px; }
 
   /* Leaflet chrome in paper */
   .leaflet-container { font: inherit; background: var(--paper); }
@@ -430,6 +416,8 @@
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
         <p>Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
+        <!-- offered quietly here, only on phones/tablets that can install it (see INSTALL in the script) -->
+        <p class="install-line" id="install" hidden>📱 <a href="#" id="installBtn">Install as an app</a><span id="installHow"></span></p>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -454,13 +442,6 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<!-- "install the app" suggestion for phones and tablets (see INSTALL in the script) -->
-<div class="install" id="install" role="dialog" aria-label="Install Tectonic 3D" hidden>
-  <img src="icons/icon-192.png" alt="" width="44" height="44">
-  <div class="install-txt"><b>Tectonic 3D on your home screen</b><span id="installHow">Opens full screen, like an app.</span></div>
-  <button class="install-btn" id="installBtn">Install</button>
-  <button class="install-x" id="installClose" aria-label="Not now">×</button>
-</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/volcanoes.js"></script>
@@ -1136,40 +1117,31 @@
   // installable app: offline shell and cached tiles (see sw.js)
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-  // ---------- INSTALL: suggest adding the app to the home screen ----------
-  // Phones and tablets only, never once installed, and not again for 60 days after "×". Android (Chrome, Edge,
-  // Samsung Internet) gets an Install button that opens the browser's own prompt; iPhone/iPad have no such prompt,
-  // so the banner says how: Share, then "Add to Home Screen". ?install=android or ?install=ios previews either.
+  // ---------- INSTALL: a quiet "Install as an app" line in the menu footer ----------
+  // Only on phones/tablets that can install the site, and never once installed. No pop-up, no timer. Android
+  // (Chrome, Edge, Samsung Internet): the link opens the browser's own install prompt. iPhone/iPad have no prompt
+  // a page can open, so the link shows how instead. ?install=android or ?install=ios shows it on any device.
   (() => {
-    const box = $('install'), KEY = 'installDismissed', WAIT_MS = 8000, QUIET_DAYS = 60;
+    const line = $('install'), how = $('installHow');
     const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const touch = matchMedia('(pointer: coarse)').matches;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    let dismissed = 0; try { dismissed = +localStorage.getItem(KEY) || 0; } catch (e) {}
-    const quiet = Date.now() - dismissed < QUIET_DAYS * 864e5;
-    const IOS_SHARE = '<svg width="13" height="15" viewBox="0 0 13 16" aria-label="Share"><path d="M6.5 1v9M3.5 4 6.5 1l3 3M2.5 7H1.5v8h10V7h-1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const ios = INSTALL_PREVIEW === 'ios' || (INSTALL_PREVIEW !== 'android' &&
+      (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));
     let deferred = null;
-    const show = mode => {
-      if (mode === 'ios') { $('installHow').innerHTML = `Tap Share ${IOS_SHARE} then “Add to Home Screen”.`; $('installBtn').hidden = true; }
-      box.hidden = false;
-    };
-    const hide = remember => {
-      if (remember) try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
-      box.classList.add('hiding'); setTimeout(() => { box.hidden = true; box.classList.remove('hiding'); }, 250);
-    };
-    $('installClose').onclick = () => hide(!INSTALL_PREVIEW);
-    $('installBtn').onclick = async () => {
-      if (!deferred) { toast('The browser’s install prompt opens here'); return; }   // (preview only)
+    $('installBtn').onclick = async e => {
+      e.preventDefault();
+      if (ios) { how.textContent = 'In Safari, tap Share, then “Add to Home Screen”.'; return; }
+      if (!deferred) { how.textContent = 'Use your browser’s menu: “Install app” or “Add to Home screen”.'; return; }
       deferred.prompt();
       const { outcome } = await deferred.userChoice; deferred = null;
-      hide(outcome !== 'accepted');
+      if (outcome === 'accepted') line.hidden = true;
     };
-    addEventListener('appinstalled', () => hide(false));
-    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { show(INSTALL_PREVIEW); return; }
-    if (installed || !touch || quiet) return;
-    // Android: the browser says when the site can be installed; keep its prompt for the button
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; setTimeout(() => show('android'), WAIT_MS); });
-    if (ios) setTimeout(() => show('ios'), WAIT_MS);
+    addEventListener('appinstalled', () => { line.hidden = true; });
+    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { line.hidden = false; return; }
+    if (installed || !touch) return;
+    if (ios) { line.hidden = false; return; }
+    // Android: the browser says when the site can be installed (this also keeps its own mini-bar from showing)
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; line.hidden = false; });
   })();
 })();
 </script>

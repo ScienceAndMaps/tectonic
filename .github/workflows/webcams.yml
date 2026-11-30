@@ -1,0 +1,40 @@
+# Monthly check of the volcano webcam links (data/webcams.csv / webcams.js, made by scripts/Get-Webcams.ps1).
+# The lists themselves are refreshed weekly by the volcano data job; this re-reads them too, then opens every link.
+# If any link no longer responds the run fails, so GitHub emails you: fix or remove it in $CURATED in the script.
+name: Webcam link check
+
+on:
+  schedule:
+    - cron: '29 7 1 * *'    # the 1st of each month, 07:29 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data               # shared with the data jobs, so they never save at the same time
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh the webcam lists
+        shell: pwsh
+        run: ./scripts/Get-Webcams.ps1
+
+      - name: Save any changes
+        run: |
+          git add data/webcams.csv data/webcams.js
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'Update webcam links'
+          git pull -q --rebase && git push -q
+
+      - name: Check every link responds
+        shell: pwsh
+        run: ./scripts/Get-Webcams.ps1 -CheckLinks

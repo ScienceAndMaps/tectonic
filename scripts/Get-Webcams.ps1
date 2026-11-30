@@ -14,9 +14,9 @@
   Only links are recorded; no images are copied. The files are only rewritten when something changed.
   If a source can't be read, its links from the previous run are kept.
 
-  .\scripts\Get-Webcams.ps1
+  .\scripts\Get-Webcams.ps1 [-CheckLinks]
 #>
-param()
+param([switch]$CheckLinks)   # -CheckLinks: also open every link and report (and fail on) any that don't respond
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $UA = @{ 'User-Agent' = 'Mozilla/5.0 (compatible; GlobalTectonicActivity-webcam-list)' }
@@ -126,7 +126,7 @@ function Add-Link([string]$id, [string]$by, [string]$label, [string]$url, [strin
 }
 # previous links, kept for any source that can't be read this time
 $csvPath = Join-Path $root 'data/webcams.csv'
-$previous = if (Test-Path $csvPath) { @(Import-Csv $csvPath) } else { @() }
+$previous = if (Test-Path $csvPath) { @(Import-Csv $csvPath -Encoding UTF8) } else { @() }
 function Restore-Source([string]$source) {
     $old = @($previous | Where-Object source -eq $source)
     Write-Warning "$source could not be read; keeping its $($old.Count) previous links"
@@ -203,3 +203,23 @@ foreach ($pair in @(@($csvPath, "$csvText`n"), @((Join-Path $root 'data/webcams.
 }
 $nv = @($sorted | Select-Object -ExpandProperty volcano_id -Unique).Count
 Write-Host ("Webcams: {0} links for {1} volcanoes ({2})" -f $sorted.Count, $nv, $(if ($changed) { 'updated' } else { 'no change' }))
+
+# ---- link check (monthly job): every distinct address, retried once; a page that answers at all counts as working
+if ($CheckLinks) {
+    $broken = @()
+    foreach ($u in ($sorted | Select-Object -ExpandProperty url -Unique)) {
+        $ok = $false
+        foreach ($try in 1, 2) {
+            try { $r = Invoke-WebRequest $u -UseBasicParsing -Headers $UA -TimeoutSec 40 -MaximumRedirection 5; if ([int]$r.StatusCode -lt 400) { $ok = $true; break } }
+            catch { $code = try { [int]$_.Exception.Response.StatusCode } catch { 0 }; if ($code -in 401, 403, 429) { $ok = $true; break } }   # refusing robots, not gone
+            Start-Sleep -Seconds 5
+        }
+        if (-not $ok) { $who = ($sorted | Where-Object url -eq $u | Select-Object -First 1); $broken += "$($who.volcano) ($($who.operator)): $u" }
+    }
+    if ($broken.Count) {
+        Write-Host "Broken webcam links ($($broken.Count)) - fix or remove them in `$CURATED (scripts/Get-Webcams.ps1):"
+        $broken | ForEach-Object { Write-Host "  $_" }
+        exit 1
+    }
+    Write-Host 'All webcam links respond.'
+}

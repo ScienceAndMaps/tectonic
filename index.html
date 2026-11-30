@@ -182,16 +182,22 @@
   .v-body dd { margin: 0; }
   .v-body p { margin: 0 0 10px; }
   .v-body a { color: var(--ink); }
-  .cams h3 { font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 6px 0 6px; }
-  .cams ul { list-style: none; margin: 0 0 12px; padding: 0; }
-  .cams li { margin: 0 0 4px; line-height: 1.45; }
-  .cams .by { color: var(--faint); margin-right: 2px; }
-  .cams .by::after { content: ':'; }
+  /* webcams (a camera icon per link) and most-cited papers, under the description */
+  .cams h3, .papers h3 { font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 6px 0 6px; }
+  .cams ul, .papers ol { list-style: none; margin: 0 0 12px; padding: 0; }
+  .cams li { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 0 0 3px; }
+  .cams .cam { display: inline-grid; place-items: center; width: 26px; height: 22px; border-radius: 4px; color: var(--ink-2); }
+  .cams .cam:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
+  .cams .by { color: var(--faint); margin-left: 6px; }
+  .papers li { margin: 0 0 8px; line-height: 1.35; }
+  .papers li a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-decoration: none; }
+  .papers li a:hover { text-decoration: underline; }
+  .papers .meta { display: block; color: var(--faint); font-size: .9em; margin-top: 1px; }
   .more { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 3px 10px; font-size: 12px; color: var(--ink-2); }
   .more .chev { transition: transform .2s; display: inline-block; }
   .more[aria-expanded="true"] .chev { transform: rotate(180deg); }
   .desc { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 0 0 6px !important; }
-  .desc.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+  .desc.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
     -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
   .empty { padding: 28px 20px; color: var(--faint); }
 
@@ -433,6 +439,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/volcanoes.js"></script>
 <script src="data/webcams.js"></script>
+<script src="data/papers.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -918,15 +925,24 @@
     return `${a} ${kind} rising to ${v.elev.toLocaleString()} m, with a cutaway through the crater`;
   }
   // official webcams and live feeds (data/webcams.js, from scripts/Get-Webcams.ps1), grouped by who runs them
+  // one small camera icon per link, after who runs them; the camera's name is the tooltip
+  const CAM_ICON = '<svg width="17" height="13" viewBox="0 0 17 13" aria-hidden="true"><path d="M1.5 3.5h3l1.4-2h5.2l1.4 2h3v8h-14z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8.5" cy="7.3" r="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
   function webcamsHtml(v) {
     const cams = (window.WEBCAMS || {})[v.id];
     if (!cams || !cams.length) return '';
     const groups = new Map();
     cams.forEach(c => { if (!groups.has(c.by)) groups.set(c.by, []); groups.get(c.by).push(c); });
-    const items = [...groups].map(([by, list]) => `<li><span class="by">${esc(by)}</span> ${list.map(c =>
-      // "Camera 1 (place)": the place, when given, goes in the tooltip
-      `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.label)}">${esc(c.label.replace(/ \(.*\)$/, ''))} ↗</a>`).join(' · ')}</li>`).join('');
+    const items = [...groups].map(([by, list]) => `<li>${list.map(c =>
+      `<a class="cam" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.label)}" aria-label="${esc(by + ': ' + c.label)}">${CAM_ICON}</a>`).join('')}<span class="by">${esc(by)}</span></li>`).join('');
     return `<div class="cams"><h3>Webcams &amp; live feeds</h3><ul>${items}</ul></div>`;
+  }
+  // the most-cited papers about this volcano (data/papers.js, from scripts/Get-Papers.ps1), linked to their DOI
+  function papersHtml(v) {
+    const ps = (window.PAPERS || {})[v.id];
+    if (!ps || !ps.length) return '';
+    const items = ps.map(p => `<li><a href="${esc(p.u)}" target="_blank" rel="noopener" title="${esc(p.t)}">${esc(p.t)}</a>
+      <span class="meta">${esc([p.a, p.y].filter(Boolean).join(' '))} · ${Number(p.c).toLocaleString()} citation${p.c == 1 ? '' : 's'}</span></li>`).join('');
+    return `<div class="papers"><h3>Most-cited papers</h3><ol>${items}</ol></div>`;
   }
   const SHARE_ICON ='<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.5M4.8 4.7 8 1.5l3.2 3.2M3 7.5H2.5v7h11v-7H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -1001,6 +1017,7 @@
         ${v.desc ? `<p class="desc clamped" id="descText">${esc(v.desc)}</p>
         <button class="more" id="descBtn" aria-expanded="false" aria-controls="descText">Read full description <span class="chev">▾</span></button>` : ''}
         ${webcamsHtml(v)}
+        ${papersHtml(v)}
         <p><a href="https://volcano.si.edu/volcano.cfm?vn=${esc(v.id)}" target="_blank" rel="noopener">Smithsonian GVP record ↗</a></p>
       </div>`;
     // open the full viewer over the map (ctrl/cmd/shift-click still opens it in a new tab)

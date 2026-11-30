@@ -1,4 +1,5 @@
-# Finds the three most-cited papers about each volcano (scripts/Get-Papers.ps1, from OpenAlex) into data/papers.csv.
+# Finds the three most-cited papers about each volcano (scripts/Get-Papers.ps1, from OpenAlex) into data/papers.csv,
+# and data/papers.js for the volcano panel.
 # Only volcanoes never searched before are looked up. OpenAlex's free allowance (without a key) is about 100
 # searches a day, so this runs daily until every volcano has been searched (about two weeks for the first set);
 # after that each run finds nothing to do and stops within seconds. New volcanoes are also searched by the weekly
@@ -32,7 +33,7 @@ jobs:
 
       - name: Save
         run: |
-          git add data/papers.csv
+          git add data/papers.csv data/papers.js
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'

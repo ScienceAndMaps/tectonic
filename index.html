@@ -872,12 +872,14 @@
   setCollapsed('left', MOBILE);
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
   // ---------- Shareable links ----------
-  // Shared links name the volcano: https://scienceandmaps.github.io/tectonic/?v=villarrica, plus &3d=1 from
-  // the 3D viewer. The names are unique (see Get-Volcanoes.ps1). Shared links always use the public address,
-  // even from a local copy or the installed app.
+  // Shared links go to the volcano's own small page, https://scienceandmaps.github.io/tectonic/v/villarrica
+  // (or v/3d/villarrica from the 3D viewer), whose link preview carries its name; it then opens the map at
+  // ?v=villarrica (&3d=1). Those pages are made by Make-SharePages.ps1, and the names are unique (see
+  // Get-Volcanoes.ps1). Shared links always use the public address, even from a local copy or the installed app.
   const SITE = 'https://scienceandmaps.github.io/tectonic/';
-  const linkFor = (base, v, with3d) => `${base}?v=${encodeURIComponent(v.slug || v.id)}${with3d ? '&3d=1' : ''}`;
-  const shareUrl = (v, with3d) => linkFor(SITE, v, with3d);
+  const shareUrl = (v, with3d) => v.slug
+    ? `${SITE}v/${with3d ? '3d/' : ''}${encodeURIComponent(v.slug)}`
+    : `${SITE}?v=${encodeURIComponent(v.id)}${with3d ? '&3d=1' : ''}`;
   // The address bar always shows the main page: a volcano link is read once on arrival, then tidied away.
   // (The share buttons give the link to a particular volcano.) Wrapped in try: opened straight from disk
   // (file://) some browsers refuse address changes, which must never stop the page from working.

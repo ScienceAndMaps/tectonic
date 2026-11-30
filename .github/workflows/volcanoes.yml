@@ -18,7 +18,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -55,10 +55,23 @@ jobs:
           echo "volcanoes.js: $size bytes, $count volcanoes"
           [ "$size" -gt 500000 ] && [ "$count" -gt 1000 ] || { echo "Looks incomplete; not saving."; exit 1; }
 
+      # Link-preview images for volcanoes that don't have any yet, i.e. new ones (rare). Nothing is drawn, and
+      # Chrome isn't even started, when every volcano already has its images. Capped at 25 minutes a week, in case
+      # many are ever missing at once (the "Link preview images" job, run by hand, does a full set).
+      - name: Preview images for new volcanoes
+        shell: pwsh
+        run: |
+          Start-Process pwsh -ArgumentList '-NoProfile', '-File', 'scripts/Serve.ps1', '-Port', '8080'
+          for ($i = 0; $i -lt 30; $i++) { try { Invoke-WebRequest http://localhost:8080/ -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep 1 } }
+          ./scripts/Make-Previews.ps1 -Minutes 25
+          ./scripts/Make-SharePages.ps1   # point new volcanoes' share pages at their images
+
       - name: Commit the new data
         run: |
-          # the map's data, plus the CSV copies if the repository keeps them (data/raw is never saved)
+          # the map's data, the share pages and preview images (new and removed volcanoes), plus the CSV copies if
+          # the repository keeps them (data/raw is never saved)
           git add data/volcanoes.js data/ash.js
+          git add -A v previews
           for f in data/volcanoes_all.csv data/volcanoes_active.csv; do
             git ls-files --error-unmatch "$f" > /dev/null 2>&1 && git add "$f"
           done

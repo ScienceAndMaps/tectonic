@@ -25,6 +25,8 @@ try {
             $rel = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
             if ($rel -eq '') { $rel = 'index.html' }
             $path = [IO.Path]::GetFullPath((Join-Path $root $rel))
+            # like GitHub Pages, /v/villarrica serves v/villarrica.html
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -and (Test-Path -LiteralPath "$path.html" -PathType Leaf)) { $path = "$path.html" }
             if ($path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $path -PathType Leaf)) {
                 $bytes = [IO.File]::ReadAllBytes($path)
                 $ext = [IO.Path]::GetExtension($path).ToLower()

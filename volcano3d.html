@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f3eee2">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="description" content="A hand-drawn 3D terrain sketch of a volcano, from Global Tectonic Activity.">
-<!-- link previews: crawlers don't run JavaScript, so these are generic rather than per volcano -->
+<!-- link previews for this page itself: generic, as crawlers don't run JavaScript. Shared links use v/3d/<name> instead. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Global Tectonic Activity">
 <meta property="og:title" content="3D volcano sketch · Global Tectonic Activity">
@@ -243,12 +243,14 @@ if (V) {
 if (!active) $('legActive').style.display = 'none';
 
 // Sharing (standalone page only; over the map, the map's own Share button is used). The link opens the map
-// with this volcano selected and its 3D viewer open, which also carries the site's link-preview image.
+// with this volcano selected and its 3D viewer open.
 if (V) {
   const name = encodeURIComponent(V.slug || V.id);
   $('backLink').href = new URL('./?v=' + name, location.href).toString();  // the map on this server (for "back")
-  // shared links always use the public address, in the same form as the map's Share buttons
-  const shareUrl = `https://scienceandmaps.github.io/tectonic/?v=${name}&3d=1`;
+  // shared links always use the public address, in the same form as the map's Share buttons: the volcano's own
+  // page (made by Make-SharePages.ps1), whose link preview reads "<name> 3D | Global Tectonic Activity"
+  const shareUrl = V.slug ? `https://scienceandmaps.github.io/tectonic/v/3d/${name}`
+                          : `https://scienceandmaps.github.io/tectonic/?v=${name}&3d=1`;
   $('shareLink').onclick = async e => {
     e.preventDefault();
     const url = shareUrl;
@@ -458,7 +460,8 @@ const terrainMat = new THREE.ShaderMaterial({
       // water: blue pencil ripple dashes and a shoreline
       float rip = hatch(p, 0.0, 8.0, 0.8) * step(0.56, noise(p / (vec2(260.0, 70.0) * max(uScale, 0.15))));
       col = mix(col, BLUE, rip * 0.55 * water);
-      float shore = 1.0 - smoothstep(0.0, fwidth(vWater) * 1.6, abs(vWater - 0.5));
+      // (edges kept apart: smoothstep with equal edges is undefined, and software renderers then draw it everywhere)
+      float shore = 1.0 - smoothstep(0.0, max(fwidth(vWater) * 1.6, 1e-4), abs(vWater - 0.5));
       col = mix(col, BLUE, shore * 0.9);
 
       // active vent: red pencil
@@ -467,7 +470,7 @@ const terrainMat = new THREE.ShaderMaterial({
         float inside = 1.0 - smoothstep(uVentR * 0.92, uVentR, d);
         float redH = hatch(p, 0.35, 3.2, 1.1);
         col = mix(col, RED, inside * (0.35 + 0.55 * redH));
-        float ring = 1.0 - smoothstep(0.0, fwidth(d) * 1.8, abs(d - uVentR));
+        float ring = 1.0 - smoothstep(0.0, max(fwidth(d) * 1.8, 1e-4), abs(d - uVentR));
         col = mix(col, RED, ring);
       }
       // under the sea: a blue wash that deepens with depth
@@ -908,6 +911,55 @@ async function init() {
       camera.position.copy(keepPos); controls.target.copy(keepT); controls.update();
       return c.toDataURL(type, q);
     };
+    // Per-volcano link preview: a close view of the volcano (cut = false, for map links) or of its cutaway
+    // (cut = true, for 3D links), with its name and country in the corner. Async: waits for the label font.
+    window.__capturePreview = async ({ cut = false, w = 1200, h = 630, q = 0.84, dist = 3.0, label = true } = {}) => {
+      if (cut) buildBlockIfNeeded('cut');
+      [parts.full, parts.cut].forEach(p => { if (p) p.userData.bar.visible = false; });
+      if (cut) parts.cut.userData.face.uniforms.uFade.value = 1;
+      showBlock(cut);
+      const keepPR = renderer.getPixelRatio(), keepPos = camera.position.clone(), keepT = controls.target.clone();
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      // fit the visible block to the frame: a fixed viewing direction, then step the camera in or out and shift the
+      // aim until the block's corners fill the given share of the width or height (leaving the top left for the name)
+      const box = new THREE.Box3();   // visible meshes and lines only (not the hidden scale bar)
+      (cut ? parts.cut : parts.full).traverseVisible(o => { if (o.geometry && !o.isSprite) box.expandByObject(o, false); });
+      const pts = []; for (const X of [box.min.x, box.max.x]) for (const Y of [box.min.y, box.max.y]) for (const Z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(X, Y, Z));
+      const dir = new THREE.Vector3(0.34, 0.5, 0.88).normalize(), aim = box.getCenter(new THREE.Vector3());
+      let ds = HALF * dist;
+      const FILL_W = 0.92, FILL_H = 0.80, CX = 0.06, CY = -0.08;   // share of the frame; offset of the block's centre (NDC)
+      for (let k = 0; k < 8; k++) {
+        camera.position.copy(aim).addScaledVector(dir, ds); camera.lookAt(aim); camera.updateMatrixWorld();
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        pts.forEach(p => { const s = p.clone().project(camera); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); });
+        ds *= Math.max((x1 - x0) / 2 / FILL_W, (y1 - y0) / 2 / FILL_H);
+        // shift the aim along the camera's own right and up axes so the block's centre lands at (CX, CY)
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+        const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * ds;
+        aim.addScaledVector(right, ((x0 + x1) / 2 - CX) * halfW * camera.aspect).addScaledVector(up, ((y0 + y1) / 2 - CY) * halfW);
+      }
+      camera.position.copy(aim).addScaledVector(dir, ds); camera.lookAt(aim);
+      renderer.render(scene, camera);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#f3eee2'; x.fillRect(0, 0, w, h);
+      x.drawImage(renderer.domElement, 0, 0, w, h);
+      if (label && V) {
+        await document.fonts.load('650 52px "Bricolage Grotesque"'); await document.fonts.load('500 22px "Instrument Sans"');
+        const px = 52, py = 96;
+        x.fillStyle = '#16140f'; x.font = '650 52px "Bricolage Grotesque", sans-serif';
+        x.fillText(V.name + (cut ? ' 3D' : ''), px, py);
+        x.font = '500 22px "Instrument Sans", sans-serif'; x.fillStyle = '#5c554b';
+        x.fillText(`${(V.type || 'Volcano').replace(/\((es|s)\)$/i, '')} · ${V.country}`.toUpperCase(), px, py + 38);
+      }
+      // restore the live view
+      showBlock(false);
+      renderer.setPixelRatio(keepPR); renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      camera.position.copy(keepPos); controls.target.copy(keepT); controls.update();
+      return c.toDataURL('image/jpeg', q);
+    };
     // Frames of the full -> cutaway -> full transition, rendered on a synthetic clock (evenly spaced,
     // independent of how fast the browser draws). Returns RGBA pixel arrays at w x h, for making a GIF.
     window.__renderWipe = ({ w = 720, h = 378, fps = 12.5, holdFull = 1000, holdCut = 1500, holdEnd = 400 } = {}) => {
@@ -938,6 +990,8 @@ async function init() {
   controls.update();
   $('loading').classList.add('done');
   animate();
+  // drawn (the map's link-preview screenshots wait for this in the side panel's small sketch)
+  setTimeout(() => requestAnimationFrame(() => { document.body.dataset.drawn = '1'; }), 300);
 }
 
 // Sizes that depend on the block size (set once HALF is known)

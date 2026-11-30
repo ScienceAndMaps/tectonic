@@ -159,5 +159,8 @@ Write-Host ("Wrote {0} volcanoes to {1}" -f $out.Count, $allFile)
 Write-Host "Wrote map data to $jsFile"
 Write-Host ("Wrote {0} volcanoes with eruptions since {1} to {2}" -f $active.Count, $SinceYear, $activeFile)
 
+# one small page per volcano for shared links (v/<name>, v/3d/<name>), so link previews show its name
+& (Join-Path $PSScriptRoot 'Make-SharePages.ps1')
+
 # the current volcanic ash advisories, refreshed at the same time (a failure here leaves the volcano data in place)
 try { & (Join-Path $PSScriptRoot 'Get-Ash.ps1') } catch { Write-Warning "Ash advisories not updated: $($_.Exception.Message)" }

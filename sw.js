@@ -4,7 +4,7 @@
 //  - basemap and terrain tiles (Esri, AWS Terrain Tiles) and plate boundaries: cache first, capped in size
 //  - live data (USGS earthquakes, ash advisories): always from the network
 // Bump VERSION when the list of app files changes.
-const VERSION = 'v10';   // v10: maskable icon lifted a little (dy -6); v7: icons (contoured volcano), app name "Tectonic 3D"
+const VERSION = 'v11';   // v11: offline share-page redirect; v10: maskable icon lifted a little (dy -6); v7: icons (contoured volcano), app name "Tectonic 3D"
 const APP = `tectonic-app-${VERSION}`, LIBS = 'tectonic-libs', TILES = 'tectonic-tiles';
 const APP_FILES = ['./', 'index.html', 'volcano3d.html', 'data/volcanoes.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png'];
@@ -35,6 +35,9 @@ async function networkFirst(req) {
     if (res.ok) c.put(req, res.clone());
     return res;
   } catch (err) {
+    // offline, a shared link's page (v/<name>, v/3d/<name>): go straight to the map it would have opened
+    const share = req.mode === 'navigate' && new URL(req.url).pathname.match(/\/v\/(3d\/)?([^/]+?)(?:\.html)?$/);
+    if (share) return Response.redirect(`${self.registration.scope}?v=${share[2]}${share[1] ? '&3d=1' : ''}`, 302);
     // offline: the cached copy, ignoring ?v=… so shared links still open the app
     const hit = await c.match(req, { ignoreSearch: true })
       || (req.mode === 'navigate' && await c.match(new URL(req.url).pathname.endsWith('volcano3d.html') ? 'volcano3d.html' : 'index.html'));

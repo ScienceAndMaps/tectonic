@@ -234,6 +234,8 @@
     padding: 14px 10px calc(16px + env(safe-area-inset-bottom, 0px)) 18px; background: #f7e4ce; border-top: 1px solid #dcc0a0;
     box-shadow: 0 -4px 16px rgba(22, 20, 15, .1); }
   .install-band[hidden] { display: none; }
+  .install-band { cursor: pointer; }
+  .install-band:active { background: #f3dbc0; }
   .install-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
   .install-go img { flex: none; border-radius: 9px; box-shadow: 0 1px 3px rgba(22, 20, 15, .18); }
   .install-go b { display: block; font: 600 14px var(--sans); }
@@ -1152,15 +1154,17 @@
       if (!INSTALL_PREVIEW) try { localStorage.setItem(KEY, new Date().toISOString()); } catch (e) {}
     };
     let deferred = null;
-    $('installBtn').onclick = async e => {
+    // the whole band (apart from ×) installs: the browser's own prompt when it has offered one; otherwise (it hasn't
+    // decided the site is installable, or the app is already on the device) it says where the browser's option is
+    line.onclick = async e => {
       e.preventDefault();
-      if (ios) { how.textContent = 'In Safari, tap Share, then “Add to Home Screen”.'; return; }
-      if (!deferred) { how.textContent = 'Use your browser’s menu: “Install app” or “Add to Home screen”.'; return; }
+      if (e.target.closest('#installClose')) { done(); return; }
+      if (ios) { how.textContent = 'Tap Share (the square with an arrow), then “Add to Home Screen”.'; return; }
+      if (!deferred) { how.textContent = 'Tap ⋮ at the top right of your browser, then “Install app” or “Add to Home screen”.'; return; }
       deferred.prompt();
       const { outcome } = await deferred.userChoice; deferred = null;
       if (outcome === 'accepted') done();
     };
-    $('installClose').onclick = done;
     addEventListener('appinstalled', done);
     if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { line.hidden = false; return; }
     if (installed || !touch || dismissed) return;

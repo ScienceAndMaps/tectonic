@@ -66,11 +66,21 @@ jobs:
           ./scripts/Make-Previews.ps1 -Minutes 25
           ./scripts/Make-SharePages.ps1   # point new volcanoes' share pages at their images
 
+      # Webcam links: USGS and JMA camera lists re-read, hand-checked links kept (files only change if a link did).
+      # Papers: only volcanoes never searched before, i.e. new ones once the first full set is done.
+      - name: Webcam links and papers for new volcanoes
+        shell: pwsh
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}   # optional; without it, ~90 searches a run
+        run: |
+          ./scripts/Get-Webcams.ps1
+          ./scripts/Get-Papers.ps1
+
       - name: Commit the new data
         run: |
-          # the map's data, the share pages and preview images (new and removed volcanoes), plus the CSV copies if
-          # the repository keeps them (data/raw is never saved)
-          git add data/volcanoes.js data/ash.js
+          # the map's data, webcam links, papers, the share pages and preview images (new and removed volcanoes),
+          # plus the CSV copies if the repository keeps them (data/raw is never saved)
+          git add data/volcanoes.js data/ash.js data/webcams.csv data/webcams.js data/papers.csv
           git add -A v previews
           for f in data/volcanoes_all.csv data/volcanoes_active.csv; do
             git ls-files --error-unmatch "$f" > /dev/null 2>&1 && git add "$f"

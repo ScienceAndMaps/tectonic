@@ -1,0 +1,40 @@
+# Finds the three most-cited papers about each volcano (scripts/Get-Papers.ps1, from OpenAlex) into data/papers.csv.
+# Only volcanoes never searched before are looked up. OpenAlex's free allowance (without a key) is about 100
+# searches a day, so this runs daily until every volcano has been searched (about two weeks for the first set);
+# after that each run finds nothing to do and stops within seconds. New volcanoes are also searched by the weekly
+# volcano data job. A free OpenAlex API key saved as the repository secret OPENALEX_API_KEY lifts the limit.
+name: Volcano papers
+
+on:
+  schedule:
+    - cron: '41 6 * * *'    # daily, 06:41 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data               # shared with the data jobs, so they never save at the same time
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Search papers for volcanoes not yet searched
+        shell: pwsh
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: ./scripts/Get-Papers.ps1
+
+      - name: Save
+        run: |
+          git add data/papers.csv
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'Volcano papers'
+          git pull -q --rebase && git push -q

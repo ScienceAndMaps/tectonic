@@ -229,7 +229,13 @@
     pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   /* the quiet "Install as an app" line in the menu footer (phones and tablets that can install it) */
-  .install-line span { display: block; margin-top: 2px; }
+  .left .credits .install-band { display: flex; align-items: center; gap: 12px; margin: 18px -20px -26px; padding: 14px 20px 16px;
+    background: #f7e4ce; border-top: 1px solid #dcc0a0; color: var(--ink); text-decoration: none; }
+  .left .credits .install-band[hidden] { display: none; }
+  .install-band:hover { background: #f3dbc0; }
+  .install-band img { flex: none; border-radius: 9px; box-shadow: 0 1px 3px rgba(22, 20, 15, .18); }
+  .install-band b { display: block; font: 600 13.5px var(--sans); }
+  .install-band b + span { display: block; font-size: 12px; color: var(--faint); margin-top: 1px; }
 
   /* Leaflet chrome in paper */
   .leaflet-container { font: inherit; background: var(--paper); }
@@ -258,6 +264,7 @@
     .side.left { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; left: 0; }
     /* type at half the screen: both panels share these sizes */
     .left .side-inner { padding: 16px 11px 20px; font-size: 11.5px; }
+    .left .credits .install-band { margin: 16px -11px -20px; padding: 14px 11px 16px; }
     .left h1 { font-size: 18.5px; }
     .left .sub { font-size: 11.25px; }
     /* GitHub link on its own line, flush with the text above */
@@ -417,7 +424,10 @@
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
         <p>Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
         <!-- offered quietly here, only on phones/tablets that can install it (see INSTALL in the script) -->
-        <p class="install-line" id="install" hidden>📱 <a href="#" id="installBtn">Install as an app</a><span id="installHow"></span></p>
+        <a class="install-band" id="install" href="#" hidden>
+          <img src="icons/icon-192.png" alt="" width="38" height="38">
+          <span><b>Install as an app</b><span id="installHow">Opens full screen from your home screen.</span></span>
+        </a>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -1117,7 +1127,7 @@
   // installable app: offline shell and cached tiles (see sw.js)
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-  // ---------- INSTALL: a quiet "Install as an app" line in the menu footer ----------
+  // ---------- INSTALL: an "Install as an app" band across the foot of the menu ----------
   // Only on phones/tablets that can install the site, and never once installed. No pop-up, no timer. Android
   // (Chrome, Edge, Samsung Internet): the link opens the browser's own install prompt. iPhone/iPad have no prompt
   // a page can open, so the link shows how instead. ?install=android or ?install=ios shows it on any device.
@@ -1128,7 +1138,7 @@
     const ios = INSTALL_PREVIEW === 'ios' || (INSTALL_PREVIEW !== 'android' &&
       (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));
     let deferred = null;
-    $('installBtn').onclick = async e => {
+    line.onclick = async e => {   // the whole band
       e.preventDefault();
       if (ios) { how.textContent = 'In Safari, tap Share, then “Add to Home Screen”.'; return; }
       if (!deferred) { how.textContent = 'Use your browser’s menu: “Install app” or “Add to Home screen”.'; return; }

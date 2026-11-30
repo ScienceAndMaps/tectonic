@@ -1136,7 +1136,7 @@
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
   // ---------- INSTALL: an "Install as an app" band along the bottom of the screen ----------
-  // Only on phones/tablets that can install the site; never once installed, and never again once dismissed (×) or
+  // On phones and tablets; never in the installed app or (Chrome) when it's installed, and never again once dismissed (×) or
   // installed (remembered in this browser). Android (Chrome, Edge, Samsung Internet): tapping it opens the browser's
   // own install prompt. iPhone/iPad have no prompt a page can open, so tapping shows how instead.
   // ?install=android or ?install=ios shows it on any device (and its × doesn't remember).
@@ -1164,9 +1164,13 @@
     addEventListener('appinstalled', done);
     if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { line.hidden = false; return; }
     if (installed || !touch || dismissed) return;
-    if (ios) { line.hidden = false; return; }
-    // Android: the browser says when the site can be installed (this also keeps its own mini-bar from showing)
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; line.hidden = false; });
+    // Android: keep the browser's install prompt for the band (this also stops its own mini-bar). The band shows
+    // either way: Chrome gives no prompt when the app is already installed or in incognito, and tapping then says
+    // where the menu's "Install app" is.
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+    line.hidden = false;
+    // ...but not to people who already have the app (Chrome can tell, via related_applications in the manifest)
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) line.hidden = true; }).catch(() => {});
   })();
 })();
 </script>

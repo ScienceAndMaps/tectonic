@@ -229,13 +229,18 @@
     pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   /* the quiet "Install as an app" line in the menu footer (phones and tablets that can install it) */
-  .left .credits .install-band { display: flex; align-items: center; gap: 12px; margin: 18px -20px -26px; padding: 14px 20px 16px;
-    background: #f7e4ce; border-top: 1px solid #dcc0a0; color: var(--ink); text-decoration: none; }
-  .left .credits .install-band[hidden] { display: none; }
-  .install-band:hover { background: #f3dbc0; }
-  .install-band img { flex: none; border-radius: 9px; box-shadow: 0 1px 3px rgba(22, 20, 15, .18); }
-  .install-band b { display: block; font: 600 13.5px var(--sans); }
-  .install-band b + span { display: block; font-size: 12px; color: var(--faint); margin-top: 1px; }
+  /* "Install as an app" band along the bottom of the screen (phones and tablets, until dismissed) */
+  .install-band { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3500; display: flex; align-items: center; gap: 8px;
+    padding: 14px 10px calc(16px + env(safe-area-inset-bottom, 0px)) 18px; background: #f7e4ce; border-top: 1px solid #dcc0a0;
+    box-shadow: 0 -4px 16px rgba(22, 20, 15, .1); }
+  .install-band[hidden] { display: none; }
+  .install-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+  .install-go img { flex: none; border-radius: 9px; box-shadow: 0 1px 3px rgba(22, 20, 15, .18); }
+  .install-go b { display: block; font: 600 14px var(--sans); }
+  .install-go b + span { display: block; font-size: 12.5px; color: var(--faint); margin-top: 1px; }
+  .install-x { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; color: var(--faint);
+    font: 300 24px/1 var(--sans); cursor: pointer; }
+  .install-x:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
 
   /* Leaflet chrome in paper */
   .leaflet-container { font: inherit; background: var(--paper); }
@@ -264,7 +269,6 @@
     .side.left { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; left: 0; }
     /* type at half the screen: both panels share these sizes */
     .left .side-inner { padding: 16px 11px 20px; font-size: 11.5px; }
-    .left .credits .install-band { margin: 16px -11px -20px; padding: 14px 11px 16px; }
     .left h1 { font-size: 18.5px; }
     .left .sub { font-size: 11.25px; }
     /* GitHub link on its own line, flush with the text above */
@@ -423,11 +427,6 @@
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
         <p>Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
-        <!-- offered quietly here, only on phones/tablets that can install it (see INSTALL in the script) -->
-        <a class="install-band" id="install" href="#" hidden>
-          <img src="icons/icon-192.png" alt="" width="38" height="38">
-          <span><b>Install as an app</b><span id="installHow">Opens full screen from your home screen.</span></span>
-        </a>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -452,6 +451,15 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- "Install as an app" band along the bottom of the screen: phones/tablets that can install it, until dismissed
+     (see INSTALL in the script) -->
+<div class="install-band" id="install" hidden>
+  <a class="install-go" id="installBtn" href="#">
+    <img src="icons/icon-192.png" alt="" width="38" height="38">
+    <span><b>Install as an app</b><span id="installHow">Opens full screen from your home screen.</span></span>
+  </a>
+  <button class="install-x" id="installClose" aria-label="Dismiss">×</button>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/volcanoes.js"></script>
@@ -1127,28 +1135,35 @@
   // installable app: offline shell and cached tiles (see sw.js)
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-  // ---------- INSTALL: an "Install as an app" band across the foot of the menu ----------
-  // Only on phones/tablets that can install the site, and never once installed. No pop-up, no timer. Android
-  // (Chrome, Edge, Samsung Internet): the link opens the browser's own install prompt. iPhone/iPad have no prompt
-  // a page can open, so the link shows how instead. ?install=android or ?install=ios shows it on any device.
+  // ---------- INSTALL: an "Install as an app" band along the bottom of the screen ----------
+  // Only on phones/tablets that can install the site; never once installed, and never again once dismissed (×) or
+  // installed (remembered in this browser). Android (Chrome, Edge, Samsung Internet): tapping it opens the browser's
+  // own install prompt. iPhone/iPad have no prompt a page can open, so tapping shows how instead.
+  // ?install=android or ?install=ios shows it on any device (and its × doesn't remember).
   (() => {
-    const line = $('install'), how = $('installHow');
+    const line = $('install'), how = $('installHow'), KEY = 'installDismissed';
     const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const touch = matchMedia('(pointer: coarse)').matches;
     const ios = INSTALL_PREVIEW === 'ios' || (INSTALL_PREVIEW !== 'android' &&
       (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));
+    let dismissed = false; try { dismissed = !!localStorage.getItem(KEY); } catch (e) {}
+    const done = () => {   // dismissed or installed: hide for good
+      line.hidden = true;
+      if (!INSTALL_PREVIEW) try { localStorage.setItem(KEY, new Date().toISOString()); } catch (e) {}
+    };
     let deferred = null;
-    line.onclick = async e => {   // the whole band
+    $('installBtn').onclick = async e => {
       e.preventDefault();
       if (ios) { how.textContent = 'In Safari, tap Share, then “Add to Home Screen”.'; return; }
       if (!deferred) { how.textContent = 'Use your browser’s menu: “Install app” or “Add to Home screen”.'; return; }
       deferred.prompt();
       const { outcome } = await deferred.userChoice; deferred = null;
-      if (outcome === 'accepted') line.hidden = true;
+      if (outcome === 'accepted') done();
     };
-    addEventListener('appinstalled', () => { line.hidden = true; });
+    $('installClose').onclick = done;
+    addEventListener('appinstalled', done);
     if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { line.hidden = false; return; }
-    if (installed || !touch) return;
+    if (installed || !touch || dismissed) return;
     if (ios) { line.hidden = false; return; }
     // Android: the browser says when the site can be installed (this also keeps its own mini-bar from showing)
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; line.hidden = false; });

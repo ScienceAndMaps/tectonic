@@ -228,6 +228,22 @@
     padding: 7px 14px; border-radius: 16px; background: var(--ink); color: var(--paper); font: 500 13px var(--sans);
     pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* "install the app" suggestion (phones and tablets) */
+  .install { position: fixed; left: 50%; bottom: 16px; z-index: 3500; width: min(440px, calc(100vw - 24px));
+    display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 14px;
+    background: rgba(243, 238, 226, .97); border: 1px solid #c9c1b2; box-shadow: 0 6px 24px rgba(22, 20, 15, .18);
+    transform: translate(-50%, 0); transition: opacity .25s, transform .25s; }
+  .install[hidden] { display: none; }
+  .install.hiding { opacity: 0; transform: translate(-50%, 16px); }
+  .install img { border-radius: 10px; flex: none; }
+  .install-txt { flex: 1; min-width: 0; line-height: 1.35; }
+  .install-txt b { display: block; font: 600 14px var(--sans); color: var(--ink); }
+  .install-txt span { display: block; font-size: 12.5px; color: var(--faint); }
+  .install-txt svg { vertical-align: -2px; margin: 0 1px; }
+  .install-btn { flex: none; padding: 7px 14px; border-radius: 16px; border: 1px solid #b98a5c; background: #f3dbc0;
+    color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+  .install-btn[hidden] { display: none; }
+  .install-x { flex: none; width: 30px; height: 30px; border: 0; background: none; color: var(--faint); font: 300 22px/1 var(--sans); cursor: pointer; }
 
   /* Leaflet chrome in paper */
   .leaflet-container { font: inherit; background: var(--paper); }
@@ -438,6 +454,13 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- "install the app" suggestion for phones and tablets (see INSTALL in the script) -->
+<div class="install" id="install" role="dialog" aria-label="Install Tectonic 3D" hidden>
+  <img src="icons/icon-192.png" alt="" width="44" height="44">
+  <div class="install-txt"><b>Tectonic 3D on your home screen</b><span id="installHow">Opens full screen, like an app.</span></div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-x" id="installClose" aria-label="Not now">×</button>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/volcanoes.js"></script>
@@ -884,6 +907,7 @@
   new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('map'));
   // on phones the layer menu starts tucked away, leaving the map and the volcano panel
   const MOBILE = matchMedia('(max-width: 820px)').matches;
+  const INSTALL_PREVIEW = new URLSearchParams(location.search).get('install');   // ?install=android|ios shows the banner (read before the address is tidied)
   document.body.classList.add('no-anim');               // no slide animation for the starting state
   setCollapsed('left', MOBILE);
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
@@ -1111,6 +1135,42 @@
 
   // installable app: offline shell and cached tiles (see sw.js)
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+  // ---------- INSTALL: suggest adding the app to the home screen ----------
+  // Phones and tablets only, never once installed, and not again for 60 days after "×". Android (Chrome, Edge,
+  // Samsung Internet) gets an Install button that opens the browser's own prompt; iPhone/iPad have no such prompt,
+  // so the banner says how: Share, then "Add to Home Screen". ?install=android or ?install=ios previews either.
+  (() => {
+    const box = $('install'), KEY = 'installDismissed', WAIT_MS = 8000, QUIET_DAYS = 60;
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let dismissed = 0; try { dismissed = +localStorage.getItem(KEY) || 0; } catch (e) {}
+    const quiet = Date.now() - dismissed < QUIET_DAYS * 864e5;
+    const IOS_SHARE = '<svg width="13" height="15" viewBox="0 0 13 16" aria-label="Share"><path d="M6.5 1v9M3.5 4 6.5 1l3 3M2.5 7H1.5v8h10V7h-1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let deferred = null;
+    const show = mode => {
+      if (mode === 'ios') { $('installHow').innerHTML = `Tap Share ${IOS_SHARE} then “Add to Home Screen”.`; $('installBtn').hidden = true; }
+      box.hidden = false;
+    };
+    const hide = remember => {
+      if (remember) try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
+      box.classList.add('hiding'); setTimeout(() => { box.hidden = true; box.classList.remove('hiding'); }, 250);
+    };
+    $('installClose').onclick = () => hide(!INSTALL_PREVIEW);
+    $('installBtn').onclick = async () => {
+      if (!deferred) { toast('The browser’s install prompt opens here'); return; }   // (preview only)
+      deferred.prompt();
+      const { outcome } = await deferred.userChoice; deferred = null;
+      hide(outcome !== 'accepted');
+    };
+    addEventListener('appinstalled', () => hide(false));
+    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { show(INSTALL_PREVIEW); return; }
+    if (installed || !touch || quiet) return;
+    // Android: the browser says when the site can be installed; keep its prompt for the button
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; setTimeout(() => show('android'), WAIT_MS); });
+    if (ios) setTimeout(() => show('ios'), WAIT_MS);
+  })();
 })();
 </script>
 </body>

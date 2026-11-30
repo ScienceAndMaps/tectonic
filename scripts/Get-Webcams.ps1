@@ -8,6 +8,7 @@
     - USGS AshCam (US: Alaska, Cascades, Hawaii, Yellowstone...): read automatically. A volcano is listed when one of
       its cameras has sent an image in the last 60 days; the link is its USGS / AVO page.
     - Japan Meteorological Agency camera list: read automatically (Japanese volcano names matched below).
+    - MAGMA Indonesia camera pages: read automatically.
     - Everything else: links checked by hand (the $CURATED table below). Add or fix entries there.
 
   Only links are recorded; no images are copied. The files are only rewritten when something changed.
@@ -72,7 +73,24 @@ $CURATED = @(
     @('352050', 'IG-EPN', 'Cameras', 'https://www.igepn.edu.ec/cotopaxi-camaras'),
     @('352080', 'IG-EPN', 'Cameras', 'https://www.igepn.edu.ec/tungurahua-camaras'),
     @('352010', 'IG-EPN', 'Cameras', 'https://www.igepn.edu.ec/reventador-camaras'),
-    @('352090', 'IG-EPN', 'Cameras', 'https://www.igepn.edu.ec/sangay-camaras')
+    @('352090', 'IG-EPN', 'Cameras', 'https://www.igepn.edu.ec/sangay-camaras'),
+    # Colombia: Servicio Geológico Colombiano "Imágenes en línea" pages
+    @('351020', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanNevadoRuiz/Paginas/Imagenes-en-linea.aspx'),
+    @('351050', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanNevadoHuila/Paginas/Imagenes-en-linea.aspx'),
+    @('351090', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanAzufral/Paginas/imagenes-en-linea.aspx'),
+    @('351100', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanCumbal/Paginas/imagenes-en-linea.aspx'),
+    @('351080', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanGaleras/Paginas/imagenes-en-linea.aspx'),
+    @('351060', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanPurace/Paginas/imagenes-en-linea.aspx'),
+    @('351040', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanCerroMachin/Paginas/imagenes-en-linea.aspx'),
+    @('351061', 'Servicio Geológico Colombiano', 'Live images', 'https://www2.sgc.gov.co/sgc/volcanes/VolcanSotara/Paginas/imagenes-en-linea.aspx'),
+    # Argentina: SEGEMAR-OAVV volcano pages with a "Cámaras de monitoreo" section
+    @('357090', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/copahue/'),
+    @('357122', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/lanin/'),
+    @('357061', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/laguna-del-maule/'),
+    @('357040', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/planchon-peteroa/'),
+    @('357021', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/maipo/'),
+    @('357072', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/tromen/'),
+    @('390030', 'SEGEMAR-OAVV', 'Monitoring cameras', 'https://oavv.segemar.gob.ar/monitoreo-volcanico/isla-decepcion/')
 )
 # Chile: SERNAGEOMIN RNVV volcanoes whose page shows a live camera (checked by hand), with their GVP numbers
 $CHILE = [ordered]@{
@@ -151,6 +169,23 @@ try {
         Add-Link "$($v.id)" 'Japan Meteorological Agency' "Camera $($jmaCount["$($v.id)"]) ($place)" "https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=$($f.Groups[1].Value)" 'jma'
     }
 } catch { Write-Warning "JMA: $($_.Exception.Message)"; Restore-Source 'jma' }
+
+# ---- MAGMA Indonesia (PVMBG) camera pages, one per volcano
+$MAGMA_NAMES = @{ 'Bromo' = 'Tengger Caldera'; 'Anak Krakatau' = 'Krakatau' }   # others match the Smithsonian name
+try {
+    $x = Invoke-WebRequest 'https://magma.esdm.go.id/v1/gunung-api/cctv' -UseBasicParsing -Headers $UA -TimeoutSec 60
+    $found = [regex]::Matches($x.Content, 'cctv/([A-Z]{3})"[^>]*>\s*([^<(]+?)\s*\((\d+)\)')
+    if ($found.Count -lt 3) { throw "only $($found.Count) volcanoes listed" }
+    $seen = @{}
+    foreach ($f in $found) {
+        $code = $f.Groups[1].Value; if ($seen[$code]) { continue }; $seen[$code] = $true
+        $nm = $f.Groups[2].Value.Trim(); $n = [int]$f.Groups[3].Value
+        $gvp = if ($MAGMA_NAMES[$nm]) { $MAGMA_NAMES[$nm] } else { $nm }
+        $v = $volcs | Where-Object { $_.name -eq $gvp -and $_.country -match 'Indonesia' } | Select-Object -First 1
+        if (-not $v) { Write-Warning "MAGMA volcano not matched: $nm (add it to `$MAGMA_NAMES)"; continue }
+        Add-Link "$($v.id)" 'MAGMA Indonesia (PVMBG)' $(if ($n -eq 1) { '1 camera' } else { "$n cameras" }) "https://magma.esdm.go.id/v1/gunung-api/cctv/$code" 'magma'
+    }
+} catch { Write-Warning "MAGMA: $($_.Exception.Message)"; Restore-Source 'magma' }
 
 # ---- hand-checked links
 foreach ($c in $CURATED) { Add-Link $c[0] $c[1] $c[2] $c[3] 'curated' }

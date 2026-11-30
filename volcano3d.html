@@ -181,7 +181,7 @@
     </div>
   </div>
   <label><span>Rotation</span><input type="checkbox" id="spin" checked></label>
-  <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share this view</a></div>
+  <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share 3D</a></div>
 </div>
 
 <div class="legend">
@@ -257,7 +257,7 @@ if (V) {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ url }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); e.target.textContent = 'link copied ✓'; setTimeout(() => { e.target.textContent = 'share this view'; }, 2000); }
+    try { await navigator.clipboard.writeText(url); e.target.textContent = 'link copied ✓'; setTimeout(() => { e.target.textContent = 'share 3D'; }, 2000); }
     catch (err) { prompt('Copy this link:', url); }
   };
 }

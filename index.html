@@ -218,8 +218,8 @@
 
   /* share buttons (volcano panel and 3D viewer) and the "Link copied" note */
   .share { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 14px;
-    border: 1px solid #c9c1b2; background: rgba(243, 238, 226, .92); color: var(--ink-2); font: 500 12px/1.4 var(--sans); cursor: pointer; }
-  .share:hover { border-color: var(--ink-2); color: var(--ink); background: var(--paper); }
+    border: 1px solid #dcc0a0; background: rgba(247, 228, 206, .95); color: var(--ink-2); font: 500 12px/1.4 var(--sans); cursor: pointer; }   /* a very light orange */
+  .share:hover { border-color: #b98a5c; color: var(--ink); background: #f3dbc0; }
   .v-head { position: relative; }
   .v-head .share { position: absolute; top: 20px; right: 16px; }
   .v-head h2 { padding-right: 76px; }
@@ -978,7 +978,7 @@
     setCollapsed('right', true);   // back to the map itself; the volcano keeps its ring
   }
   $('viewerClose').onclick = closeViewer;
-  $('viewerShare').innerHTML = `${SHARE_ICON}Share`;
+  $('viewerShare').innerHTML = `${SHARE_ICON}Share 3D`;   // shares the 3D link (v/3d/<name>), unlike the panel's Share
   $('viewerShare').onclick = () => { const v = VOLC.find(x => x.id === openId); if (v) shareLink(v, true); };
   $('viewer').addEventListener('click', e => { if (e.target === $('viewer')) closeViewer(); });   // click outside the frame
   // Esc inside the viewer's iframe doesn't reach this page, so the viewer posts a message instead

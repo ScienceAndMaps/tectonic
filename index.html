@@ -188,11 +188,11 @@
   .cams li { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 0 0 3px; }
   .cams .cam { display: inline-grid; place-items: center; width: 26px; height: 22px; border-radius: 4px; color: var(--ink-2); }
   .cams .cam:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
-  .cams .by { color: var(--faint); margin-left: 6px; }
-  .papers li { margin: 0 0 8px; line-height: 1.35; }
+  .v-body .cams .by { color: var(--ink-2); margin-left: 6px; }
+  .papers li { margin: 0 0 7px; line-height: 1.35; font-size: 12px; }
   .papers li a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-decoration: none; }
   .papers li a:hover { text-decoration: underline; }
-  .papers .meta { display: block; color: var(--faint); font-size: .9em; margin-top: 1px; }
+  .papers .meta { display: block; color: var(--faint); font-size: 11.5px; margin-top: 1px; }
   .more { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 3px 10px; font-size: 12px; color: var(--ink-2); }
   .more .chev { transition: transform .2s; display: inline-block; }
   .more[aria-expanded="true"] .chev { transform: rotate(180deg); }
@@ -933,7 +933,7 @@
     const groups = new Map();
     cams.forEach(c => { if (!groups.has(c.by)) groups.set(c.by, []); groups.get(c.by).push(c); });
     const items = [...groups].map(([by, list]) => `<li>${list.map(c =>
-      `<a class="cam" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.label)}" aria-label="${esc(by + ': ' + c.label)}">${CAM_ICON}</a>`).join('')}<span class="by">${esc(by)}</span></li>`).join('');
+      `<a class="cam" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.label)}" aria-label="${esc(by + ': ' + c.label)}">${CAM_ICON}</a>`).join('')}<a class="by" href="${esc(list[0].url)}" target="_blank" rel="noopener" title="${esc(list[0].label)}">${esc(by)} ↗</a></li>`).join('');   // the name opens its first feed
     return `<div class="cams"><h3>Webcams &amp; live feeds</h3><ul>${items}</ul></div>`;
   }
   // the most-cited papers about this volcano (data/papers.js, from scripts/Get-Papers.ps1), linked to their DOI

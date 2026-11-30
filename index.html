@@ -1160,6 +1160,11 @@
       e.preventDefault();
       if (e.target.closest('#installClose')) { done(); return; }
       if (ios) { how.textContent = 'Tap Share (the square with an arrow), then “Add to Home Screen”.'; return; }
+      // Chrome only offers its prompt a moment after the page loads: if the tap comes first, wait up to 4 s for it
+      if (!deferred) {
+        how.textContent = 'Opening…';
+        await new Promise(res => { const t = setTimeout(res, 4000); addEventListener('beforeinstallprompt', () => { clearTimeout(t); setTimeout(res, 0); }, { once: true }); });
+      }
       if (!deferred) { how.textContent = 'Tap ⋮ at the top right of your browser, then “Install app” or “Add to Home screen”.'; return; }
       deferred.prompt();
       const { outcome } = await deferred.userChoice; deferred = null;

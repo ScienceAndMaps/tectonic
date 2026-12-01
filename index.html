@@ -302,13 +302,15 @@
     .status.count { margin-left: 0; }
     .side.right { --w: min(55vw, 440px); position: absolute; top: 0; bottom: 0; right: 0; }
     /* an × in each panel's top corner, outside the scrolling content so it stays in view */
-    .side-close { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
+    /* (--sbw: the panel's scrollbar width, set by the script, so the × sits clear of a visible scrollbar) */
+    .side-close { display: grid; place-items: center; position: absolute; top: 10px; right: calc(10px + var(--sbw, 0px)); z-index: 3;
       width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #c9c1b2;
       background: rgba(243, 238, 226, .95); color: var(--ink-2); font: 300 20px/1 var(--sans); }
     .side.collapsed .side-close { display: none; }
-    .left h1 { padding-right: 34px; }
+    /* titles keep clear of the × (30px wide, 10px in): long names wrap, and a very long single word breaks */
+    .left h1 { padding-right: 38px; overflow-wrap: anywhere; }
     .v-head { padding: 16px 14px 4px; }
-    .v-head h2 { font-size: 18.5px; padding-right: 30px; }   /* same as the menu title */
+    .v-head h2 { font-size: 18.5px; padding-right: 34px; overflow-wrap: anywhere; }   /* same size as the menu title */
     .v-head { display: flex; flex-direction: column; align-items: flex-start; }
     .v-head .share { position: static; margin-top: 8px; order: 9; }   /* under the name, leaving the corner for the × */
     /* zoom buttons: tight in the top left; with the menu open they move to the top right, clear of it */
@@ -906,6 +908,15 @@
   $('rightToggle').onclick = () => setCollapsed('right', !$('right').classList.contains('collapsed'));
   $('leftClose').onclick = () => setCollapsed('left', true);
   $('rightClose').onclick = () => setCollapsed('right', true);
+  // keep each panel's × clear of its scrollbar: --sbw = the scrollbar's width (0 where scrollbars float, as on phones),
+  // re-measured whenever the panel or its content changes size
+  document.querySelectorAll('.side').forEach(side => {
+    const inner = side.querySelector('.side-inner');
+    const measure = () => side.style.setProperty('--sbw', `${inner.offsetWidth - inner.clientWidth}px`);
+    const ro = new ResizeObserver(measure); ro.observe(inner);
+    new MutationObserver(() => [...inner.children].forEach(c => ro.observe(c))).observe(inner, { childList: true });
+    [...inner.children].forEach(c => ro.observe(c));
+  });
   // phones: tapping the map (not a volcano) puts both panels away
   map.on('click', () => { if (isMobile()) { setCollapsed('left', true); setCollapsed('right', true); } });
   // keep the map filling the space as the panels slide in and out

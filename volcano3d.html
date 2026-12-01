@@ -85,7 +85,8 @@
   .seg button:hover { background: rgba(22, 20, 15, .05); color: var(--ink-2); }
   .seg button[aria-pressed="true"] { background: #ddd5c6; color: var(--ink); }
 
-  .north { position: fixed; right: 30px; top: 26px; z-index: 4; width: 64px; height: 84px; pointer-events: none; }
+  .north { position: fixed; right: 30px; top: 26px; z-index: 4; width: 64px; height: 84px; pointer-events: none;
+    overflow: visible; }   /* as it turns, the "N" swings outside the arrow's box: don't cut it off */
   .legend { position: fixed; right: 26px; bottom: 22px; z-index: 4; font-size: 12.5px; text-align: right; color: var(--ink-2); line-height: 1.7; pointer-events: none; }
   .legend svg { vertical-align: middle; margin-left: 6px; }
 

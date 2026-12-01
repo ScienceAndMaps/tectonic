@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3eee2">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta name="description" content="A hand-drawn 3D terrain sketch of a volcano, from Global Tectonic Activity.">
+<meta name="description" content="A 3D terrain sketch of a volcano, from Global Tectonic Activity.">
 <!-- link previews for this page itself: generic, as crawlers don't run JavaScript. Shared links use v/3d/<name> instead. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Global Tectonic Activity">
@@ -17,7 +17,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hand-drawn 3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red">
+<meta property="og:image:alt" content="3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://scienceandmaps.github.io/tectonic/og_preview.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
@@ -39,7 +39,8 @@
   #stage:active { cursor: grabbing; }   /* canvas is transparent: the legend (z 0) sits behind the model */
   #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 
-  .cartouche { position: fixed; top: 22px; left: 26px; z-index: 4; max-width: 380px; pointer-events: none; }
+  .cartouche { position: fixed; top: 22px; left: 26px; z-index: 4; width: fit-content; max-width: 380px; pointer-events: none; }
+  body.modal .cartouche { max-width: min(380px, calc(100% - 210px)); }   /* clear the map's "Share 3D" and × buttons */
   .cartouche h1 { font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif; font-weight: 650; font-size: 42px; line-height: 1; margin: 0; letter-spacing: -1px; }
   .cartouche .meta { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; font-weight: 500; margin-top: 6px; color: var(--ink-2); }
   .cartouche .rule { height: 2px; margin: 10px 0 8px; background:
@@ -103,7 +104,8 @@
     /* the title sits in a paper box like the options panel, so the sketch passing behind it doesn't hurt it */
     .cartouche { top: 10px; left: 10px; max-width: calc(100% - 70px); padding: 8px 12px 9px;
       background: rgba(243, 238, 226, .92); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
-    body.modal .cartouche { max-width: calc(100% - 150px); }   /* clear the map's Share and × buttons */
+    body.modal .cartouche { max-width: calc(100% - 178px); }   /* clear the map's "Share 3D" and × buttons */
+    .cartouche h1 { overflow-wrap: anywhere; }
     .cartouche h1 { font-size: 22px; letter-spacing: -.5px; }
     .cartouche .meta { font-size: 10.5px; margin-top: 3px; }
     .cartouche .rule, .cartouche dl { display: none; }
@@ -229,7 +231,7 @@ if (EMBED) document.body.classList.add('embed');
 if (V) {
   document.title = `${V.name} — 3D sketch`;
   $('vName').textContent = V.name;
-  $('vMeta').textContent = `${V.type || 'Volcano'} · ${V.country}`;
+  $('vMeta').textContent = `${(V.type || 'Volcano').replace(/\((es|s)\)$/i, '')} · ${V.country}`;   // "Stratovolcano(es)" -> "Stratovolcano"
   const fy = y => y == null ? 'unknown' : y < 0 ? `${-y} BCE` : y;
   const facts = [
     ['Summit', `${V.elev?.toLocaleString()} m${SUBMARINE ? ' (below sea level)' : ''}`],

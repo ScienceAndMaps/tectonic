@@ -37,11 +37,11 @@ function Get-Image($v, [bool]$is3d) {
     $file = Join-Path $root $rel
     if (Test-Path -LiteralPath $file) {
         $h = -join ($md5.ComputeHash([IO.File]::ReadAllBytes($file))[0..3] | ForEach-Object { $_.ToString('x2') })
-        $alt = if ($is3d) { "Hand-drawn 3D terrain sketch of $($v.name), $($v.country), in pen and graphite with contour lines" }
+        $alt = if ($is3d) { "3D terrain sketch of $($v.name), $($v.country), with contour lines" }
                else { "The Global Tectonic Activity map, with $($v.name), $($v.country), selected and its details and 3D sketch alongside" }
         return @{ url = "$Site${rel}?v=$h"; alt = $alt }
     }
-    @{ url = "${Site}og_preview.jpg"; alt = 'Hand-drawn 3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red' }
+    @{ url = "${Site}og_preview.jpg"; alt = '3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red' }
 }
 $enc = New-Object Text.UTF8Encoding $false
 function ConvertTo-HtmlText([string]$s) { [Net.WebUtility]::HtmlEncode($s) }
@@ -52,8 +52,8 @@ function Get-Page($v, [bool]$is3d) {
     $kind = (("$($v.type)" -replace '\((es|s)\)$', '').Trim()).ToLowerInvariant(); if (-not $kind) { $kind = 'volcano' }
     $a = if ($kind -match '^[aeiou]') { 'An' } else { 'A' }
     # (only details that don't change week to week, so existing pages stay as they are and only new volcanoes add pages)
-    $desc = if ($is3d) { "A hand-drawn 3D terrain sketch of $($v.name), $($a.ToLower()) $kind in $($v.country), with a cutaway through the crater." }
-            else { "$a $kind in $($v.country), on the live map of eruptions, earthquakes and ash clouds, with a hand-drawn 3D terrain sketch." }
+    $desc = if ($is3d) { "A 3D terrain sketch of $($v.name), $($a.ToLower()) $kind in $($v.country), with a cutaway through the crater." }
+            else { "$a $kind in $($v.country), on the live map of eruptions, earthquakes and ash clouds, with a 3D terrain sketch." }
     $url  = if ($is3d) { "${Site}v/3d/$slug" } else { "${Site}v/$slug" }
     $dest = if ($is3d) { "../../?v=$slug&3d=1" } else { "../?v=$slug" }
     $t = ConvertTo-HtmlText $title; $d = ConvertTo-HtmlText $desc; $dh = ConvertTo-HtmlText $dest

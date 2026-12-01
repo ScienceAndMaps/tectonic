@@ -194,7 +194,7 @@
   <div style="color:var(--blue)"><span id="legWater">lake / water</span>
     <svg width="44" height="12"><path d="M4 4h10M18 4h8M30 4h10M8 9h12M24 9h12" stroke="#3e6c8f" stroke-width="1"/></svg></div>
   <div id="legAsh" style="display:none; color:var(--graphite)"><span id="legAshText">ash cloud (advisory)</span>
-    <svg width="44" height="12"><rect x="3" y="2" width="38" height="8" rx="4" fill="#6d665c" fill-opacity=".35" stroke="#4a453d" stroke-width=".9" stroke-dasharray="3 2"/></svg></div>
+    <svg width="44" height="12"><defs><radialGradient id="ashG"><stop offset="0" stop-color="#6d665c" stop-opacity=".55"/><stop offset="1" stop-color="#6d665c" stop-opacity="0"/></radialGradient></defs><ellipse cx="22" cy="6" rx="19" ry="5.5" fill="url(#ashG)"/></svg></div>
   <div style="margin-top:2px; font-size:11px; color:var(--faint)">Elevation: AWS Terrain Tiles (SRTM et al.) · Volcano data: Smithsonian GVP</div>
 </div>
 
@@ -731,8 +731,8 @@ let scaleLabels = [];
 
 // ---------------------------------------------------------------- ash cloud
 // Volcanic ash advisories (data/ash.js, the same copy the map shows) give each ash cloud's outline and its height
-// range (feet). Clouds belonging to this volcano are drawn as a translucent, mottled volume over the block, cut to
-// its edges (and to the cut face in the cutaway), with a dashed ink outline on top. Not in social-preview stills.
+// range (feet). This volcano's clouds are drawn as soft, layered ash over the block (to the cut face in the cutaway).
+// Not in social-preview stills.
 const FT = 0.3048;
 const foldName = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function ashForVolcano() {
@@ -771,66 +771,88 @@ function clipToBlock(pts, zMax) {
   }
   return out;
 }
-const ashMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: [clipPlane],
-  uniforms: { uScale: { value: 1 } },
-  vertexShader: /* glsl */`
-    #include <clipping_planes_pars_vertex>
-    varying vec3 vW;
-    void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = position;
-      vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
-      #include <clipping_planes_vertex>
-    }`,
-  fragmentShader: /* glsl */`
-    #include <clipping_planes_pars_fragment>
-    uniform float uScale; varying vec3 vW;
-    ${NOISE}
-    void main(){
-      #include <clipping_planes_fragment>
-      float s = max(uScale, 0.15);
-      vec2 p = vW.xz / (2600.0 * s) + vec2(vW.y / (1800.0 * s), 0.0);
-      float n = 0.55 * noise(p) + 0.3 * noise(p * 2.3 + 7.1) + 0.15 * noise(p * 5.1 - 3.3);
-      float a = 0.09 + 0.17 * smoothstep(0.35, 0.8, n);              // mottled, like the map's ash clouds; light enough to see the terrain
-      gl_FragColor = vec4(vec3(0.38, 0.36, 0.33) * (0.9 + 0.2 * n), a);
-    }`,
-});
+// The cloud is a stack of thin, soft layers rather than a solid shape: each samples a blurred mask of the advisory
+// outlines (so the edges are soft), cloud-like noise that changes from layer to layer, and a fade towards the top and
+// bottom of the advisory's height range and the block's edges. No outlines.
+const ASH_LAYERS = 18;
+function ashLayerMat(mask, v) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: [clipPlane],
+    uniforms: { uMask: { value: mask }, uHalf: { value: HALF }, uV: { value: v }, uScale: { value: SC } },
+    vertexShader: /* glsl */`
+      #include <clipping_planes_pars_vertex>
+      varying vec3 vP;
+      void main(){ vP = position; vec4 mvPosition = viewMatrix * modelMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <clipping_planes_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      #include <clipping_planes_pars_fragment>
+      uniform sampler2D uMask; uniform float uHalf; uniform float uV; uniform float uScale; varying vec3 vP;
+      ${NOISE}
+      void main(){
+        #include <clipping_planes_fragment>
+        vec2 uv = vec2(vP.x / (2.0 * uHalf) + 0.5, 0.5 - vP.z / (2.0 * uHalf));
+        float m = texture2D(uMask, uv).r;
+        // soften the block's edges too, so a cloud bigger than the block doesn't end in a wall
+        float edge = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+        float s = max(uScale, 0.15);
+        vec2 p = vP.xz / (3200.0 * s) + vec2(uV * 1.7, uV * -1.3);
+        float n = 0.5 * noise(p) + 0.3 * noise(p * 2.1 + 5.3) + 0.2 * noise(p * 4.7 - 2.9);
+        float billow = smoothstep(0.32, 0.78, n);
+        // thin at the bottom, densest a little below the top, then fading out
+        float vf = smoothstep(0.0, 0.35, uV) * (1.0 - smoothstep(0.82, 1.0, uV));
+        float a = m * edge * billow * vf * 0.16;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(vec3(0.40, 0.38, 0.35) * (0.88 + 0.24 * n), a);
+      }`,
+  });
+}
+// area of a polygon (shoelace), for telling a cloud's outline from an advisory area bigger than the whole block
+const polyArea = pts => Math.abs(pts.reduce((s, [x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; return s + x * z2 - x2 * z; }, 0)) / 2;
 let ashInfo = null;   // for the legend: the highest top, and when the advisory was issued
 function addAsh(part, zMax) {
   const feats = ashForVolcano();
   if (!feats.length) return;
-  ashMat.uniforms.uScale.value = SC;
-  const g = new THREE.Group(); g.renderOrder = 4; part.add(g);
+  // every advisory outline in block metres (longitudes taken the short way round, for clouds across the date line)
+  const clouds = [];
   feats.forEach(f => {
     const p = f.properties, top = (+p.top || 0) * FT, base = (+p.base || 0) * FT;
     if (top <= base) return;
     const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map(r => r[0]);
     rings.forEach(ring => {
-      // to block metres (longitudes taken the short way round, for clouds across the date line)
-      let pts = ring.map(([lon, lat]) => { let dl = lon - lon0; dl -= 360 * Math.round(dl / 360); return toXZ(lat, lon0 + dl); });
+      const pts = ring.map(([lon, lat]) => { let dl = lon - lon0; dl -= 360 * Math.round(dl / 360); return toXZ(lat, lon0 + dl); });
       if (pts.length > 2 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop();
-      pts = clipToBlock(pts, zMax);
-      if (pts.length < 3) return;
-      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
-      const geo = new THREE.ExtrudeGeometry(shape, { depth: top - base, bevelEnabled: false });
-      geo.rotateX(-Math.PI / 2); geo.translate(0, base, 0);          // the outline flat, then up from the base height
-      const mesh = new THREE.Mesh(geo, ashMat); mesh.renderOrder = 4; g.add(mesh);
-      // dashed ink outline of the cloud's top, and faint edges down its corners
-      const loop = pts.concat([pts[0]]).map(([x, z]) => new THREE.Vector3(x, top, z));
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(loop),
-        new THREE.LineDashedMaterial({ color: 0x4a453d, dashSize: 600 * SC, gapSize: 400 * SC, clippingPlanes: [clipPlane] }));
-      line.computeLineDistances(); g.add(line);
-      const verts = [];
-      pts.forEach(([x, z]) => verts.push(x, Math.max(base, baseElev), z, x, top, z));
-      const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-      g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x4a453d, transparent: true, opacity: 0.25, clippingPlanes: [clipPlane] })));
-      if (!ashInfo || top > ashInfo.top) ashInfo = { top, base, from: p.validTimeFrom };
+      const inBlock = clipToBlock(pts, HALF);
+      if (inBlock.length < 3) return;
+      clouds.push({ pts, top, base, from: p.validTimeFrom, cover: polyArea(inBlock) / (4 * HALF * HALF) });
     });
   });
-  if (ashInfo) {
-    const ft = Math.round(ashInfo.top / FT / 100) * 100, when = ashInfo.from ? new Date(ashInfo.from) : null;
-    $('legAshText').textContent = `ash cloud to ${ft.toLocaleString()} ft` + (when ? ` (advisory ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })})` : '');
-    $('legAsh').style.display = '';
+  if (!clouds.length) return;
+  // An advisory area covering (nearly) the whole block is a broad warning area, not the cloud's shape: leave it out
+  // when a smaller outline is there too; if every one covers the block, keep just the smallest.
+  let use = clouds.filter(c => c.cover < 0.85);
+  if (!use.length) use = [clouds.reduce((a, b) => (b.cover < a.cover ? b : a))];
+  // blurred mask of the outlines over the block (256 px square, north at the top)
+  const R = 256, cv = document.createElement('canvas'); cv.width = cv.height = R;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, R, R);
+  ctx.filter = `blur(${Math.round(R * 0.035)}px)`; ctx.fillStyle = '#fff';
+  const toPx = ([x, z]) => [(x / (2 * HALF) + 0.5) * R, (z / (2 * HALF) + 0.5) * R];
+  use.forEach(c => { ctx.beginPath(); c.pts.forEach((q, i) => { const [px, py] = toPx(q); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.closePath(); ctx.fill(); });
+  const mask = new THREE.CanvasTexture(cv); mask.colorSpace = THREE.NoColorSpace; mask.flipY = true;
+  // layers from the lowest base to the highest top, over the block (to the cut face in the cutaway)
+  const top = Math.max(...use.map(c => c.top)), base = Math.max(Math.min(...use.map(c => c.base)), baseElev);
+  const g = new THREE.Group(); part.add(g);
+  for (let k = 0; k < ASH_LAYERS; k++) {
+    const v = (k + 0.5) / ASH_LAYERS, y = base + (top - base) * v;
+    const geo = new THREE.PlaneGeometry(2 * HALF, zMax + HALF, 1, 1);
+    geo.rotateX(-Math.PI / 2); geo.translate(0, y, (zMax - HALF) / 2);
+    const mesh = new THREE.Mesh(geo, ashLayerMat(mask, v)); mesh.renderOrder = 4; g.add(mesh);
   }
+  use.forEach(c => { if (!ashInfo || c.top > ashInfo.top) ashInfo = { top: c.top, from: c.from }; });
+  const ft = Math.round(ashInfo.top / FT / 100) * 100, when = ashInfo.from ? new Date(ashInfo.from) : null;
+  $('legAshText').textContent = `ash cloud to ${ft.toLocaleString()} ft` + (when ? ` (advisory ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })})` : '');
+  $('legAsh').style.display = '';
 }
 
 // Small depth-tested text label: a sprite with the text drawn to a canvas.

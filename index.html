@@ -108,8 +108,8 @@
   .key span { display: inline-flex; align-items: center; gap: 5px; }
   .status.count { margin: 2px 0 0 72px; }
   /* volcanic ash: a soft grey-brown cloud (see the #ashCloud filter) */
-  .ash-cloud { fill: #6a5f57; fill-opacity: .6; stroke: #6a5f57; stroke-opacity: .5; stroke-width: 8; stroke-linejoin: round; filter: url(#ashCloud); }
-  .leaflet-ash-pane .ash-cloud:hover { fill-opacity: .75; }
+  .ash-cloud { fill: #4f4640; fill-opacity: .7; stroke: #4f4640; stroke-opacity: .55; stroke-width: 8; stroke-linejoin: round; filter: url(#ashCloud); }
+  .leaflet-ash-pane .ash-cloud:hover { fill-opacity: .82; }
   .key .ash-cloud { filter: url(#ashKey); stroke-width: 1; fill-opacity: .5; }
   .ash-cloud.puff { stroke-width: 2; filter: url(#ashPuff); }   /* keeps a small cloud visible when zoomed out */
   /* volcano search: a list of matches under the box; nothing happens until one is picked */
@@ -1051,7 +1051,7 @@
         <button class="share" id="shareVolc" title="Share a link to ${esc(v.name)}">${SHARE_ICON}Share</button>
         <h2>${esc(v.name)}</h2>
         ${latest}
-        <div class="where">${esc(v.type || 'Volcano')} · ${esc(v.country)}</div>
+        <div class="where">${v.elev != null && v.elev < 0 ? 'Underwater ' : ''}${esc((v.type || 'Volcano').replace(/\((es|s)\)$/i, ''))} · ${esc(v.country)}</div>
       </div>
       <div class="sketch">
         <button class="expand" id="expand3d" title="Open the full 3D sketch">${EXPAND_ICON}Full screen</button>

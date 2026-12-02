@@ -235,7 +235,8 @@ if (EMBED) document.body.classList.add('embed');
 if (V) {
   document.title = `${V.name} — 3D sketch`;
   $('vName').textContent = V.name;
-  $('vMeta').textContent = `${(V.type || 'Volcano').replace(/\((es|s)\)$/i, '')} · ${V.country}`;   // "Stratovolcano(es)" -> "Stratovolcano"
+  // "Stratovolcano(es)" -> "Stratovolcano"; "Underwater" first for a summit below sea level
+  $('vMeta').textContent = `${V.elev != null && V.elev < 0 ? 'Underwater ' : ''}${(V.type || 'Volcano').replace(/\((es|s)\)$/i, '')} · ${V.country}`;
   const fy = y => y == null ? 'unknown' : y < 0 ? `${-y} BCE` : y;
   const facts = [
     ['Summit', `${V.elev?.toLocaleString()} m${SUBMARINE ? ' (below sea level)' : ''}`],
@@ -693,7 +694,7 @@ function buildBlock(cut) {
   walls.push(wallStrip(east, false, new THREE.Vector3(1, 0, 0)));
   walls.forEach(w => part.add(w));
   part.userData.face = walls[1].material;   // the south face (the cut face in the cutaway)
-  addAsh(part, zMax);                       // the volcano's ash cloud, if an advisory has one over the block
+  addAsh(part, zMax, elev, nz);             // the volcano's ash cloud, if an advisory has one over the block
 
   if (UNDERWATER) {                          // the sea: surface at sea level plus the water column on each side
     const sg0 = new THREE.PlaneGeometry(2 * HALF, zMax + HALF, 1, 1);
@@ -772,52 +773,72 @@ function clipToBlock(pts, zMax) {
   }
   return out;
 }
-// The cloud is a stack of thin, soft layers rather than a solid shape: each samples a blurred mask of the advisory
-// outlines (so the edges are soft), cloud-like noise that changes from layer to layer, and a fade towards the top and
-// bottom of the advisory's height range and the block's edges. No outlines.
-const ASH_LAYERS = 36;
-function ashLayerMat(mask, v) {
+// The cloud is drawn as a true volume: a box over the block (from the advisory's base to its top) whose shader walks
+// along each line of sight, adding up ash density as it goes (front to back) and stopping where it meets the ground.
+// Density = a blurred, noise-wobbled mask of the advisory outline x 3D billowy noise x a fade towards the top, bottom
+// and block edges. It looks like a cloud from any angle, with no layers or outlines.
+const ASH_STEPS = 48;
+function ashVolumeMat(mask, heights, nz, zMax, base, top) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: [clipPlane],
-    uniforms: { uMask: { value: mask }, uHalf: { value: HALF }, uV: { value: v }, uScale: { value: SC } },
+    transparent: true, depthWrite: false, depthTest: false, side: THREE.BackSide,
+    uniforms: {
+      uMask: { value: mask }, uHeight: { value: heights }, uHalf: { value: HALF }, uZMax: { value: zMax },
+      uBase: { value: base }, uTop: { value: top }, uScale: { value: SC }, uCam: { value: new THREE.Vector3() },
+      uClipZ: terrainMat.uniforms.uClipZ, uExag: terrainMat.uniforms.uExag, uDens: { value: 5.0 / HALF },
+    },
     vertexShader: /* glsl */`
-      #include <clipping_planes_pars_vertex>
       varying vec3 vP;
-      void main(){ vP = position; vec4 mvPosition = viewMatrix * modelMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-        #include <clipping_planes_vertex>
-      }`,
+      void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */`
-      #include <clipping_planes_pars_fragment>
-      uniform sampler2D uMask; uniform float uHalf; uniform float uV; uniform float uScale; varying vec3 vP;
-      ${NOISE}
+      uniform sampler2D uMask; uniform sampler2D uHeight; uniform float uHalf; uniform float uZMax;
+      uniform float uBase; uniform float uTop; uniform float uScale; uniform vec3 uCam; uniform float uClipZ;
+      uniform float uExag; uniform float uDens; varying vec3 vP;
+      float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
       void main(){
-        #include <clipping_planes_fragment>
-        vec2 uv = vec2(vP.x / (2.0 * uHalf) + 0.5, 0.5 - vP.z / (2.0 * uHalf));
+        vec3 ro = uCam, rd = normalize(vP - uCam);
+        vec3 bmin = vec3(-uHalf, uBase, -uHalf), bmax = vec3(uHalf, uTop, uZMax);
+        vec3 inv = 1.0 / rd, ta = (bmin - ro) * inv, tb = (bmax - ro) * inv;
+        vec3 tmn = min(ta, tb), tmx = max(ta, tb);
+        float t0 = max(max(max(tmn.x, tmn.y), tmn.z), 0.0), t1 = min(min(tmx.x, tmx.y), tmx.z);
+        if (t1 <= t0) discard;
+        float dt = (t1 - t0) / float(${ASH_STEPS});
+        float dtW = dt * length(vec3(rd.x, rd.y * uExag, rd.z));       // step length as seen, with the vertical exaggeration
+        float t = t0 + dt * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);   // dithered start: no banding
         float s = max(uScale, 0.15);
-        vec2 p = vP.xz / (2600.0 * s) + vec2(uV * 2.3, uV * -1.9);
-        // domain-warped, billowy noise: lumpy and ragged rather than smooth bands
-        vec2 w = vec2(noise(p * 0.6 + 4.1), noise(p * 0.6 - 7.3)) - 0.5;
-        vec2 q = p + w * 1.6;
-        float n = 0.45 * noise(q) + 0.3 * noise(q * 2.3 + 5.3) + 0.15 * noise(q * 5.1 - 2.9) + 0.1 * noise(q * 11.0 + 1.7);
-        float billow = smoothstep(0.30, 0.72, n);
-        // the outline's edges wobble too, so they don't follow the advisory's straight lines
-        float m = texture2D(uMask, uv + w * 0.07).r;
-        // soften the block's edges, so a cloud bigger than the block doesn't end in a wall
-        float edge = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
-        // thin at the bottom, densest in the upper part, then fading out
-        float vf = smoothstep(0.0, 0.4, uV) * (1.0 - smoothstep(0.8, 1.0, uV));
-        float a = m * edge * billow * vf * 0.13;
-        if (a < 0.003) discard;
-        // dark ash grey, darker where it's densest
-        gl_FragColor = vec4(mix(vec3(0.36, 0.34, 0.31), vec3(0.20, 0.19, 0.18), billow) * (0.92 + 0.16 * n), a);
+        vec3 col = vec3(0.0); float A = 0.0;
+        for (int i = 0; i < ${ASH_STEPS}; i++) {
+          vec3 p = ro + rd * t; t += dt;
+          if (p.z > uClipZ) continue;                                   // sliced away during a view change
+          float ground = texture2D(uHeight, vec2((p.x + uHalf) / (2.0 * uHalf), (p.z + uHalf) / (uZMax + uHalf))).r;
+          if (p.y < ground) break;                                      // behind the hillside
+          vec3 q = vec3(p.x, p.y * 2.2, p.z) / (2400.0 * s);
+          vec3 w = vec3(n3(q * 0.5 + 4.1), n3(q * 0.5 - 7.3), n3(q * 0.5 + 1.9)) - 0.5;
+          q += w * 1.5;
+          float n = 0.5 * n3(q) + 0.3 * n3(q * 2.2 + 5.3) + 0.2 * n3(q * 4.9 - 2.9);
+          float billow = smoothstep(0.30, 0.70, n);
+          vec2 uv = vec2(p.x / (2.0 * uHalf) + 0.5, 0.5 - p.z / (2.0 * uHalf));
+          float m = texture2D(uMask, uv + w.xz * 0.07).r;
+          float edge = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+          float v = (p.y - uBase) / (uTop - uBase);
+          float vf = smoothstep(0.0, 0.35, v) * (1.0 - smoothstep(0.78, 1.0, v));
+          float d = m * edge * vf * billow;
+          if (d < 0.001) continue;
+          float a = 1.0 - exp(-d * uDens * dtW);
+          vec3 c = mix(vec3(0.44, 0.42, 0.39), vec3(0.28, 0.26, 0.24), billow) * (0.85 + 0.25 * v);   // a little lighter on top
+          col += (1.0 - A) * a * c; A += (1.0 - A) * a;
+          if (A > 0.96) break;
+        }
+        if (A < 0.004) discard;
+        gl_FragColor = vec4(col / A, A);
       }`,
   });
-}
-// area of a polygon (shoelace), for telling a cloud's outline from an advisory area bigger than the whole block
+}// area of a polygon (shoelace), for telling a cloud's outline from an advisory area bigger than the whole block
 const polyArea = pts => Math.abs(pts.reduce((s, [x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; return s + x * z2 - x2 * z; }, 0)) / 2;
 let ashInfo = null;   // for the legend: the highest top, and when the advisory was issued
-function addAsh(part, zMax) {
+function addAsh(part, zMax, elev, nz) {
   const feats = ashForVolcano();
   if (!feats.length) return;
   // every advisory outline in block metres (longitudes taken the short way round, for clouds across the date line)
@@ -846,20 +867,20 @@ function addAsh(part, zMax) {
   const toPx = ([x, z]) => [(x / (2 * HALF) + 0.5) * R, (z / (2 * HALF) + 0.5) * R];
   use.forEach(c => { ctx.beginPath(); c.pts.forEach((q, i) => { const [px, py] = toPx(q); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.closePath(); ctx.fill(); });
   const mask = new THREE.CanvasTexture(cv); mask.colorSpace = THREE.NoColorSpace; mask.flipY = true;
-  // layers from the lowest base to the highest top, over the block (to the cut face in the cutaway)
+  // the volume: from the lowest base (not below the block) to the highest top, over the block (to the cut face in
+  // the cutaway), with the ground heights as a texture so the ash stops at the hillside
   const top = Math.max(...use.map(c => c.top)), base = Math.max(Math.min(...use.map(c => c.base)), baseElev);
-  const g = new THREE.Group(); part.add(g);
-  for (let k = 0; k < ASH_LAYERS; k++) {
-    // evenly spread, each nudged up or down a little (a fixed pattern), so the layers don't read as lines
-    const jit = (Math.sin(k * 12.9898) * 43758.5453) % 1 * 0.8, v = Math.min(1, Math.max(0, (k + 0.5 + jit) / ASH_LAYERS));
-    const y = base + (top - base) * v;
-    const geo = new THREE.PlaneGeometry(2 * HALF, zMax + HALF, 1, 1);
-    geo.rotateX(-Math.PI / 2); geo.translate(0, y, (zMax - HALF) / 2);
-    const mesh = new THREE.Mesh(geo, ashLayerMat(mask, v)); mesh.renderOrder = 4; g.add(mesh);
-  }
-  use.forEach(c => { if (!ashInfo || c.top > ashInfo.top) ashInfo = { top: c.top, from: c.from }; });
-  const ft = Math.round(ashInfo.top / FT / 100) * 100, when = ashInfo.from ? new Date(ashInfo.from) : null;
-  $('legAshText').textContent = `ash cloud to ${ft.toLocaleString()} ft` + (when ? ` (advisory ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })})` : '');
+  const heights = new THREE.DataTexture(elev, N, nz, THREE.RedFormat, THREE.FloatType);
+  heights.needsUpdate = true;
+  const geo = new THREE.BoxGeometry(2 * HALF, top - base, zMax + HALF);
+  geo.translate(0, (base + top) / 2, (zMax - HALF) / 2);
+  const mat = ashVolumeMat(mask, heights, nz, zMax, base, top);
+  const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 4; mesh.frustumCulled = false;
+  // the shader works in the block's own coordinates, so give it the camera position in those
+  mesh.onBeforeRender = (r, s, cam) => { mat.uniforms.uCam.value.copy(cam.position); mesh.worldToLocal(mat.uniforms.uCam.value); };
+  part.add(mesh);  use.forEach(c => { if (!ashInfo || c.top > ashInfo.top) ashInfo = { top: c.top, from: c.from }; });
+  const when = ashInfo.from ? new Date(ashInfo.from) : null;
+  $('legAshText').textContent = 'ash cloud' + (when ? ` (advisory ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })})` : '');
   $('legAsh').style.display = '';
 }
 

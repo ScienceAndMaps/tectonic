@@ -52,11 +52,11 @@ $CURATED = @(
     @('211050', 'INGV Osservatorio Etneo', 'Aeolian Islands live stream', 'https://www.ct.ingv.it/sezioniesterne/StreamingEolie.php'),
     @('211020', 'INGV Osservatorio Vesuviano', 'Webcams', 'https://www.ov.ingv.it/index.php/monitoraggio-e-infrastrutture/segnali-in-tempo-reale/video-sorveglianza'),
     @('211010', 'INGV Osservatorio Vesuviano', 'Webcams', 'https://www.ov.ingv.it/index.php/monitoraggio-e-infrastrutture/segnali-in-tempo-reale/video-sorveglianza'),
-    # Costa Rica: OVSICORI-UNA
-    @('345020', 'OVSICORI-UNA', 'Rincón de la Vieja cameras', 'https://www.ovsicori.una.ac.cr/index.php/acerca-de/3-camara-rincon'),
-    @('345070', 'OVSICORI-UNA', 'Turrialba cameras', 'https://www.ovsicori.una.ac.cr/index.php/acerca-de/6-camara-turrialba'),
-    @('345040', 'OVSICORI-UNA', 'Poás cameras', 'https://www.ovsicori.una.ac.cr/index.php/acerca-de/8-camaras-poas'),
-    @('345060', 'OVSICORI-UNA', 'Irazú camera', 'https://www.ovsicori.una.ac.cr/index.php/vulcanologia/camara-volcanes-2/camara-2-v-turrialba'),
+    # Costa Rica: OVSICORI-UNA (one page for all its volcano cameras since its Dec 2026 redesign)
+    @('345020', 'OVSICORI-UNA', 'Volcano cameras', 'https://www.ovsicori.una.ac.cr/sistemas/camaras-volcanes/'),
+    @('345070', 'OVSICORI-UNA', 'Volcano cameras', 'https://www.ovsicori.una.ac.cr/sistemas/camaras-volcanes/'),
+    @('345040', 'OVSICORI-UNA', 'Volcano cameras', 'https://www.ovsicori.una.ac.cr/sistemas/camaras-volcanes/'),
+    @('345060', 'OVSICORI-UNA', 'Volcano cameras', 'https://www.ovsicori.una.ac.cr/sistemas/camaras-volcanes/'),
     # Kamchatka: KVERT
     @('300100', 'KVERT', 'Webcams', 'http://kvert.febras.net/webcams.php?name=Avachinsky'),
     @('300250', 'KVERT', 'Webcams', 'http://kvert.febras.net/webcams.php?name=Bezymianny'),
@@ -171,7 +171,7 @@ try {
 } catch { Write-Warning "JMA: $($_.Exception.Message)"; Restore-Source 'jma' }
 
 # ---- MAGMA Indonesia (PVMBG) camera pages, one per volcano
-$MAGMA_NAMES = @{ 'Bromo' = 'Tengger Caldera'; 'Anak Krakatau' = 'Krakatau' }   # others match the Smithsonian name
+$MAGMA_NAMES = @{ 'Bromo' = 'Tengger Caldera'; 'Anak Krakatau' = 'Krakatau'; 'Dieng' = 'Dieng Volcanic Complex'; 'Lewotobi Laki-laki' = 'Lewotobi' }   # others match the Smithsonian name
 try {
     $x = Invoke-WebRequest 'https://magma.esdm.go.id/v1/gunung-api/cctv' -UseBasicParsing -Headers $UA -TimeoutSec 60
     $found = [regex]::Matches($x.Content, 'cctv/([A-Z]{3})"[^>]*>\s*([^<(]+?)\s*\((\d+)\)')

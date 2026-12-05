@@ -528,7 +528,7 @@
 <div class="welcome-back" id="welcome" hidden>
   <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <h2 id="welcomeTitle">Welcome to the Global Tectonic Explorer</h2>
-    <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds.</p>
+    <p><span id="welcomeLatest">The latest eruption loads by default – explore</span> the map to see all volcanoes, earthquakes and ash clouds.</p>
     <p class="mobile-only">Open the left panel <b class="tab-glyph">›</b> to delve into the data layers.</p>
     <div class="welcome-install" id="welcomeInstallRow" hidden>
       <button class="welcome-go" id="welcomeInstall"><img src="icons/icon-192.png" alt="" width="22" height="22">Install as an app</button>
@@ -1319,7 +1319,7 @@
     if (linked && open3d) openViewer(linked, true);
   }
   // ---------- WELCOME: a card, centred over a dimmed page, on a first visit to the main page ----------
-  // Not for shared links (?v=..., they came for that volcano); once closed
+  // Not for links to a 3D view (?v=...&3d=1, v/3d/<name>) or in the installed app; once closed
   // (×, Esc or a click on the dimmed page around it) not again for 90 days in this browser. ?welcome=1 shows it
   // anyway (and closing it then isn't remembered). On phones it also offers "Install as an app" (see INSTALL).
   let welcomeOpen = false, closeWelcome = () => {}; const afterWelcome = [];
@@ -1328,7 +1328,10 @@
     let last = 0; try { last = Date.parse(localStorage.getItem(KEY) || '') || 0; } catch (e) {}
     // never in the installed app (opened from the home screen): they know the site already
     const asApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (!preview && (linked || asApp || Date.now() - last < DAYS * 864e5)) return;
+    // also shown for links to a volcano on the map (not to its 3D view, which opens straight over everything)
+    if (!preview && ((linked && open3d) || asApp || Date.now() - last < DAYS * 864e5)) return;
+    // a linked volcano opens rather than the latest eruption, so the first line just invites exploring
+    if (linked) $('welcomeLatest').textContent = 'Explore';
     welcomeOpen = true; card.hidden = false;
     setTimeout(() => card.classList.add('show'), 900);   // once the map has started gliding to the volcano
     const close = () => {

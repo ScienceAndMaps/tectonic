@@ -108,7 +108,8 @@
   .key span { display: inline-flex; align-items: center; gap: 5px; }
   .status.count { margin: 2px 0 0 72px; }
   /* volcanic ash: a soft grey-brown cloud (see the #ashCloud filter) */
-  .ash-cloud { fill: #4f4640; fill-opacity: .7; stroke: #4f4640; stroke-opacity: .55; stroke-width: 8; stroke-linejoin: round; filter: url(#ashCloud); }
+  /* --ash-sw: a wider soft edge when zoomed out, so clouds read at world scale (set by the script; 8px from zoom 6 in) */
+  .ash-cloud { fill: #4f4640; fill-opacity: .7; stroke: #4f4640; stroke-opacity: .55; stroke-width: var(--ash-sw, 8px); stroke-linejoin: round; filter: url(#ashCloud); }
   .leaflet-ash-pane .ash-cloud:hover { fill-opacity: .82; }
   .key .ash-cloud { filter: url(#ashKey); stroke-width: 1; fill-opacity: .5; }
   .ash-cloud.puff { stroke-width: 2; filter: url(#ashPuff); }   /* keeps a small cloud visible when zoomed out */
@@ -139,10 +140,11 @@
   .act-tags:empty { display: none; }
   .act-tags { margin-top: 8px; }
   .v-head a.act-tag, .act-tag { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 10px;
-    background: #b23a29; color: #fff; text-decoration: none; }
-  .v-head a.act-tag:hover { background: #962f20; }
-  .act-tag { font: 600 11px/1.6 var(--sans); letter-spacing: .02em; }
-  .act-tag.ash { background: #4f4640; }
+    margin: 0 4px 4px 0; color: #fff; text-decoration: none; font: 600 11px/1.6 var(--sans); letter-spacing: .02em; }
+  .act-tag.gvp { background: #8f2418; }      /* eruption records */
+  .act-tag.weekly { background: #c4502a; }   /* weekly activity report */
+  .act-tag.ash { background: #4f4640; }      /* ash advisory */
+  .v-head a.act-tag:hover { filter: brightness(.88); }
   /* map flags: the selected volcano (ring + name) and the latest eruption in the dataset (red flag) */
   .vring { position: absolute; left: -15px; top: -18px; width: 30px; height: 30px; pointer-events: none;
     border: 1.4px dashed var(--red); border-radius: 50%; animation: spin 14s linear infinite; }
@@ -486,6 +488,7 @@
 <script src="data/webcams.js"></script>
 <script src="data/papers.js"></script>
 <script src="data/activity.js"></script>
+<script src="data/ash.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -691,8 +694,14 @@
   // tag on whichever volcano is open in the right panel. When they're the same volcano, one flag says both.
   const shortDate = s => { const [y, m, d] = s.split('-'); return [d && +d, m && MONTHS[+m - 1].slice(0, 3), y].filter(Boolean).join(' '); };
   const flagIcon = html => L.divIcon({ className: '', html, iconSize: [0, 0] });
-  const latestFlag = mostRecent && track(L.marker([mostRecent.lat, mostRecent.lon], { keyboard: false, zIndexOffset: 3000, icon: flagIcon('') })
-    .on('click', e => pickOnMap(mostRecent, e.target.getLatLng())), mostRecent.lat, mostRecent.lon).addTo(map);
+  // the latest eruption (findLatest, set once everything has loaded) and its flag
+  let latest = null, latestFlag = null;
+  function placeLatestFlag() {
+    if (!latest) return;
+    const lv = latest.v;
+    latestFlag = track(L.marker([lv.lat, lv.lon], { keyboard: false, zIndexOffset: 3000, icon: flagIcon('') })
+      .on('click', e => pickOnMap(lv, e.target.getLatLng())), lv.lat, lv.lon).addTo(map);
+  }
   let selWrap = null;   // tracking entry for the selection flag, retargeted on each selection
   // Hover: the same name flag the selected volcano gets, in the same place (skipped if it's already flagged)
   const hoverFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2500, icon: flagIcon('') });
@@ -703,12 +712,12 @@
   function hideHover() { map.removeLayer(hoverFlag); }
   const selFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2000, icon: flagIcon('') });
   function updateFlags(sel) {
-    const same = mostRecent && sel && sel.id === mostRecent.id;
+    const same = latest && sel && sel.id === latest.v.id;
     // with the volcano panel put away, only the ring stays on the map (the name shows again on hover)
     const labelled = !$('right').classList.contains('collapsed');
     // the latest-eruption flag only shows while that volcano is the one selected
     if (latestFlag) {
-      if (same && labelled) latestFlag.setIcon(flagIcon(`<div class="vflag latest" title="Latest global eruption"><span class="nm">${esc(mostRecent.name)} · </span>Latest eruption<small> · ${esc(shortDate(latestDate(mostRecent)))}</small></div>`)).addTo(map);
+      if (same && labelled) latestFlag.setIcon(flagIcon(`<div class="vflag latest" title="Latest eruption (${esc(LATEST_SRC[latest.src])})"><span class="nm">${esc(latest.v.name)} · </span>Latest eruption<small> · ${esc(shortDate(latest.day))}</small></div>`)).addTo(map);
       else map.removeLayer(latestFlag);
     }
     if (!sel) { map.removeLayer(selFlag); return; }
@@ -799,6 +808,16 @@
   // site, so it's copied to data/ash.js along with the other data (scripts/Get-Ash.ps1, or the optional
   // scheduled job in .github/workflows/ash.yml).
   const ashLayer = L.layerGroup().addTo(map);
+  // Zoomed out, the clouds get a wider soft edge and a bigger centre puff so they're easy to see at world scale;
+  // from zoom 6 in they're drawn at their true outline. (×1.45 per zoom level out, at most ×4.)
+  let ashPuffs = [];
+  const ashGrow = () => Math.min(4, Math.pow(1.45, Math.max(0, 6 - map.getZoom())));
+  function sizeAsh() {
+    const k = ashGrow();
+    map.getContainer().style.setProperty('--ash-sw', `${(8 * k).toFixed(1)}px`);
+    ashPuffs.forEach(p => p.setRadius(7 * Math.min(k, 3)));
+  }
+  map.on('zoomend', sizeAsh); sizeAsh();
   // which volcano an advisory is about: nearest to its "PSN" (position) if given, else by name
   const dms = (h, d) => (+d.slice(0, -2) + +d.slice(-2) / 60) * (/[SW]/.test(h) ? -1 : 1);
   function ashVolcano(p) {
@@ -815,6 +834,25 @@
   const flText = (b, t) => t ? `${b ? `${(+b).toLocaleString()}–` : 'up to '}${(+t).toLocaleString()} ft` : '';
   const hhmm = s => s ? new Date(s).toISOString().slice(11, 16) + ' UTC' : '';
   const ashWhen = s => s ? `${shortDate(s.slice(0, 10))}, ${new Date(s).toISOString().slice(11, 16)}` : '';
+
+  // ---------- The latest eruption, from all three sources ----------
+  // The newest of: the eruption records' latest date (mostRecent), this week's Smithsonian / USGS report (dated to
+  // the report's last day; a new eruption before a continuing one) and the ash advisories (their issue time).
+  // It's the volcano shown first, with the red "Latest eruption" flag and tag; src says where it came from.
+  function findLatest() {
+    const c = [];
+    const at = s => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+    if (mostRecent) c.push({ v: mostRecent, src: 'gvp', t: at(latestDate(mostRecent) + (latestDate(mostRecent).length === 10 ? 'T12:00:00Z' : '')), day: latestDate(mostRecent) });
+    const W = window.ACTIVITY, end = W && W.week && /(\d{1,2} \w+ \d{4})$/.exec(W.week.replace(/^.*[–-]\s*/, '').trim());
+    const wt = end ? at(end[1] + ' 12:00 UTC') : null;
+    if (wt) Object.entries(ACT).forEach(([id, a]) => { const v = VOLC.find(x => x.id === id);
+      if (v) c.push({ v, src: 'weekly', t: wt + (a.status === 'new' ? 1 : 0), day: new Date(wt).toISOString().slice(0, 10) }); });
+    ((window.ASH && ASH.features) || []).forEach(f => { const p = f.properties || {}, v = ashVolcano(p), t = at(p.validTimeFrom);
+      if (v && t) c.push({ v, src: 'ash', t, day: p.validTimeFrom.slice(0, 10) }); });
+    // newest first; equal times (continuing eruptions in one report) by the eruption records' own order
+    c.sort((a, b) => b.t - a.t || cmpRecency(b.v, a.v));
+    return c[0] || null;
+  }
   // data/ash.js is a script (window.ASH = ...), like data/volcanoes.js, so it loads even when the page is opened
   // straight from disk, where reading a JSON file is blocked. Re-added with a fresh query each time to get the latest.
   const fetchAsh = () => new Promise((ok, fail) => {
@@ -831,7 +869,7 @@
       const g = await fetchAsh(), seen = new Set();
       const feats = (g.features || []).filter(f => f.geometry && /Polygon/.test(f.geometry.type)
         && !seen.has(f.properties.rawSigmet) && seen.add(f.properties.rawSigmet));
-      ashLayer.clearLayers();
+      ashLayer.clearLayers(); ashPuffs = [];
       const names = new Set();
       feats.forEach(f => {
         const p = f.properties, v = ashVolcano(p), name = v ? v.name : (p.qualifier || 'Unnamed volcano');
@@ -845,8 +883,9 @@
             style: { className: 'ash-cloud', stroke: true, fill: true },   // colours in CSS (.ash-cloud)
           }).bindTooltip(tip, { sticky: true }).on('click', open);
           // a small puff at the cloud's centre, so clouds only a few kilometres across still show when zoomed out
-          const puff = L.circleMarker(cloud.getBounds().getCenter(), { pane: 'ash', radius: 7, className: 'ash-cloud puff', bubblingMouseEvents: false })
+          const puff = L.circleMarker(cloud.getBounds().getCenter(), { pane: 'ash', radius: 7 * ashGrow(), className: 'ash-cloud puff', bubblingMouseEvents: false })
             .bindTooltip(tip, { sticky: true }).on('click', open);
+          ashPuffs.push(puff);
           ashLayer.addLayer(cloud).addLayer(puff);
         });
       });
@@ -1086,26 +1125,37 @@
       el.classList.toggle('clamped', !open);
     };
   }
-  // A tag under the volcano's name: "Erupting this week" (or "New eruption"), a link to the Smithsonian / USGS
-  // weekly report (data/activity.js); else "Ash advisory" when only an ash advisory names it (data/ash.js)
+  // Tags under the volcano's name, coloured by source:
+  //   records (deep red)  - "Latest eruption" when the eruption records make it the newest; links to its GVP page
+  //   weekly  (orange-red)- "Erupting this week" / "New eruption this week"; links to the Smithsonian / USGS report
+  //   ash     (grey)      - "Ash advisory" (details on hover)
+  // The latest eruption overall (findLatest) gets "Latest eruption · date" in its source's colour, first.
   const EXT_ICON = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const LATEST_SRC = { gvp: 'Smithsonian eruption records', weekly: 'Smithsonian / USGS weekly report', ash: 'volcanic ash advisory' };
   function eruptTagHtml(v) {
-    const act = ACT[v.id], ash = ASH_NOW.get(v.id), W = window.ACTIVITY || {};
-    if (act) return `<a class="act-tag" href="${esc(W.url || 'https://volcano.si.edu/reports_weekly.cfm')}" target="_blank" rel="noopener"
-      title="Smithsonian / USGS Weekly Volcanic Activity Report${W.week ? `, ${esc(W.week)}` : ''}">${act.status === 'new' ? 'New eruption this week' : 'Erupting this week'} ${EXT_ICON}</a>`;
-    if (ash) return `<span class="act-tag ash" title="${esc([flText(ash.base, ash.top), ash.dir && ash.spd ? `drifting ${ash.dir} at ${ash.spd} kt` : ''].filter(Boolean).join(' · '))}">Ash advisory</span>`;
-    return '';
+    const act = ACT[v.id], ash = ASH_NOW.get(v.id), W = window.ACTIVITY || {}, isLatest = latest && latest.v.id === v.id;
+    const reportUrl = esc(W.url || 'https://volcano.si.edu/reports_weekly.cfm'), gvpUrl = `https://volcano.si.edu/volcano.cfm?vn=${esc(v.id)}`;
+    const ashTitle = ash ? esc([flText(ash.base, ash.top), ash.dir && ash.spd ? `drifting ${ash.dir} at ${ash.spd} kt` : ''].filter(Boolean).join(' · ')) : '';
+    const link = (cls, href, title, text) => `<a class="act-tag ${cls}" href="${href}" target="_blank" rel="noopener" title="${title}">${text} ${EXT_ICON}</a>`;
+    const tags = [];
+    if (isLatest) {
+      const text = `Latest eruption · ${esc(shortDate(latest.day))}`, title = `Latest eruption worldwide, from the ${esc(LATEST_SRC[latest.src])}`;
+      tags.push(latest.src === 'gvp' ? link('gvp', gvpUrl, title, text)
+        : latest.src === 'weekly' ? link('weekly', reportUrl, title, text)
+        : `<span class="act-tag ash" title="${title}${ashTitle ? ` · ${ashTitle}` : ''}">${text}</span>`);
+    }
+    if (act && !(isLatest && latest.src === 'weekly'))
+      tags.push(link('weekly', reportUrl, `Smithsonian / USGS Weekly Volcanic Activity Report${W.week ? `, ${esc(W.week)}` : ''}`, act.status === 'new' ? 'New eruption this week' : 'Erupting this week'));
+    if (ash && !(isLatest && latest.src === 'ash')) tags.push(`<span class="act-tag ash" title="${ashTitle}">Ash advisory</span>`);
+    return tags.join(' ');
   }
   function renderDetail(v) {
     const eruption = v.lastStart ? `${esc(v.lastStart)}${v.lastEnd ? ` – ${esc(v.lastEnd)}` : ''}` : esc(fmtYear(v.lastYear));
     const url3d = `volcano3d.html?v=${encodeURIComponent(v.id)}`;
-    const latest = mostRecent && v.id === mostRecent.id
-      ? `<div class="latest">Latest global eruption · ${esc(fmtDate(latestDate(v)))}</div>` : '';
     $('detail').innerHTML = `
       <div class="v-head">
         <button class="share" id="shareVolc" title="Share a link to ${esc(v.name)}">${SHARE_ICON}Share</button>
         <h2>${esc(v.name)}</h2>
-        ${latest}
         <div class="where">${v.elev != null && v.elev < 0 ? 'Underwater ' : ''}${esc((v.type || 'Volcano').replace(/\((es|s)\)$/i, ''))} · ${esc(v.country)}</div>
         <div id="actTag" class="act-tags">${eruptTagHtml(v)}</div>
       </div>
@@ -1184,7 +1234,8 @@
   const wanted = (qs.get('v') || '').trim().toLowerCase().replace(/^0+(?=\d)/, '');
   const linked = wanted ? VOLC.find(v => v.slug === wanted || v.id === wanted || v.id.replace(/^0+(?=\d)/, '') === wanted) : null;
   const open3d = /^#3d$/i.test(location.hash) || /^(1|true|yes)$/i.test(qs.get('3d') || '');
-  const first = linked || mostRecent;
+  latest = findLatest(); placeLatestFlag();
+  const first = linked || (latest && latest.v) || mostRecent;
   if (first) {
     if (linked) fitFilter(linked);   // make sure its marker shows
     // Start on the whole world, then glide in to the volcano, so it's obvious which one is being shown.

@@ -204,7 +204,7 @@
     <svg width="44" height="12"><circle cx="22" cy="6" r="5" stroke="#b8402f" fill="none" stroke-width="1.4"/></svg></div>
   <div style="color:var(--blue)"><span id="legWater">lake / water</span>
     <svg width="44" height="12"><path d="M4 4h10M18 4h8M30 4h10M8 9h12M24 9h12" stroke="#3e6c8f" stroke-width="1"/></svg></div>
-  <div id="legAsh" style="display:none; color:var(--graphite)"><span id="legAshText">ash cloud (advisory)</span>
+  <div id="legAsh" style="display:none; color:var(--graphite)"><span id="legAshText">ash cloud</span>
     <svg width="44" height="12"><defs><radialGradient id="ashG"><stop offset="0" stop-color="#6d665c" stop-opacity=".55"/><stop offset="1" stop-color="#6d665c" stop-opacity="0"/></radialGradient></defs><ellipse cx="22" cy="6" rx="19" ry="5.5" fill="url(#ashG)"/></svg></div>
   <div style="margin-top:2px; font-size:11px; font-weight:400; color:var(--faint)">Elevation: AWS Terrain Tiles (SRTM et al.) · Volcano data: Smithsonian GVP</div>
 </div>
@@ -935,7 +935,7 @@ function addAsh(part, zMax, elev, nz) {
   mesh.onBeforeRender = (r, s, cam) => { mat.uniforms.uCam.value.copy(cam.position); mesh.worldToLocal(mat.uniforms.uCam.value); };
   part.add(mesh);  use.forEach(c => { if (!ashInfo || c.top > ashInfo.top) ashInfo = { top: c.top, from: c.from }; });
   const when = ashInfo.from ? new Date(ashInfo.from) : null;
-  $('legAshText').textContent = 'ash cloud' + (when ? ` (advisory ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })})` : '');
+  $('legAshText').textContent = 'ash cloud' + (when ? ` · ${when.getUTCDate()} ${when.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}` : '');
   $('legAsh').style.display = '';
 }
 

@@ -7,6 +7,9 @@
 <!-- installable app (PWA): manifest, icons, colours; the service worker is registered at the end of the page -->
 <link rel="manifest" href="manifest.webmanifest">
 <!-- anonymous visit and per-volcano counts (no cookies): https://tectonic.goatcounter.com (see STATS in the script) -->
+<!-- visits count as the page itself (/tectonic/), whatever link they came from (?v=villarrica, an older ?v=357120,
+     &3d=1…): which volcano a link opened is counted by name in the link/… events instead -->
+<script>window.goatcounter = { path: () => location.pathname };</script>
 <script data-goatcounter="https://tectonic.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="theme-color" content="#f3eee2">
 <link rel="apple-touch-icon" href="icons/icon-180.png">

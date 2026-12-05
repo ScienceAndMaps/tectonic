@@ -334,7 +334,10 @@
     .v-head { padding: 16px 14px 4px; }
     .v-head h2 { font-size: 18.5px; padding-right: 34px; overflow-wrap: anywhere; }   /* same size as the menu title */
     .v-head { display: flex; flex-direction: column; align-items: flex-start; }
-    .v-head .share { position: static; margin-top: 8px; order: 9; }   /* under the name, leaving the corner for the × */
+    /* the Share button sits with the eruption tags, wrapping onto a new line only when there's no room */
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .tag-row .act-tags { display: contents; }
+    .v-head .share { position: static; margin: 0 0 4px; }   /* under the name, leaving the corner for the × */
     /* zoom buttons: tight in the top left; with the menu open they move to the top right, clear of it */
     .leaflet-top.leaflet-left { margin-left: 0; left: 0; transition: left .28s ease; }
     .leaflet-top.leaflet-left .leaflet-control { margin: 8px 0 0 8px; }
@@ -1177,10 +1180,9 @@
     const url3d = `volcano3d.html?v=${encodeURIComponent(v.id)}`;
     $('detail').innerHTML = `
       <div class="v-head">
-        <button class="share" id="shareVolc" title="Share a link to ${esc(v.name)}">${SHARE_ICON}Share</button>
         <h2>${esc(v.name)}</h2>
         <div class="where">${v.elev != null && v.elev < 0 ? 'Underwater ' : ''}${esc((v.type || 'Volcano').replace(/\((es|s)\)$/i, ''))} · ${esc(v.country)}</div>
-        <div id="actTag" class="act-tags">${eruptTagHtml(v)}</div>
+        <div class="tag-row"><div id="actTag" class="act-tags">${eruptTagHtml(v)}</div><button class="share" id="shareVolc" title="Share a link to ${esc(v.name)}">${SHARE_ICON}Share</button></div>
       </div>
       <div class="sketch">
         <button class="expand" id="expand3d" title="Open the full 3D sketch">${EXPAND_ICON}Full screen</button>

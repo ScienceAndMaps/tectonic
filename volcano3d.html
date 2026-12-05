@@ -63,7 +63,10 @@
     background: rgba(243, 238, 226, .95); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
   .controls.open { padding: 12px 38px 9px 14px; }
   .controls > :not(.opts-toggle) { display: none; }
-  .controls.open > label, .controls.open > .seg-row { display: flex; }
+  .controls.open > label, .controls.open > .seg-row, .controls.open > .check-row { display: flex; }
+  /* tickboxes side by side (Rotation, then Ash cloud when there is one), wrapping when there's no room */
+  .check-row { flex-wrap: wrap; align-items: center; column-gap: 22px; }
+  .check-row label + label > span:first-child { min-width: 0; }
   .controls.open > .back { display: block; }
   body.modal .controls.open > .back { display: none; }         /* over the map, the map's × closes it */
   .opts-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; background: none;
@@ -192,8 +195,10 @@
       <button type="button" data-mode="cycle" aria-pressed="true" title="Swap between the full block and the cutaway">Swap</button>
     </div>
   </div>
-  <label id="ashRow" hidden><span>Ash cloud</span><input type="checkbox" id="ashOn" checked></label>
-  <label><span>Rotation</span><input type="checkbox" id="spin" checked></label>
+  <div class="check-row">
+    <label><span>Rotation</span><input type="checkbox" id="spin" checked></label>
+    <label id="ashRow" hidden><span>Ash cloud</span><input type="checkbox" id="ashOn" checked></label>
+  </div>
   <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share 3D</a></div>
 </div>
 

@@ -264,6 +264,20 @@
   .install-x { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; color: var(--faint);
     font: 300 24px/1 var(--sans); cursor: pointer; }
   .install-x:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
+  /* welcome card for first visits to the main page (see WELCOME in the script): small, over the map, never blocking it */
+  .welcome { position: fixed; left: 50%; bottom: 28px; z-index: 3600; width: min(380px, calc(100% - 20px)); box-sizing: border-box;
+    padding: 16px 44px 14px 18px; background: rgba(243, 238, 226, .97); border: 1px solid rgba(35, 32, 28, .3); border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(22, 20, 15, .18); color: var(--ink-2);
+    opacity: 0; transform: translate(-50%, 10px); transition: opacity .35s, transform .35s; }
+  .welcome.show { opacity: 1; transform: translate(-50%, 0); }
+  .welcome[hidden] { display: none; }
+  .welcome h2 { font: 650 18px/1.15 var(--display); letter-spacing: -.3px; margin: 0 0 6px; color: var(--ink); }
+  .welcome p { margin: 0; font-size: 13px; line-height: 1.5; }
+  .welcome .welcome-go { margin-top: 12px; padding: 5px 14px; border: 1px solid #b98a5c; border-radius: 14px; background: #f7e4ce;
+    font: 600 12.5px var(--sans); color: var(--ink); cursor: pointer; }
+  .welcome .welcome-go:hover { background: #f3dbc0; }
+  .welcome .install-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; font-size: 22px; }
+  @media (max-width: 820px) { .welcome { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } }
 
   /* Leaflet chrome in paper */
   .leaflet-container { font: inherit; background: var(--paper); }
@@ -496,6 +510,14 @@
     <span><b>Install as an app</b><span id="installHow">Opens full screen from your home screen.</span></span>
   </a>
   <button class="install-x" id="installClose" aria-label="Dismiss">×</button>
+</div>
+<!-- welcome card: first visit to the main page, then not again for 90 days once closed (see WELCOME in the script) -->
+<div class="welcome" id="welcome" role="dialog" aria-labelledby="welcomeTitle" hidden>
+  <h2 id="welcomeTitle">Welcome to Global Tectonic Activity</h2>
+  <p>The latest eruption is shown first. Explore the map for volcanoes, earthquakes and ash clouds around the world,
+    and open any volcano in 3D.</p>
+  <button class="welcome-go" id="welcomeGo">Explore</button>
+  <button class="install-x" id="welcomeClose" aria-label="Close">×</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1272,6 +1294,27 @@
     setTimeout(() => map.flyTo(aim, zoom, { duration: 2.2 }), 700);
     if (linked && open3d) openViewer(linked, true);
   }
+  // ---------- WELCOME: a small card on a first visit to the main page ----------
+  // Not for shared links (?v=..., they came for that volcano); once closed
+  // (×, "Explore", or the first click or drag on the map) not again for 90 days in this browser. ?welcome=1 shows it
+  // anyway (and closing it then isn't remembered). While it's up, the install band waits (see INSTALL).
+  let welcomeOpen = false; const afterWelcome = [];
+  (() => {
+    const card = $('welcome'), KEY = 'welcomeClosed', DAYS = 90, preview = qs.get('welcome') === '1';
+    let last = 0; try { last = Date.parse(localStorage.getItem(KEY) || '') || 0; } catch (e) {}
+    if (!preview && (linked || Date.now() - last < DAYS * 864e5)) return;
+    welcomeOpen = true; card.hidden = false;
+    setTimeout(() => card.classList.add('show'), 900);   // once the map has started gliding to the volcano
+    const close = () => {
+      if (!welcomeOpen) return; welcomeOpen = false;
+      card.classList.remove('show'); setTimeout(() => { card.hidden = true; }, 350);
+      if (!preview) try { localStorage.setItem(KEY, new Date().toISOString()); } catch (e) {}
+      map.off('click dragstart', close);
+      afterWelcome.splice(0).forEach(f => f());
+    };
+    $('welcomeClose').onclick = close; $('welcomeGo').onclick = close;
+    map.on('click dragstart', close);
+  })();
   resetUrl();
 
   // installable app: offline shell and cached tiles (see sw.js)
@@ -1311,15 +1354,18 @@
       if (outcome === 'accepted') done();
     };
     addEventListener('appinstalled', done);
-    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { line.hidden = false; return; }
+    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { const show = () => { line.hidden = false; }; if (welcomeOpen) afterWelcome.push(show); else show(); return; }
     if (installed || !touch || dismissed) return;
     // Android: keep the browser's install prompt for the band (this also stops its own mini-bar). The band shows
     // either way: Chrome gives no prompt when the app is already installed or in incognito, and tapping then says
     // where the menu's "Install app" is.
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
-    line.hidden = false;
-    // ...but not to people who already have the app (Chrome can tell, via related_applications in the manifest)
-    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) line.hidden = true; }).catch(() => {});
+    // ...but not to people who already have the app (Chrome can tell, via related_applications in the manifest),
+    // and not alongside the welcome card: it shows once that's closed
+    let hasApp = false;
+    const reveal = () => { if (!hasApp) line.hidden = false; };
+    if (welcomeOpen) afterWelcome.push(reveal); else reveal();
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) { hasApp = true; line.hidden = true; } }).catch(() => {});
   })();
 })();
 </script>

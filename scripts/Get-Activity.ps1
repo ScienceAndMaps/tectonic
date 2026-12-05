@@ -41,9 +41,23 @@ foreach ($i in $items) {
     $seen = @{}; $sentences = foreach ($s in [regex]::Split($text, '(?<=[.!?])\s+(?=[A-Z])')) { if (-not $seen[$s]) { $seen[$s] = $true; $s } }
     $summary = ($sentences -join ' ').Trim()
     $source = ("$source" -replace '\s+,\s*', ', ').Trim()
-    $vols[$m.Groups[1].Value] = [ordered]@{ status = $status; summary = $summary; source = $source }
+    $vols[$m.Groups[1].Value] = [ordered]@{ status = $status; summary = $summary; source = $source; link = '' }
 }
 if (-not $vols.Count) { Write-Warning 'No volcanoes recognised in the weekly report; keeping data/activity.js'; return }
+
+# each volcano's own report (its "Cite this report" page): showreport.cfm?gvpvar=GVP.WVAR<week's first day>-<GVP number>
+$wm = [regex]::Match($week, '^(\d{1,2})(?: (\w+))?(?: (\d{4}))?\s*-\s*(\d{1,2}) (\w+) (\d{4})$')
+if ($wm.Success) {
+    $endYear = [int]$wm.Groups[6].Value
+    $startMonth = if ($wm.Groups[2].Value) { $wm.Groups[2].Value } else { $wm.Groups[5].Value }
+    $startYear = if ($wm.Groups[3].Value) { [int]$wm.Groups[3].Value } else { $endYear }
+    try {
+        $start = [datetime]::ParseExact("$($wm.Groups[1].Value) $startMonth $startYear", 'd MMMM yyyy', [Globalization.CultureInfo]::InvariantCulture)
+        $end = [datetime]::ParseExact("$($wm.Groups[4].Value) $($wm.Groups[5].Value) $endYear", 'd MMMM yyyy', [Globalization.CultureInfo]::InvariantCulture)
+        if ($start -gt $end) { $start = $start.AddYears(-1) }   # a week across the new year
+        foreach ($id in @($vols.Keys)) { $vols[$id].link = "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR$($start.ToString('yyyyMMdd'))-$id" }
+    } catch { Write-Warning "Week not understood ($week): linking to the whole report" }
+}
 
 $body = [ordered]@{ week = $week -replace '-', [string][char]0x2013; url = 'https://volcano.si.edu/reports_weekly.cfm'; volcanoes = $vols } | ConvertTo-Json -Depth 5 -Compress
 # compare without the fetch time, so the file (and the repository) only changes when the report does

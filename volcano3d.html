@@ -47,7 +47,7 @@
   .cartouche .tags:empty { display: none; }
   .cartouche .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
   .cartouche .tag { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 10px;
-    color: #fff; text-decoration: none; font: 600 11px/1.6 "Instrument Sans", sans-serif; letter-spacing: .02em; }
+    color: #fff; text-decoration: none; font: 600 11px/1.6 "Instrument Sans", sans-serif; letter-spacing: .02em; white-space: nowrap; }
   .cartouche .tag.gvp { background: #8f2418; } .cartouche .tag.weekly { background: #c4502a; } .cartouche .tag.ash { background: #4f4640; }
   .cartouche a.tag:hover { filter: brightness(.88); }
   .cartouche .rule { height: 2px; margin: 10px 0 8px; background:
@@ -71,6 +71,7 @@
   .controls.open .opts-toggle { position: absolute; top: 3px; right: 3px; padding: 2px 8px; font: 300 22px/1 "Instrument Sans", sans-serif; }
   .opts-toggle:hover { color: var(--ink); }
   .controls label { display: flex; align-items: center; gap: 10px; margin: 3px 0; cursor: pointer; }
+  .controls label[hidden] { display: none; }
   .controls label > span:first-child { min-width: 84px; }
   /* sliders: a fine grey rule with a short upright line as the handle */
   .controls input[type=range] { -webkit-appearance: none; appearance: none; width: 120px; height: 16px; margin: 0; background: transparent; cursor: pointer; }
@@ -191,6 +192,7 @@
       <button type="button" data-mode="cycle" aria-pressed="true" title="Swap between the full block and the cutaway">Swap</button>
     </div>
   </div>
+  <label id="ashRow" hidden><span>Ash cloud</span><input type="checkbox" id="ashOn" checked></label>
   <label><span>Rotation</span><input type="checkbox" id="spin" checked></label>
   <div class="back" style="margin-top:4px"><a href="index.html" id="backLink">← back to the live map</a> · <a href="#" id="shareLink">share 3D</a></div>
 </div>
@@ -793,17 +795,17 @@ function ashForVolcano() {
   c.sort((a, b) => b.t - a.t || cmp(b.v, a.v));
   const latest = c[0], isLatest = latest && latest.v.id === V.id, act = ACT[V.id];
   const EXT = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const report = esc(W.url || 'https://volcano.si.edu/reports_weekly.cfm'), gvp = `https://volcano.si.edu/volcano.cfm?vn=${esc(V.id)}`;
+  const report = esc((act && act.link) || W.url || 'https://volcano.si.edu/reports_weekly.cfm'), gvp = `https://volcano.si.edu/volcano.cfm?vn=${esc(V.id)}`;
   const link = (cls, href, title, text) => `<a class="tag ${cls}" href="${href}" target="_blank" rel="noopener" title="${title}">${text} ${EXT}</a>`;
   const SRC = { gvp: 'Smithsonian eruption records', weekly: 'Smithsonian / USGS weekly report', ash: 'volcanic ash advisory' };
   const tags = [];
   if (isLatest) {
-    const text = `Latest eruption · ${esc(shortDate(latest.day))}`, title = `Latest eruption worldwide, from the ${SRC[latest.src]}`;
+    const text = `Latest · ${esc(shortDate(latest.day).replace(/ \d{4}$/, ''))}`, title = `Latest eruption worldwide (${esc(shortDate(latest.day))}), from the ${SRC[latest.src]}`;
     tags.push(latest.src === 'gvp' ? link('gvp', gvp, title, text) : latest.src === 'weekly' ? link('weekly', report, title, text) : `<span class="tag ash" title="${title}">${text}</span>`);
   }
   if (act && !(isLatest && latest.src === 'weekly'))
-    tags.push(link('weekly', report, `Smithsonian / USGS Weekly Volcanic Activity Report${W.week ? `, ${esc(W.week)}` : ''}`, act.status === 'new' ? 'New eruption this week' : 'Erupting this week'));
-  if (ashHere.length && !(isLatest && latest.src === 'ash')) tags.push('<span class="tag ash">Ash advisory</span>');
+    tags.push(link('weekly', report, `Erupting this week: its report in the Smithsonian / USGS Weekly Volcanic Activity Report${W.week ? `, ${esc(W.week)}` : ''}`, act.status === 'new' ? 'New eruption' : 'Erupting'));
+  if (ashHere.length && !(isLatest && latest.src === 'ash')) tags.push('<span class="tag ash" title="Volcanic ash advisory">Ash cloud</span>');
   box.innerHTML = tags.join(' ');
 })();
 // keep the part of a polygon inside the block's rectangle (Sutherland-Hodgman)
@@ -888,6 +890,7 @@ function ashVolumeMat(mask, heights, nz, zMax, base, top) {
 }// area of a polygon (shoelace), for telling a cloud's outline from an advisory area bigger than the whole block
 const polyArea = pts => Math.abs(pts.reduce((s, [x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; return s + x * z2 - x2 * z; }, 0)) / 2;
 let ashInfo = null;   // for the legend: the highest top, and when the advisory was issued
+const ashMeshes = [];  // the ash volumes (full block and cutaway), for the "Ash cloud" switch
 function addAsh(part, zMax, elev, nz) {
   const feats = ashForVolcano();
   if (!feats.length) return;
@@ -926,6 +929,8 @@ function addAsh(part, zMax, elev, nz) {
   geo.translate(0, (base + top) / 2, (zMax - HALF) / 2);
   const mat = ashVolumeMat(mask, heights, nz, zMax, base, top);
   const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 4; mesh.frustumCulled = false;
+  mesh.visible = $('ashOn').checked; ashMeshes.push(mesh);   // the "Ash cloud" switch in the view options
+  $('ashRow').hidden = false;
   // the shader works in the block's own coordinates, so give it the camera position in those
   mesh.onBeforeRender = (r, s, cam) => { mat.uniforms.uCam.value.copy(cam.position); mesh.worldToLocal(mat.uniforms.uCam.value); };
   part.add(mesh);  use.forEach(c => { if (!ashInfo || c.top > ashInfo.top) ashInfo = { top: c.top, from: c.from }; });
@@ -1318,6 +1323,11 @@ function setViewMode(mode) {
 }
 document.querySelectorAll('#viewMode button').forEach(b => b.onclick = () => setViewMode(b.dataset.mode));
 $('spin').onchange = e => { controls.autoRotate = e.target.checked; };
+// ash cloud on/off (the switch only shows when there's an ash cloud); its legend entry follows
+$('ashOn').onchange = e => {
+  ashMeshes.forEach(m => { m.visible = e.target.checked; });
+  if (ashMeshes.length) $('legAsh').style.display = e.target.checked ? '' : 'none';
+};
 // view options: open with a × to close, or folded to a "View options" button (open by default on desktop)
 function setOptions(open) {
   $('controlsBox').classList.toggle('open', open);

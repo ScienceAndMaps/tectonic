@@ -43,6 +43,13 @@
   body.modal .cartouche { max-width: min(380px, calc(100% - 210px)); }   /* clear the map's "Share 3D" and × buttons */
   .cartouche h1 { font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif; font-weight: 650; font-size: 42px; line-height: 1; margin: 0; letter-spacing: -1px; }
   .cartouche .meta { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; font-weight: 500; margin-top: 6px; color: var(--ink-2); }
+  /* eruption tags, as in the map's volcano panel (clickable, though the title box otherwise isn't) */
+  .cartouche .tags:empty { display: none; }
+  .cartouche .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .cartouche .tag { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 10px;
+    color: #fff; text-decoration: none; font: 600 11px/1.6 "Instrument Sans", sans-serif; letter-spacing: .02em; }
+  .cartouche .tag.gvp { background: #8f2418; } .cartouche .tag.weekly { background: #c4502a; } .cartouche .tag.ash { background: #4f4640; }
+  .cartouche a.tag:hover { filter: brightness(.88); }
   .cartouche .rule { height: 2px; margin: 10px 0 8px; background:
       linear-gradient(90deg, var(--ink) 0 70%, transparent 70%) 0 0 / 100% 1px no-repeat,
       linear-gradient(90deg, var(--ink) 0 40%, transparent 40%) 0 100% / 100% 1px no-repeat; }
@@ -159,6 +166,7 @@
 <div class="cartouche">
   <h1 id="vName">—</h1>
   <div class="meta" id="vMeta"></div>
+  <div class="tags" id="vTags"></div>
   <div class="rule"></div>
   <dl id="vFacts"></dl>
 </div>
@@ -201,6 +209,7 @@
 
 <script src="data/volcanoes.js"></script>
 <script src="data/ash.js"></script>
+<script src="data/activity.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -737,25 +746,66 @@ let scaleLabels = [];
 // Not in social-preview stills.
 const FT = 0.3048;
 const foldName = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// which volcano an advisory is about, as on the map: the one nearest its position (within ~30 km), else by name
+const nameOf = v => foldName(v.name.replace(/^(.+?),\s*(.+)$/, '$2 $1'));   // "Chillan, Nevados de" -> "nevados de chillan"
+function ashVolcanoOf(p) {
+  const dms = (h, d) => (+d.slice(0, -2) + +d.slice(-2) / 60) * (/[SW]/.test(h) ? -1 : 1);
+  const m = /PSN\s+([NS])(\d{4})\s+([EW])(\d{5})/.exec(p.rawSigmet || '');
+  if (m) {
+    const lat = dms(m[1], m[2]), lon = dms(m[3], m[4]), k = Math.cos(lat * Math.PI / 180);
+    let best = null, bd = Infinity;
+    VOLC.forEach(v => { const d = Math.hypot(v.lat - lat, (v.lon - lon) * k); if (d < bd) { bd = d; best = v; } });
+    if (best && bd < 0.3) return best;
+  }
+  const q = foldName((p.qualifier || '').replace(/^(ERUPTION|CLD|VA)\s+/i, '').replace(/^(MT|VOLCAN)\.?\s+/i, '').replace(/^(MT|VOLCAN)\.?\s+/i, ''));
+  return q ? VOLC.find(v => nameOf(v) === q || foldName(v.name) === q) || VOLC.find(v => nameOf(v).endsWith(' ' + q)) : null;
+}
 function ashForVolcano() {
   if (!V || SHOT || !window.ASH || !ASH.features) return [];
-  const dms = (h, d) => (+d.slice(0, -2) + +d.slice(-2) / 60) * (/[SW]/.test(h) ? -1 : 1);
-  const nameOf = v => foldName(v.name.replace(/^(.+?),\s*(.+)$/, '$2 $1'));   // "Chillan, Nevados de" -> "nevados de chillan"
-  return ASH.features.filter(f => {
-    const p = f.properties || {}, g = f.geometry;
-    if (!g || !/Polygon/.test(g.type)) return false;
-    // as on the map: the volcano nearest the advisory's position (within ~30 km), else by name
-    const m = /PSN\s+([NS])(\d{4})\s+([EW])(\d{5})/.exec(p.rawSigmet || '');
-    if (m) {
-      const lat = dms(m[1], m[2]), lon = dms(m[3], m[4]), k = Math.cos(lat * Math.PI / 180);
-      let best = null, bd = Infinity;
-      VOLC.forEach(v => { const d = Math.hypot(v.lat - lat, (v.lon - lon) * k); if (d < bd) { bd = d; best = v; } });
-      if (best && bd < 0.3) return best.id === V.id;
-    }
-    const q = foldName((p.qualifier || '').replace(/^(ERUPTION|CLD|VA)\s+/i, '').replace(/^(MT|VOLCAN)\.?\s+/i, '').replace(/^(MT|VOLCAN)\.?\s+/i, ''));
-    return q && (nameOf(V) === q || foldName(V.name) === q || nameOf(V).endsWith(' ' + q));
-  });
+  return ASH.features.filter(f => f.geometry && /Polygon/.test(f.geometry.type) && (ashVolcanoOf(f.properties || {}) || {}).id === V.id);
 }
+
+// ---------------------------------------------------------------- eruption tags (as in the map's volcano panel)
+// Under the title: "Latest eruption · date" if this is the newest eruption worldwide (from the eruption records, the
+// Smithsonian / USGS weekly report or the ash advisories, as on the map), "Erupting this week" (links to the report)
+// and "Ash advisory", coloured by source.
+(function eruptionTags() {
+  const box = $('vTags'); if (!V || !box) return;
+  const ACT = (window.ACTIVITY && ACTIVITY.volcanoes) || {}, W = window.ACTIVITY || {};
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const shortDate = s => { const [y, m, d] = s.split('-'); return [d && +d, m && MON[+m - 1], y].filter(Boolean).join(' '); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dk = s => { if (!s) return ''; const [y, m = '0', d = '0'] = s.split('-'); return `${y.padStart(5, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`; };
+  const latestDate = v => [v.lastEnd, v.lastStart].filter(Boolean).sort((a, b) => dk(b).localeCompare(dk(a)))[0] || '';
+  const cmp = (a, b) => dk(latestDate(a)).localeCompare(dk(latestDate(b))) || dk(a.lastStart).localeCompare(dk(b.lastStart))
+    || (a.lastVei ?? -1) - (b.lastVei ?? -1) || (+b.id) - (+a.id);
+  const at = s => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+  // the latest eruption worldwide
+  const c = [];
+  const rec = VOLC.filter(v => latestDate(v)).reduce((best, v) => !best || cmp(v, best) > 0 ? v : best, null);
+  if (rec) { const d = latestDate(rec); c.push({ v: rec, src: 'gvp', t: at(d + (d.length === 10 ? 'T12:00:00Z' : '')), day: d }); }
+  const end = W.week && /(\d{1,2} \w+ \d{4})$/.exec(W.week.replace(/^.*[–-]\s*/, '').trim()), wt = end ? at(end[1] + ' 12:00 UTC') : null;
+  if (wt) Object.entries(ACT).forEach(([id, a]) => { const v = VOLC.find(x => x.id === id);
+    if (v) c.push({ v, src: 'weekly', t: wt + (a.status === 'new' ? 1 : 0), day: new Date(wt).toISOString().slice(0, 10) }); });
+  const ashHere = [];
+  ((window.ASH && ASH.features) || []).forEach(f => { const p = f.properties || {}, v = ashVolcanoOf(p), t = at(p.validTimeFrom);
+    if (v && t) c.push({ v, src: 'ash', t, day: p.validTimeFrom.slice(0, 10) }); if (v && v.id === V.id) ashHere.push(p); });
+  c.sort((a, b) => b.t - a.t || cmp(b.v, a.v));
+  const latest = c[0], isLatest = latest && latest.v.id === V.id, act = ACT[V.id];
+  const EXT = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const report = esc(W.url || 'https://volcano.si.edu/reports_weekly.cfm'), gvp = `https://volcano.si.edu/volcano.cfm?vn=${esc(V.id)}`;
+  const link = (cls, href, title, text) => `<a class="tag ${cls}" href="${href}" target="_blank" rel="noopener" title="${title}">${text} ${EXT}</a>`;
+  const SRC = { gvp: 'Smithsonian eruption records', weekly: 'Smithsonian / USGS weekly report', ash: 'volcanic ash advisory' };
+  const tags = [];
+  if (isLatest) {
+    const text = `Latest eruption · ${esc(shortDate(latest.day))}`, title = `Latest eruption worldwide, from the ${SRC[latest.src]}`;
+    tags.push(latest.src === 'gvp' ? link('gvp', gvp, title, text) : latest.src === 'weekly' ? link('weekly', report, title, text) : `<span class="tag ash" title="${title}">${text}</span>`);
+  }
+  if (act && !(isLatest && latest.src === 'weekly'))
+    tags.push(link('weekly', report, `Smithsonian / USGS Weekly Volcanic Activity Report${W.week ? `, ${esc(W.week)}` : ''}`, act.status === 'new' ? 'New eruption this week' : 'Erupting this week'));
+  if (ashHere.length && !(isLatest && latest.src === 'ash')) tags.push('<span class="tag ash">Ash advisory</span>');
+  box.innerHTML = tags.join(' ');
+})();
 // keep the part of a polygon inside the block's rectangle (Sutherland-Hodgman)
 function clipToBlock(pts, zMax) {
   const edges = [[p => p[0] >= -HALF, (a, b) => cutAt(a, b, 0, -HALF)], [p => p[0] <= HALF, (a, b) => cutAt(a, b, 0, HALF)],

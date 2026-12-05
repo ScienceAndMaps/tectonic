@@ -79,7 +79,7 @@
   .gh svg { position: relative; top: -.5px; }
   .gh:hover { color: var(--red); text-decoration: underline; }
 
-  section { border-top: 1px solid var(--rule); padding: 12px 0 6px; }
+  section { border-top: 1px solid var(--rule); padding: 12px 0 6px; margin-top: 12px; }   /* a little space between menu sections */
   section > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   section > header label { text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: 11.5px;
     display: flex; gap: 8px; align-items: center; cursor: pointer; }
@@ -201,6 +201,7 @@
   /* webcams (a camera icon per link) and most-cited papers, under the description */
   .cams h3, .papers h3, .v-body h3.sect { font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 18px 0 6px; }
   .papers li { display: flex; align-items: flex-start; gap: 7px; }
+  .v-body .papers h3 { margin-top: 24px; }   /* the webcam row above it sits tight to its bottom edge */
   .v-body .papers .pl { flex: none; margin-top: 2px; color: var(--faint); }
   .v-body .papers .pl:hover { color: var(--ink); }
   .papers li > div { min-width: 0; }
@@ -428,7 +429,7 @@
       </section>
 
       <section>
-        <div class="row"><span>Basemap</span>
+        <div class="row"><span>Basemap:</span>
           <select id="basemap">
             <option value="paper">Paper relief</option>
             <option value="truecolor">NASA daily true colour</option>

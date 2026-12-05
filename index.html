@@ -6,6 +6,8 @@
 <title>Global Tectonic Activity&nbsp; | &nbsp;@ScienceAndMaps</title>
 <!-- installable app (PWA): manifest, icons, colours; the service worker is registered at the end of the page -->
 <link rel="manifest" href="manifest.webmanifest">
+<!-- anonymous visit and per-volcano counts (no cookies): https://tectonic.goatcounter.com (see STATS in the script) -->
+<script data-goatcounter="https://tectonic.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="theme-color" content="#f3eee2">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -490,7 +492,8 @@
         <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> ·
         Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.</p>
         <p>Data updated automatically – major eruptions: weekly, ash advisories: ~30 mins, earthquakes: ~5 mins.
-        Inspired by the 1994 <a href="https://www.geos.ed.ac.uk/~quakes/v6_beta/index.php" target="_blank" rel="noopener">Earthquake locator</a>, further described <a href="https://www.agi.org.uk/wp-content/uploads/2026/11/An-Interview-with.Bruce-Gittingsfinal.pdf" target="_blank" rel="noopener">here</a>.</p>
+        Inspired by the 1994 <a href="https://www.geos.ed.ac.uk/~quakes/v6_beta/index.php" target="_blank" rel="noopener">Earthquake locator</a>, further described <a href="https://www.agi.org.uk/wp-content/uploads/2026/11/An-Interview-with.Bruce-Gittingsfinal.pdf" target="_blank" rel="noopener">here</a>.
+        Anonymous visit counts via <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, no cookies.</p>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -842,6 +845,7 @@
     $('vFind').blur();                          // put the phone keyboard away
     fitFilter(v);
     openVolcano(v);                             // on phones this also puts the menu away
+    stat('volcano', v);
     const z = Math.max(map.getZoom(), 7);
     map.flyTo(aimFor(markers.get(v.id).getLatLng(), z), z, { duration: 1.2 });   // the copy of the world in view
   }
@@ -1086,8 +1090,22 @@
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  // ---------- STATS: anonymous counts per volcano, via GoatCounter (tectonic.goatcounter.com; no cookies) ----------
+  // Visits are counted by GoatCounter's own script (in <head>). On top of that, one event per action, named
+  // <kind>/<volcano's link name>:  volcano/…  its panel opened (picked on the map or in search, or from a link; not the
+  // latest eruption shown by default)  ·  3d/…  its 3D viewer opened (from the panel or a 3D link)  ·  share/…,
+  // share-3d/…  the Share / Share 3D buttons  ·  link/…, link-3d/…  someone arrived from a link to it (shared or not).
+  // Events made before GoatCounter's script has loaded wait for it; nothing is counted on localhost.
+  const statQueue = [];
+  function stat(kind, v) {
+    const e = { path: `${kind}/${v.slug || v.id}`, title: v.name, event: true };
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(e); else statQueue.push(e);
+  }
+  addEventListener('load', () => { if (window.goatcounter && window.goatcounter.count) statQueue.splice(0).forEach(e => window.goatcounter.count(e)); });
+
   // Phones and tablets get the native share sheet (WhatsApp, Messages…); computers copy the link.
   async function shareLink(v, with3d) {
+    stat(with3d ? 'share-3d' : 'share', v);
     const url = shareUrl(v, with3d);
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ url }); return; }          // just the link: the preview carries the title
@@ -1151,6 +1169,7 @@
   let viewerFromLink = false;
   function openViewer(v, fromLink = false) {
     viewerFromLink = fromLink;
+    stat('3d', v);
     const pf = $('detail').querySelector('iframe'); if (pf) pf.src = 'about:blank';   // pause the small preview meanwhile
     $('viewerFrame').src = `volcano3d.html?v=${encodeURIComponent(v.id)}&modal=1`;
     $('viewer').classList.add('open');
@@ -1282,6 +1301,7 @@
   function pickOnMap(v, latlng) {
     const wasClosed = $('right').classList.contains('collapsed');
     openVolcano(v);
+    stat('volcano', v);
     if (isMobile() || !wasClosed) { map.panTo(aimFor(latlng, map.getZoom())); return; }
     let done = false;
     const settle = () => { if (done) return; done = true; $('right').removeEventListener('transitionend', settle);
@@ -1314,6 +1334,7 @@
     const zoom = MOBILE ? (linked ? 5 : 3) : (linked ? 6 : 5);   // phones: pull back to show more of the map
     map.setView([first.lat, first.lon], 2, { animate: false });
     openVolcano(first);
+    if (linked) { stat('volcano', linked); stat(open3d ? 'link-3d' : 'link', linked); }
     const aim = aimFor(L.latLng(first.lat, first.lon), zoom);
     setTimeout(() => map.flyTo(aim, zoom, { duration: 2.2 }), 700);
     if (linked && open3d) openViewer(linked, true);

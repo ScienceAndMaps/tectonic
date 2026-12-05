@@ -762,6 +762,7 @@
       .on('click', e => pickOnMap(lv, e.target.getLatLng())), lv.lat, lv.lon).addTo(map);
   }
   let selWrap = null;   // tracking entry for the selection flag, retargeted on each selection
+  let keepLabelId = null;   // the volcano whose name stays on the map after its 3D viewer closed (see setCollapsed)
   // Hover: the same name flag the selected volcano gets, in the same place (skipped if it's already flagged)
   const hoverFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2500, icon: flagIcon('') });
   function showHover(v) {
@@ -772,8 +773,9 @@
   const selFlag = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2000, icon: flagIcon('') });
   function updateFlags(sel) {
     const same = latest && sel && sel.id === latest.v.id;
-    // with the volcano panel put away, only the ring stays on the map (the name shows again on hover)
-    const labelled = !$('right').classList.contains('collapsed');
+    // with the volcano panel put away, only the ring stays on the map (the name shows again on hover), except just
+    // after its 3D viewer was closed, so it's clear which volcano that was
+    const labelled = !$('right').classList.contains('collapsed') || (sel && sel.id === keepLabelId);
     // the latest-eruption flag only shows while that volcano is the one selected
     if (latestFlag) {
       if (same && labelled) latestFlag.setIcon(flagIcon(`<div class="vflag latest" title="Latest eruption (${esc(LATEST_SRC[latest.src])})"><span class="nm">${esc(latest.v.name)} · </span>Latest eruption<small> · ${esc(shortDate(latest.day))}</small></div>`)).addTo(map);
@@ -1022,8 +1024,11 @@
 
   // ---------- Docked panels ----------
   const isMobile = () => matchMedia('(max-width: 820px)').matches;
-  function setCollapsed(side, collapsed) {
+  // keepLabel: the volcano panel is being put away after its 3D viewer closed, so its name stays on the map
+  // (until the panel is opened or put away again, or another volcano is picked)
+  function setCollapsed(side, collapsed, keepLabel = false) {
     const el = $(side), btn = $(side + 'Toggle');
+    if (side === 'right') keepLabelId = keepLabel && collapsed ? openId : null;
     el.classList.toggle('collapsed', collapsed);
     if (side === 'left') document.body.classList.toggle('left-open', !collapsed);
     // phones: the panels float over the map, so only one is open at a time
@@ -1156,7 +1161,7 @@
     $('viewer').classList.remove('open');
     $('viewerFrame').src = 'about:blank';
     if (viewerFromLink) { viewerFromLink = false; setCollapsed('right', false); }   // panel (and its small preview) back
-    else setCollapsed('right', true);   // back to the map itself; the volcano keeps its ring
+    else setCollapsed('right', true, true);   // back to the map itself; the volcano keeps its ring and name
   }
   $('viewerClose').onclick = closeViewer;
   $('viewerShare').innerHTML = `${SHARE_ICON}Share 3D`;   // shares the 3D link (v/3d/<name>), unlike the panel's Share

@@ -59,7 +59,7 @@
 
   /* view options: above everything else (labels, legend, title); folds to a small "View options" button,
      with a plain × in its corner when open. Starts open on desktop, closed on phones. */
-  .controls { position: fixed; left: 26px; bottom: 22px; z-index: 20; font-size: 12.5px; padding: 0;   /* same size as the legend */
+  .controls { position: fixed; left: 26px; bottom: 22px; z-index: 20; font-size: 13px; font-weight: 500; letter-spacing: .02em; padding: 0;   /* same type as the legend, close to the title's subtitle */
     background: rgba(243, 238, 226, .95); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
   .controls.open { padding: 12px 38px 9px 14px; }
   .controls > :not(.opts-toggle) { display: none; }
@@ -95,7 +95,7 @@
 
   .north { position: fixed; right: 30px; top: 26px; z-index: 4; width: 64px; height: 84px; pointer-events: none;
     overflow: visible; }   /* as it turns, the "N" swings outside the arrow's box: don't cut it off */
-  .legend { position: fixed; right: 26px; bottom: 22px; z-index: 4; font-size: 12.5px; text-align: right; color: var(--ink-2); line-height: 1.7; pointer-events: none; }
+  .legend { position: fixed; right: 26px; bottom: 22px; z-index: 4; font-size: 13px; font-weight: 500; letter-spacing: .02em; text-align: right; color: var(--ink-2); line-height: 1.7; pointer-events: none; }
   .legend svg { vertical-align: middle; margin-left: 6px; }
 
   .lbl { font-size: 13.5px; line-height: 1.15; color: var(--ink); white-space: nowrap; font-weight: 500;
@@ -116,18 +116,18 @@
     body.modal .cartouche { max-width: calc(100% - 178px); }   /* clear the map's "Share 3D" and × buttons */
     .cartouche h1 { overflow-wrap: anywhere; }
     .cartouche h1 { font-size: 22px; letter-spacing: -.5px; }
-    .cartouche .meta { font-size: 10.5px; margin-top: 3px; }
+    .cartouche .meta { font-size: 11px; margin-top: 3px; }
     .cartouche .rule, .cartouche dl { display: none; }
     /* north arrow: top right, outside the title box (under the × when opened over the map) */
     .north { width: 30px; height: 40px; top: 14px; right: 14px; }
     html body.modal .north { top: 64px; right: 18px; }          /* (more specific than the desktop modal rule) */
     /* legend: kept, but small, in a paper box at the bottom right (hidden while the options panel is open) */
-    .legend { right: 10px; bottom: 10px; font-size: 10px; line-height: 1.5; padding: 5px 8px; z-index: 4;
+    .legend { right: 10px; bottom: 10px; font-size: 11.5px; line-height: 1.5; padding: 5px 8px; z-index: 4;
       background: rgba(243, 238, 226, .92); border: 1px solid rgba(35, 32, 28, .35); border-radius: 3px; }
     .legend svg { width: 26px; height: 9px; margin-left: 4px; }
     .legend > div:last-child { display: none; }                 /* the data credit */
     body.opts-open .legend { display: none; }
-    .controls { left: 10px; right: auto; bottom: 10px; font-size: 10px; max-width: calc(100% - 20px); }   /* as the mobile legend */
+    .controls { left: 10px; right: auto; bottom: 10px; font-size: 11.5px; max-width: calc(100% - 20px); }   /* as the mobile legend */
     .controls.open { padding: 10px 32px 8px 10px; }
     .controls label > span:first-child, .seg-row > span { min-width: 64px; }
     .controls input[type=range] { width: 90px; }
@@ -206,7 +206,7 @@
     <svg width="44" height="12"><path d="M4 4h10M18 4h8M30 4h10M8 9h12M24 9h12" stroke="#3e6c8f" stroke-width="1"/></svg></div>
   <div id="legAsh" style="display:none; color:var(--graphite)"><span id="legAshText">ash cloud (advisory)</span>
     <svg width="44" height="12"><defs><radialGradient id="ashG"><stop offset="0" stop-color="#6d665c" stop-opacity=".55"/><stop offset="1" stop-color="#6d665c" stop-opacity="0"/></radialGradient></defs><ellipse cx="22" cy="6" rx="19" ry="5.5" fill="url(#ashG)"/></svg></div>
-  <div style="margin-top:2px; font-size:11px; color:var(--faint)">Elevation: AWS Terrain Tiles (SRTM et al.) · Volcano data: Smithsonian GVP</div>
+  <div style="margin-top:2px; font-size:11px; font-weight:400; color:var(--faint)">Elevation: AWS Terrain Tiles (SRTM et al.) · Volcano data: Smithsonian GVP</div>
 </div>
 
 <script src="data/volcanoes.js"></script>

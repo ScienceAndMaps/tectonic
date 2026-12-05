@@ -285,6 +285,7 @@
   .welcome .welcome-go { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; }
   .welcome .welcome-go img { border-radius: 5px; }
   .welcome-install[hidden] { display: none; }
+  .welcome-install span:empty { display: none; }
   .welcome-install span { display: block; margin-top: 6px; font-size: 12px; color: var(--faint); }
   /* the install band: never over the 3D viewer; while it's up, the panels can scroll their last lines clear of it */
   .viewer.open ~ .install-band { display: none; }
@@ -527,10 +528,11 @@
 <div class="welcome-back" id="welcome" hidden>
   <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <h2 id="welcomeTitle">Welcome to the Global Tectonic Explorer</h2>
-    <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds.<span class="mobile-only"> Open the left panel (<b class="tab-glyph">›</b>) to show the data layers.</span></p>
+    <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds.<span class="mobile-only"> Open the left panel <b class="tab-glyph">›</b> to show the data layers.</span></p>
     <div class="welcome-install" id="welcomeInstallRow" hidden>
       <button class="welcome-go" id="welcomeInstall"><img src="icons/icon-192.png" alt="" width="22" height="22">Install as an app</button>
-      <span id="welcomeHow">Opens full screen from your home screen.</span>
+      <span id="welcomeHow"></span><!-- filled in after a tap: how to install, when the browser has no prompt -->
+
     </div>
     <button class="install-x" id="welcomeClose" aria-label="Close">×</button>
   </div>

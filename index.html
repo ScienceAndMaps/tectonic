@@ -1097,7 +1097,11 @@
 
   // ---------- Full 3D viewer overlay ----------
   const viewerOpen = () => $('viewer').classList.contains('open');
-  function openViewer(v) {
+  // Opened straight from a link (?v=...&3d=1), closing it leaves the volcano panel open, so its details show next;
+  // opened from the panel, closing it goes back to the map itself.
+  let viewerFromLink = false;
+  function openViewer(v, fromLink = false) {
+    viewerFromLink = fromLink;
     const pf = $('detail').querySelector('iframe'); if (pf) pf.src = 'about:blank';   // pause the small preview meanwhile
     $('viewerFrame').src = `volcano3d.html?v=${encodeURIComponent(v.id)}&modal=1`;
     $('viewer').classList.add('open');
@@ -1107,7 +1111,8 @@
     if (!viewerOpen()) return;
     $('viewer').classList.remove('open');
     $('viewerFrame').src = 'about:blank';
-    setCollapsed('right', true);   // back to the map itself; the volcano keeps its ring
+    if (viewerFromLink) { viewerFromLink = false; setCollapsed('right', false); }   // panel (and its small preview) back
+    else setCollapsed('right', true);   // back to the map itself; the volcano keeps its ring
   }
   $('viewerClose').onclick = closeViewer;
   $('viewerShare').innerHTML = `${SHARE_ICON}Share 3D`;   // shares the 3D link (v/3d/<name>), unlike the panel's Share
@@ -1263,7 +1268,7 @@
     openVolcano(first);
     const aim = aimFor(L.latLng(first.lat, first.lon), zoom);
     setTimeout(() => map.flyTo(aim, zoom, { duration: 2.2 }), 700);
-    if (linked && open3d) openViewer(linked);
+    if (linked && open3d) openViewer(linked, true);
   }
   resetUrl();
 

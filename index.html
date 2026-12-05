@@ -1319,7 +1319,9 @@
   (() => {
     const card = $('welcome'), KEY = 'welcomeClosed', DAYS = 90, preview = qs.get('welcome') === '1';
     let last = 0; try { last = Date.parse(localStorage.getItem(KEY) || '') || 0; } catch (e) {}
-    if (!preview && (linked || Date.now() - last < DAYS * 864e5)) return;
+    // never in the installed app (opened from the home screen): they know the site already
+    const asApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!preview && (linked || asApp || Date.now() - last < DAYS * 864e5)) return;
     welcomeOpen = true; card.hidden = false;
     setTimeout(() => card.classList.add('show'), 900);   // once the map has started gliding to the volcano
     const close = () => {

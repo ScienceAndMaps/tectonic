@@ -84,6 +84,7 @@
   section > header label { text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: 11.5px;
     display: flex; gap: 8px; align-items: center; cursor: pointer; }
   .row { display: flex; gap: 10px; align-items: center; margin: 5px 0; }
+  .nasa-only[hidden] { display: none; }   /* the NASA date, only with the NASA basemap */
   .row > span:first-child { color: var(--faint); min-width: 62px; }
   select, input[type=text], input[type=date], button {
     font: inherit; color: var(--ink); background: transparent; min-width: 0;
@@ -433,14 +434,14 @@
             <option value="truecolor">NASA daily true colour</option>
           </select>
         </div>
-        <div class="row"><span>NASA date</span>
+        <div class="row nasa-only"><span>NASA date</span>
           <div class="datebar">
             <button id="dPrev" title="Previous day">‹</button>
             <input type="date" id="date">
             <button id="dNext" title="Next day">›</button>
           </div>
         </div>
-        <div class="note">UTC date for the NASA true-colour basemap. It defaults to yesterday, because today's passes are still arriving.</div>
+        <div class="note nasa-only">UTC date for the NASA true-colour basemap. It defaults to yesterday, because today's passes are still arriving.</div>
       </section>
 
       <div class="credits">
@@ -590,7 +591,10 @@
       { time: date, maxNativeZoom: 9, maxZoom: 14, bounds: [[-85.05, -180], [85.05, 180]], pane: 'base', attribution: 'NASA GIBS' }),
   };
   let currentBase = basemaps.paper.addTo(map);
-  $('basemap').onchange = e => { map.removeLayer(currentBase); currentBase = basemaps[e.target.value].addTo(map); };
+  // the NASA date (and its note) only with the NASA true-colour basemap
+  const showNasaDate = () => document.querySelectorAll('.nasa-only').forEach(el => { el.hidden = $('basemap').value !== 'truecolor'; });
+  $('basemap').onchange = e => { map.removeLayer(currentBase); currentBase = basemaps[e.target.value].addTo(map); showNasaDate(); };
+  showNasaDate();
 
   function setDate(d) {
     if (!d || d > maxDate) return;

@@ -278,7 +278,7 @@
   .welcome p + p { margin-top: 8px; }
   .welcome .tab-glyph { display: inline-block; padding: 0 5px; border: 1px solid #c9c1b2; border-radius: 3px; font: 600 14px/1.2 var(--sans); }
   .welcome .mobile-only { display: none; }
-  @media (max-width: 820px) { .welcome .mobile-only { display: block; } }
+  @media (max-width: 820px) { .welcome .mobile-only { display: inline; } }
   .welcome .welcome-go { margin-top: 14px; padding: 6px 16px; border: 1px solid #b98a5c; border-radius: 14px; background: #f7e4ce;
     font: 600 13px var(--sans); color: var(--ink); cursor: pointer; }
   .welcome .welcome-go:hover { background: #f3dbc0; }
@@ -527,8 +527,7 @@
 <div class="welcome-back" id="welcome" hidden>
   <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <h2 id="welcomeTitle">Welcome to the Global Tectonic Explorer</h2>
-    <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds around the world.</p>
-    <p class="mobile-only">Open the left panel with its <b class="tab-glyph">›</b> tab to show data layers, basemaps and more.</p>
+    <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds.<span class="mobile-only"> Open the left panel (<b class="tab-glyph">›</b>) to show the data layers.</span></p>
     <div class="welcome-install" id="welcomeInstallRow" hidden>
       <button class="welcome-go" id="welcomeInstall"><img src="icons/icon-192.png" alt="" width="22" height="22">Install as an app</button>
       <span id="welcomeHow">Opens full screen from your home screen.</span>

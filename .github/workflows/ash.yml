@@ -2,7 +2,8 @@
 # Weather Center into data/ash.js, about every 30 minutes. The feed can't be read straight from a web page on
 # another site (it sends no CORS headers), so the map loads this copy instead. It's a script (window.ASH = ...),
 # like data/volcanoes.js, so it also loads when the page is opened straight from disk. GitHub may run scheduled
-# jobs a little late at busy times.
+# jobs a little late at busy times. The same job also copies the Smithsonian / USGS Weekly Volcanic Activity Report
+# (published on Wednesdays) into data/activity.js, which only changes when a new report comes out.
 name: Volcanic ash advisories
 
 on:
@@ -37,14 +38,16 @@ jobs:
           fi
           rm -f ash.raw.json ash.new.json
 
+      - name: Weekly volcanic activity report
+        shell: pwsh
+        run: ./scripts/Get-Activity.ps1   # keeps the current file if the report can't be read
+
       - name: Commit if changed
         run: |
-          if git diff --quiet -- data/ash.js && git ls-files --error-unmatch data/ash.js > /dev/null 2>&1; then
-            echo "Nothing to commit."; exit 0
-          fi
+          git add data/ash.js data/activity.js
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
-          git add data/ash.js
-          git commit -m 'Update volcanic ash advisories'
+          git commit -m 'Update volcanic ash advisories and activity report'
           git pull --rebase --autostash   # in case anything else was saved since this job started
           git push

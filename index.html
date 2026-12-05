@@ -132,6 +132,15 @@
   .vmark { display: block; overflow: visible; }
   .vmark.now .ring { animation: ring 2.4s ease-out infinite; transform-origin: 50% 70%; }
   @keyframes ring { from { transform: scale(.7); opacity: .55; } to { transform: scale(1.9); opacity: 0; } }
+  /* erupting this week (weekly report) or with an ash advisory now: a brighter, quicker pulse */
+  .vmark .pulse { fill: none; stroke: #e0572b; stroke-width: 1.7; transform-origin: 50% 70%; animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { from { transform: scale(.6); opacity: .95; } to { transform: scale(2.5); opacity: 0; } }
+  /* "Activity now" in the volcano panel */
+  .activity .act-line { margin: 0 0 6px; line-height: 1.45; }
+  .act-tag { display: inline-block; padding: 0 7px; margin-right: 4px; border-radius: 9px; background: #b23a29; color: #fff;
+    font: 600 11px/1.6 var(--sans); letter-spacing: .02em; }
+  .act-tag.ash { background: #4f4640; }
+  .activity .act-src { color: var(--faint); font-size: .9em; margin: 0 0 12px; }
   /* map flags: the selected volcano (ring + name) and the latest eruption in the dataset (red flag) */
   .vring { position: absolute; left: -15px; top: -18px; width: 30px; height: 30px; pointer-events: none;
     border: 1.4px dashed var(--red); border-radius: 50%; animation: spin 14s linear infinite; }
@@ -435,7 +444,7 @@
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         3D sketch elevation: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (SRTM and other sources) ·
         plates: Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.
-        <p>Volcano records update weekly, ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
+        <p>Volcano records update weekly, as does the <a href="https://volcano.si.edu/reports_weekly.cfm" target="_blank" rel="noopener">Smithsonian / USGS weekly activity report</a> ("erupting this week"); ash advisories about every 30 minutes, and earthquakes every 5 minutes.</p>
       </div>
     </div></div>
     <button class="side-close" id="leftClose" aria-label="Close the menu">×</button>
@@ -474,6 +483,7 @@
 <script src="data/volcanoes.js"></script>
 <script src="data/webcams.js"></script>
 <script src="data/papers.js"></script>
+<script src="data/activity.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -624,16 +634,23 @@
     const age = NOW_YEAR - y;
     return age <= 1 ? 'now' : age <= 10 ? 'decade' : y >= 1960 ? 'recent' : 'old';
   };
-  const triSVG = (k, scale = 1) => {
+  const triSVG = (k, scale = 1, erupting = false) => {
     const s = STATUS[k], w = s.size * scale, h = w * 0.9;
     const hatch = s.fill !== 'none'
       ? `<path d="M${w*.32} ${h*.78} L${w*.5} ${h*.38} M${w*.44} ${h*.82} L${w*.6} ${h*.5}" stroke="#16140f" stroke-width=".6" opacity=".45"/>` : '';
     const ring = k === 'now' ? `<circle class="ring" cx="${w/2}" cy="${h*.62}" r="${w*.42}" fill="none" stroke="#b23a29" stroke-width=".9"/>` : '';
-    return `<svg class="vmark ${k}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ring}
+    const pulse = erupting ? `<circle class="pulse" cx="${w/2}" cy="${h*.62}" r="${w*.42}"/>` : '';
+    return `<svg class="vmark ${k}${erupting ? ' erupting' : ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ring}${pulse}
       <path d="M${w/2} 1 L${w-1} ${h-1} L1 ${h-1} Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.fill === 'none' ? 1.1 : 1}" stroke-linejoin="round"/>${hatch}</svg>`;
   };
-  $('vKey').innerHTML = Object.keys(STATUS).map(k => `<span>${triSVG(k, .85)}${STATUS[k].short}</span>`).join('') +
+  $('vKey').innerHTML = `<span>${triSVG('now', .85, true)}erupting this week</span>` +
+    Object.keys(STATUS).map(k => `<span>${triSVG(k, .85)}${STATUS[k].short}</span>`).join('') +
     `<span class="vei-key">${triSVG('old', .7)}${triSVG('old', 1.05)} larger: bigger last eruption (VEI)</span>`;
+  // Erupting now: in the Smithsonian / USGS Weekly Volcanic Activity Report (data/activity.js, by GVP number), or
+  // with a volcanic ash advisory in data/ash.js (ASH_NOW, filled in when the advisories load)
+  const ACT = (window.ACTIVITY && window.ACTIVITY.volcanoes) || {};
+  let ASH_NOW = new Map();   // volcano id -> the latest ash advisory's properties
+  const erupting = v => !!ACT[v.id] || ASH_NOW.has(v.id);
   const fmtYear = y => y == null ? 'unknown' : (y < 0 ? `${-y} BCE` : `${y}`);
 
   // GVP dates are "YYYY", "YYYY-MM" or "YYYY-MM-DD"
@@ -655,10 +672,13 @@
   const markers = new Map();
   // size nudged by the last eruption's explosivity (VEI 0–7): about 15% smaller at VEI 0, 25% larger at VEI 6
   const veiScale = vei => vei == null ? 1 : Math.min(1.3, 0.85 + 0.075 * vei);
-  VOLC.forEach(v => {
+  const iconFor = v => {
     const k = statusOf(v), sc = veiScale(v.lastVei), w = STATUS[k].size * sc, h = w * 0.9;
-    const icon = L.divIcon({ className: '', html: triSVG(k, sc), iconSize: [w, h], iconAnchor: [w / 2, h * 0.7] });
-    const m = L.marker([v.lat, v.lon], { icon, riseOnHover: true, zIndexOffset: { now: 400, decade: 300, recent: 200, old: 100, unknown: 0 }[k] });
+    return L.divIcon({ className: '', html: triSVG(k, sc, erupting(v)), iconSize: [w, h], iconAnchor: [w / 2, h * 0.7] });
+  };
+  const zFor = v => erupting(v) ? 500 : { now: 400, decade: 300, recent: 200, old: 100, unknown: 0 }[statusOf(v)];
+  VOLC.forEach(v => {
+    const m = L.marker([v.lat, v.lon], { icon: iconFor(v), riseOnHover: true, zIndexOffset: zFor(v) });
     m.on('click', () => pickOnMap(v, m.getLatLng()));
     m.on('mouseover', () => showHover(v)).on('mouseout', hideHover);
     track(m, v.lat, v.lon);
@@ -828,6 +848,16 @@
           ashLayer.addLayer(cloud).addLayer(puff);
         });
       });
+      // which volcanoes have an advisory now (the latest-ending one each): their markers pulse, and the panel says so
+      const before = ASH_NOW; ASH_NOW = new Map();
+      feats.forEach(f => { const v = ashVolcano(f.properties), p = f.properties;
+        if (v && (!ASH_NOW.has(v.id) || (p.validTimeTo || '') > (ASH_NOW.get(v.id).validTimeTo || ''))) ASH_NOW.set(v.id, p); });
+      new Set([...before.keys(), ...ASH_NOW.keys()]).forEach(id => {
+        const v = VOLC.find(x => x.id === id), m = markers.get(id);
+        if (v && m) m.setIcon(iconFor(v)).setZIndexOffset(zFor(v));
+      });
+      const open = openId && VOLC.find(x => x.id === openId);
+      if (open && $('actBox')) { $('actBox').innerHTML = activityHtml(open); wireMore($('actBtn'), $('actText')); }
       const asOf = g.fetched ? ` · ${shortDate(g.fetched.slice(0, 10))}` : '';
       $('aStatus').textContent = `${feats.length} instance${feats.length === 1 ? '' : 's'}` + asOf;   // one per advisory
       $('aStatus').title = feats.length ? [...names].join(', ') : '';
@@ -1042,6 +1072,31 @@
     const el = $('dNear'); const v = VOLC.find(x => x.id === openId);
     if (el && v) el.innerHTML = nearbyText(v);
   }
+  // a "more" button that unfolds a clamped block (removed when the block fits anyway)
+  function wireMore(btn, el) {
+    if (!btn || !el) return;
+    if (el.scrollHeight <= el.clientHeight + 2) { btn.remove(); el.classList.remove('clamped'); return; }
+    const closed = btn.firstChild.textContent;
+    btn.onclick = () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open);
+      btn.firstChild.textContent = open ? 'Show less ' : closed;
+      el.classList.toggle('clamped', !open);
+    };
+  }
+  // "Activity now": an ash advisory now (data/ash.js), and this week's Smithsonian / USGS report (data/activity.js)
+  function activityHtml(v) {
+    const act = ACT[v.id], ash = ASH_NOW.get(v.id), W = window.ACTIVITY || {};
+    if (!act && !ash) return '';
+    const ashLine = ash ? `<p class="act-line"><span class="act-tag ash">Ash advisory</span> ${esc([flText(ash.base, ash.top),
+      ash.dir && ash.spd ? `drifting ${ash.dir} at ${ash.spd} kt` : ''].filter(Boolean).join(' · '))}${ash.validTimeTo ? ` · valid to ${esc(ashWhen(ash.validTimeTo))} UTC` : ''}</p>` : '';
+    const actLines = act ? `<p class="act-line"><span class="act-tag">${act.status === 'new' ? 'New eruption' : 'Erupting'}</span>
+        this week (${esc(W.week || '')}) · <a href="${esc(W.url || 'https://volcano.si.edu/reports_weekly.cfm')}" target="_blank" rel="noopener">weekly report ↗</a></p>
+      ${act.summary ? `<p class="desc clamped" id="actText">${esc(act.summary)}</p>
+      <button class="more" id="actBtn" aria-expanded="false" aria-controls="actText">Read the report <span class="chev">▾</span></button>` : ''}
+      ${act.source ? `<p class="act-src">Source: ${esc(act.source)}, via the Smithsonian / USGS Weekly Volcanic Activity Report</p>` : ''}` : '';
+    return `<div class="activity"><h3 class="sect">Activity now</h3>${ashLine}${actLines}</div>`;
+  }
   function renderDetail(v) {
     const eruption = v.lastStart ? `${esc(v.lastStart)}${v.lastEnd ? ` – ${esc(v.lastEnd)}` : ''}` : esc(fmtYear(v.lastYear));
     const url3d = `volcano3d.html?v=${encodeURIComponent(v.id)}`;
@@ -1074,6 +1129,7 @@
           <dt>Position</dt><dd>${v.lat.toFixed(3)}, ${v.lon.toFixed(3)}</dd>
           <dt>Quakes ≤ 30 km</dt><dd id="dNear">${nearbyText(v)}</dd>
         </dl>
+        <div id="actBox">${activityHtml(v)}</div>
         ${v.desc ? `<h3 class="sect">Description</h3>
         <p class="desc clamped" id="descText">${esc(v.desc)}</p>
         <button class="more" id="descBtn" aria-expanded="false" aria-controls="descText">Read full description <span class="chev">▾</span></button>` : ''}
@@ -1089,18 +1145,8 @@
     };
     $('expand3d').onclick = () => openViewer(v);
     $('shareVolc').onclick = () => shareLink(v, false);
-    // "more" buttons: the description, and the papers when there are several
-    const wireMore = (btn, el) => {
-      if (!btn) return;
-      if (el.scrollHeight <= el.clientHeight + 2) { btn.remove(); el.classList.remove('clamped'); return; }   // fits: nothing to expand
-      const closed = btn.firstChild.textContent;
-      btn.onclick = () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', open);
-        btn.firstChild.textContent = open ? 'Show less ' : closed;
-        el.classList.toggle('clamped', !open);
-      };
-    };
+    // "more" buttons: this week's report, the description, and the papers when there are several
+    wireMore($('actBtn'), $('actText'));
     wireMore($('descBtn'), $('descText'));
     wireMore($('papersBtn'), $('papersList'));
     $('detail').scrollTop = 0;

@@ -282,6 +282,13 @@
   .welcome .welcome-go { margin-top: 14px; padding: 6px 16px; border: 1px solid #b98a5c; border-radius: 14px; background: #f7e4ce;
     font: 600 13px var(--sans); color: var(--ink); cursor: pointer; }
   .welcome .welcome-go:hover { background: #f3dbc0; }
+  .welcome .welcome-go { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; }
+  .welcome .welcome-go img { border-radius: 5px; }
+  .welcome-install[hidden] { display: none; }
+  .welcome-install span { display: block; margin-top: 6px; font-size: 12px; color: var(--faint); }
+  /* the install band: never over the 3D viewer; while it's up, the panels can scroll their last lines clear of it */
+  .viewer.open ~ .install-band { display: none; }
+  body:has(.install-band:not([hidden])) .side-inner { padding-bottom: 84px; }
   .welcome .install-x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; font-size: 22px; }
 
   /* Leaflet chrome in paper */
@@ -522,7 +529,10 @@
     <h2 id="welcomeTitle">Welcome to the Global Tectonic Explorer</h2>
     <p>The latest eruption loads by default – explore the map to see all volcanoes, earthquakes and ash clouds around the world.</p>
     <p class="mobile-only">Open the left panel with its <b class="tab-glyph">›</b> tab to show data layers, basemaps and more.</p>
-    <button class="welcome-go" id="welcomeGo">Explore</button>
+    <div class="welcome-install" id="welcomeInstallRow" hidden>
+      <button class="welcome-go" id="welcomeInstall"><img src="icons/icon-192.png" alt="" width="22" height="22">Install as an app</button>
+      <span id="welcomeHow">Opens full screen from your home screen.</span>
+    </div>
     <button class="install-x" id="welcomeClose" aria-label="Close">×</button>
   </div>
 </div>
@@ -1303,9 +1313,9 @@
   }
   // ---------- WELCOME: a card, centred over a dimmed page, on a first visit to the main page ----------
   // Not for shared links (?v=..., they came for that volcano); once closed
-  // (×, "Explore", Esc or a click on the dimmed page around it) not again for 90 days in this browser. ?welcome=1 shows it
-  // anyway (and closing it then isn't remembered). While it's up, the install band waits (see INSTALL).
-  let welcomeOpen = false; const afterWelcome = [];
+  // (×, Esc or a click on the dimmed page around it) not again for 90 days in this browser. ?welcome=1 shows it
+  // anyway (and closing it then isn't remembered). On phones it also offers "Install as an app" (see INSTALL).
+  let welcomeOpen = false, closeWelcome = () => {}; const afterWelcome = [];
   (() => {
     const card = $('welcome'), KEY = 'welcomeClosed', DAYS = 90, preview = qs.get('welcome') === '1';
     let last = 0; try { last = Date.parse(localStorage.getItem(KEY) || '') || 0; } catch (e) {}
@@ -1319,10 +1329,10 @@
 
       afterWelcome.splice(0).forEach(f => f());
     };
-    $('welcomeClose').onclick = close; $('welcomeGo').onclick = close;
+    $('welcomeClose').onclick = close; closeWelcome = close;
     card.addEventListener('click', e => { if (e.target === card) close(); });   // a click on the dimmed page around it
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && welcomeOpen) { e.stopImmediatePropagation(); close(); } }, true);
-    $('welcomeGo').focus();
+    $('welcomeClose').focus();
   })();
   resetUrl();
 
@@ -1346,35 +1356,38 @@
       if (!INSTALL_PREVIEW) try { localStorage.setItem(KEY, new Date().toISOString()); } catch (e) {}
     };
     let deferred = null;
-    // the whole band (apart from ×) installs: the browser's own prompt when it has offered one; otherwise (it hasn't
-    // decided the site is installable, or the app is already on the device) it says where the browser's option is
-    line.onclick = async e => {
-      e.preventDefault();
-      if (e.target.closest('#installClose')) { done(); return; }
-      if (ios) { how.textContent = 'Tap Share (the square with an arrow), then “Add to Home Screen”.'; return; }
+    // Installing (the band, or the welcome card's button): the browser's own prompt when it has offered one; otherwise
+    // (it hasn't decided the site is installable, or the app is already on the device) it says where the browser's
+    // option is, in the line under the button that was tapped
+    const install = async msg => {
+      if (ios) { msg.textContent = 'Tap Share (the square with an arrow), then “Add to Home Screen”.'; return; }
       // Chrome only offers its prompt a moment after the page loads: if the tap comes first, wait up to 4 s for it
       if (!deferred) {
-        how.textContent = 'Opening…';
+        msg.textContent = 'Opening…';
         await new Promise(res => { const t = setTimeout(res, 4000); addEventListener('beforeinstallprompt', () => { clearTimeout(t); setTimeout(res, 0); }, { once: true }); });
       }
-      if (!deferred) { how.textContent = 'Tap ⋮ at the top right of your browser, then “Install app” or “Add to Home screen”.'; return; }
+      if (!deferred) { msg.textContent = 'Tap ⋮ at the top right of your browser, then “Install app” or “Add to Home screen”.'; return; }
       deferred.prompt();
       const { outcome } = await deferred.userChoice; deferred = null;
-      if (outcome === 'accepted') done();
+      if (outcome === 'accepted') { done(); closeWelcome(); }
     };
+    line.onclick = e => { e.preventDefault(); if (e.target.closest('#installClose')) done(); else install(how); };
+    $('welcomeInstall').onclick = () => install($('welcomeHow'));
     addEventListener('appinstalled', done);
-    if (INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios') { const show = () => { line.hidden = false; }; if (welcomeOpen) afterWelcome.push(show); else show(); return; }
-    if (installed || !touch || dismissed) return;
-    // Android: keep the browser's install prompt for the band (this also stops its own mini-bar). The band shows
+    const preview = INSTALL_PREVIEW === 'android' || INSTALL_PREVIEW === 'ios';
+    if (!preview && (installed || !touch || dismissed)) return;
+    // Android: keep the browser's install prompt for these buttons (this also stops its own mini-bar). They show
     // either way: Chrome gives no prompt when the app is already installed or in incognito, and tapping then says
     // where the menu's "Install app" is.
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
-    // ...but not to people who already have the app (Chrome can tell, via related_applications in the manifest),
-    // and not alongside the welcome card: it shows once that's closed
+    if (!preview) addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+    // ...but not to people who already have the app (Chrome can tell, via related_applications in the manifest)
     let hasApp = false;
-    const reveal = () => { if (!hasApp) line.hidden = false; };
+    $('welcomeInstallRow').hidden = false;   // in the welcome card, if it's showing
+    // The band itself waits for a minute of use after the welcome card (so it never shares the screen with it), and
+    // never covers the 3D viewer (CSS hides it while that's open). ?install=... shows it as soon as the card closes.
+    const reveal = () => setTimeout(() => { if (!hasApp) line.hidden = false; }, preview ? 0 : 60000);
     if (welcomeOpen) afterWelcome.push(reveal); else reveal();
-    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) { hasApp = true; line.hidden = true; } }).catch(() => {});
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) { hasApp = true; line.hidden = true; $('welcomeInstallRow').hidden = true; } }).catch(() => {});
   })();
 })();
 </script>

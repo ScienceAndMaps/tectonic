@@ -1,10 +1,11 @@
 // Service worker for Global Tectonic Activity: makes the site installable as an app, and caches sensibly.
-//  - the site's own files: network first (so updates arrive), falling back to the last copy when offline
+//  - the site's own files: network first, always checked with the server (so updates arrive), falling back to the
+//    last copy when offline
 //  - code libraries and fonts (unpkg, Google Fonts): cache first
 //  - basemap and terrain tiles (Esri, AWS Terrain Tiles) and plate boundaries: cache first, capped in size
 //  - live data (USGS earthquakes, ash advisories): always from the network
 // Bump VERSION when the list of app files changes.
-const VERSION = 'v11';   // v11: offline share-page redirect; v10: maskable icon lifted a little (dy -6); v7: icons (contoured volcano), app name "Tectonic 3D"
+const VERSION = 'v12';   // v12: site files always checked with the server (no-cache); v11: offline share-page redirect; v10: maskable icon lifted a little (dy -6); v7: icons (contoured volcano), app name "Tectonic 3D"
 const APP = `tectonic-app-${VERSION}`, LIBS = 'tectonic-libs', TILES = 'tectonic-tiles';
 const APP_FILES = ['./', 'index.html', 'volcano3d.html', 'data/volcanoes.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png'];
@@ -31,7 +32,9 @@ async function trim(cacheName, max) {
 async function networkFirst(req) {
   const c = await caches.open(APP);
   try {
-    const res = await fetch(req);
+    // no-cache: always ask the server (a quick "not modified" when nothing changed), rather than taking the
+    // browser's own copy, which GitHub Pages lets it keep for up to 10 minutes; so opening the app gets the latest
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res.ok) c.put(req, res.clone());
     return res;
   } catch (err) {

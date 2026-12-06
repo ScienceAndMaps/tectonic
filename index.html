@@ -48,6 +48,11 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
     font: 13px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  /* The page itself never scrolls (the panels scroll inside): on phones, 100% counts the space behind the browser's
+     address bar, which let the whole page scroll and pushed the install band's bottom off screen. dvh is the height
+     actually visible, as the address bar comes and goes. */
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  body { height: 100dvh; }
   /* paper grain over everything (multiplied, so the map reads as printed on paper) */
   /* (plain alpha, not mix-blend-mode: blending forced a full-screen re-composite on every map frame) */
   body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2000;
@@ -1410,7 +1415,17 @@
   resetUrl();
 
   // installable app: offline shell and cached tiles (see sw.js)
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js')
+    .then(reg => reg.update()).catch(() => {}));   // and look for a newer service worker on every start
+  // The installed app: phones keep it in memory, so "opening" it again often just shows it as it was left (an old
+  // map, old activity). Back after 15 minutes or more away, start it afresh, fetching the latest of everything.
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 15 * 60e3 && navigator.onLine !== false) location.reload();
+    });
+  }
 
   // ---------- INSTALL: an "Install as an app" band along the bottom of the screen ----------
   // On phones and tablets; never in the installed app or (Chrome) when it's installed, and never again once dismissed (×) or

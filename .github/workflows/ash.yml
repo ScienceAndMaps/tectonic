@@ -50,6 +50,7 @@ jobs:
         run: ./scripts/Make-EruptingPage.ps1
 
       - name: Commit if changed
+        id: commit
         run: |
           git add data/ash.js data/activity.js erupting api/erupting.json api/ash.geojson
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
@@ -58,3 +59,14 @@ jobs:
           git commit -m 'Update volcanic ash advisories and activity report'
           git pull --rebase --autostash   # in case anything else was saved since this job started
           git push
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      # Bing etc. (IndexNow): the pages that just changed (here only erupting/, when a new weekly report comes out),
+      # after a pause for GitHub Pages to publish them. Never fails the job.
+      - name: Tell search engines (IndexNow)
+        if: steps.commit.outputs.pushed == '1'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Start-Sleep 90
+          ./scripts/Send-IndexNow.ps1

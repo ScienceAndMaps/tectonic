@@ -86,6 +86,7 @@ jobs:
           ./scripts/Make-OpenData.ps1       # api/volcanoes.geojson, api/catalog.jsonld, open-data/, llms.txt
 
       - name: Commit the new data
+        id: commit
         run: |
           # the map's data, webcam links, papers, the share pages and preview images (new and removed volcanoes),
           # plus the CSV copies if the repository keeps them (data/raw is never saved)
@@ -100,3 +101,14 @@ jobs:
           git commit -m 'Update volcano data'
           git pull --rebase --autostash   # take in anything saved meanwhile (e.g. by the ash job)
           git push
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      # Bing etc. (IndexNow): the volcano, country and other pages that just changed, after a pause for GitHub Pages
+      # to publish them. Never fails the job.
+      - name: Tell search engines (IndexNow)
+        if: steps.commit.outputs.pushed == '1'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Start-Sleep 90
+          ./scripts/Send-IndexNow.ps1

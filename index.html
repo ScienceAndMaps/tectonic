@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Tectonic Activity&nbsp; | &nbsp;@ScienceAndMaps</title>
+<title>Global Tectonic Activity – Live Volcano &amp; Earthquake Map in 3D</title>
+<link rel="canonical" href="https://scienceandmaps.github.io/tectonic/">
 <!-- installable app (PWA): manifest, icons, colours; the service worker is registered at the end of the page -->
 <link rel="manifest" href="manifest.webmanifest">
 <!-- anonymous visit and per-volcano counts (no cookies): https://tectonic.goatcounter.com (see STATS in the script) -->
@@ -17,12 +18,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tectonic 3D">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Explore recent global tectonic events with 3D volcanic terrain sketches. Eruption, earthquake and ash cloud data, updated automatically.">
+<meta name="description" content="Live map of erupting volcanoes, the latest earthquakes and ash clouds, with a 3D terrain sketch of every volcano. Updated automatically from Smithsonian and USGS data.">
 <!-- link previews (WhatsApp, iMessage, Slack, LinkedIn, X…). Image URLs must be absolute. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Global Tectonic Activity">
 <meta property="og:title" content="Global Tectonic Activity">
-<meta property="og:description" content="Explore recent global tectonic events with 3D volcanic terrain sketches. Eruption, earthquake and ash cloud data, updated automatically.">
+<meta property="og:description" content="Live map of erupting volcanoes, the latest earthquakes and ash clouds, with a 3D terrain sketch of every volcano. Updated automatically from Smithsonian and USGS data.">
 <meta property="og:url" content="https://scienceandmaps.github.io/tectonic/">
 <meta property="og:image" content="https://scienceandmaps.github.io/tectonic/og_preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -31,7 +32,7 @@
 <meta property="og:image:alt" content="3D terrain sketch of Mayon volcano, Philippines, with contour lines and its active summit vent marked in red">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Global Tectonic Activity">
-<meta name="twitter:description" content="Explore recent global tectonic events with 3D volcanic terrain sketches. Eruption, earthquake and ash cloud data, updated automatically.">
+<meta name="twitter:description" content="Live map of erupting volcanoes, the latest earthquakes and ash clouds, with a 3D terrain sketch of every volcano. Updated automatically from Smithsonian and USGS data.">
 <meta name="twitter:image" content="https://scienceandmaps.github.io/tectonic/og_preview.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -554,7 +555,7 @@
 <!-- welcome card: first visit to the main page, then not again for 90 days once closed (see WELCOME in the script) -->
 <div class="welcome-back" id="welcome" hidden>
   <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <h2 id="welcomeTitle">Welcome to the Global Tectonic Explorer</h2>
+    <h2 id="welcomeTitle">Welcome to Global Tectonic Activity</h2>
     <p><span id="welcomeLatest">The latest eruption loads by default – explore</span> the map to see all volcanoes, earthquakes and ash clouds.</p>
     <p class="mobile-only">Open the left panel <b class="tab-glyph">›</b> to delve into the data layers.</p>
     <div class="welcome-install" id="welcomeInstallRow" hidden>
@@ -1321,6 +1322,7 @@
         ${papersHtml(v)}
         <h3 class="sect">More information</h3>
         <p>🌋 <a href="https://volcano.si.edu/volcano.cfm?vn=${esc(v.id)}" target="_blank" rel="noopener">Smithsonian GVP record</a></p>
+        ${v.slug ? `<p>🔎 <a href="volcano/${esc(v.slug)}/" target="_blank" rel="noopener">${esc(v.name)} – Focus Page</a></p>` : ''}
       </div>`;
     // open the full viewer over the map (ctrl/cmd/shift-click still opens it in a new tab)
     $('open3d').onclick = e => {

@@ -1,433 +1,433 @@
 {
-    "title":  "Volcanoes erupting this week",
-    "week":  "26 November–2 December 2026",
-    "report_url":  "https://volcano.si.edu/reports_weekly.cfm",
-    "page_url":  "https://scienceandmaps.github.io/tectonic/erupting/",
-    "source":  "Smithsonian / USGS Weekly Volcanic Activity Report (https://volcano.si.edu/reports_weekly.cfm)",
-    "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
-    "attribution":  "Global Volcanism Program, Smithsonian Institution (https://volcano.si.edu)",
-    "rights":  "Free to use for any purpose under CC0 1.0. Please credit the Global Volcanism Program, Smithsonian Institution, and cite each report from its report_url. See https://scienceandmaps.github.io/tectonic/open-data/#reuse",
-    "count":  23,
-    "new":  1,
-    "volcanoes":  [
-                      {
-                          "gvp_id":  "243018",
-                          "slug":  "pelorus-reef",
-                          "name":  "Pelorus Reef",
-                          "country":  "Tonga",
-                          "type":  "Underwater stratovolcano",
-                          "lat":  -22.846,
-                          "lon":  -176.43,
-                          "status":  "new",
-                          "summary":  "The Tonga Geological Services (TGS) reported that submarine eruptive activity at Pelorus Reef was identified in satellite data. At 1051 on 20 November a satellite image showed localized disturbances in the seawater and surface steam emissions near the vent. A pumice raft was located 300 m from the vent. Four submarine sediment plumes extended N from the vent, though their association with distinct explosive events was not determined. On 21 November sediment plumes extended at least 2.62 km NNE and around 1.26 km E from the vent area. Pumice rafts were identified in a satellite image on 22 November between 40 and 120 km from the vent. On 24 November images showed that the discolored water and sediment plumes had drifted even farther away from the vent. The Aviation Color Code was Yellow (the second lowest level on a four-level scale), the Maritime Alert Level was Red (the highest level on a four-level scale) with advice to stay at least 2 nautical miles (3.7 km) from the vent area, and the Alert Level for residents of Tongatapu was at Green (the first level on a four-level scale).",
-                          "sources":  [
-                                          "Tonga Geological Services, Government of Tonga"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-243018",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/pelorus-reef/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=pelorus-reef",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=pelorus-reef\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "282080",
-                          "slug":  "aira",
-                          "name":  "Aira",
-                          "country":  "Japan",
-                          "type":  "Caldera",
-                          "lat":  31.5772,
-                          "lon":  130.6589,
-                          "status":  "continuing",
-                          "summary":  "The Japan Meteorological Agency (JMA) reported ongoing eruptive activity at Minamidake Crater (Aira Caldera\u0027s Sakurajima volcano) during 23-30 November. Eruptive events at 0855 and at 0954 on 23 November, and at 1426 on 30 November, generated ash plumes that rose 1.1-1.2 km above the crater rim and drifted SE and E. Volcanologists conducted a field survey on 30 November and measured slightly high sulfur dioxide emissions, averaging 1,700 tons per day. The Alert Level remained at 3 (on a 5-level scale), and the public was warned to be cautious within 1 km of both the Minimadake and Showa craters.",
-                          "sources":  [
-                                          "Japan Meteorological Agency (JMA)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-282080",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/aira/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=aira",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=aira\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "257030",
-                          "slug":  "ambae",
-                          "name":  "Ambae",
-                          "country":  "Vanuatu",
-                          "type":  "Shield",
-                          "lat":  -15.389,
-                          "lon":  167.835,
-                          "status":  "continuing",
-                          "summary":  "The Vanuatu Meteorology and Geohazards Department (VMGD) reported that minor eruptive activity continued at Ambae during November. Persistent volcanic tremor and continuous volcano-seismic events were detected. Satellite and webcam images as well as visual observations indicated ongoing emissions from the active vents, with the plumes containing variable levels of volcanic gases, steam, and/or ash. Satellite data indicated continuous low-level thermal anomalies, and high to very high sulfur dioxide emissions confirmed ongoing degassing. The Alert Level remained at 3 (on a scale of 0-5), and the public was advised to stay outside Danger Zone B, defined as a 3-km radius around the active vents in Lake Voui, and to avoid streams during heavy rains due to lahar hazards from the remobilization of residual ash.",
-                          "sources":  [
-                                          "Vanuatu Meteorology and Geohazards Department (VMGD)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257030",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/ambae/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=ambae",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=ambae\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "257040",
-                          "slug":  "ambrym",
-                          "name":  "Ambrym",
-                          "country":  "Vanuatu",
-                          "type":  "Shield(pyroclastic)",
-                          "lat":  -16.25,
-                          "lon":  168.12,
-                          "status":  "continuing",
-                          "summary":  "The Vanuatu Meteorology and Geohazards Department (VMGD) reported ongoing, minor eruptive activity at Ambrym during November. Persistent thermal anomalies in Marum Crater suggested ongoing lava effusion and/or Strombolian activity at two active cones on the crater floor, last visually observed in October. Seismicity remained high and sulfur dioxide emissions persisted. The Alert Level remained at 3 (on a scale of 0-5) and the public was warned to stay outside of Permanent Danger Zone B, defined as a 2-km radius around Benbow Crater, a 2.5-km radius around Marum Crater (including Maben-Mbwelesu, Niri-Mbwelesu, and Mbwelesu craters), and a 1.5-km radius around the 2018 fissures.",
-                          "sources":  [
-                                          "Vanuatu Meteorology and Geohazards Department (VMGD)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257040",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/ambrym/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=ambrym",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=ambrym\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "311120",
-                          "slug":  "great-sitkin",
-                          "name":  "Great Sitkin",
-                          "country":  "United States",
-                          "type":  "Stratovolcano",
-                          "lat":  52.076,
-                          "lon":  -176.13,
-                          "status":  "continuing",
-                          "summary":  "The Alaska Volcano Observatory (AVO) reported that there was no discernible movement of the thick flow in Great Sitkin\u0027s summit crater during 21-27 November based on satellite images. Occasional small volcanic earthquakes were recorded. Cloudy weather conditions obscured satellite and webcam views. The Volcano Alert Level remained at Watch (the third level on a four-level scale) and the Aviation Color Code remained at Orange (the third color on a four-color scale).",
-                          "sources":  [
-                                          "US Geological Survey Alaska Volcano Observatory (AVO)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-311120",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/great-sitkin/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=great-sitkin",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=great-sitkin\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "268030",
-                          "slug":  "ibu",
-                          "name":  "Ibu",
-                          "country":  "Indonesia",
-                          "type":  "Stratovolcano",
-                          "lat":  1.4941,
-                          "lon":  127.6324,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity at Ibu continued during 26 November-2 December, with daily eruptive events recorded by the seismic network. Daily gray ash plumes rose 200-600 m above the summit and drifted in multiple directions. Incandescence at the summit and on the upper flanks was occasionally visible in webcam images. The Alert Level remained at 2 (the second lowest level on a four-level scale) and the public was advised to stay 2 km away from the active crater and 3.5 km away from the N crater wall opening.",
-                          "sources":  [
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-268030",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/ibu/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=ibu",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=ibu\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "272020",
-                          "slug":  "kanlaon",
-                          "name":  "Kanlaon",
-                          "country":  "Philippines",
-                          "type":  "Stratovolcano",
-                          "lat":  10.4096,
-                          "lon":  123.13,
-                          "status":  "continuing",
-                          "summary":  "The Philippine Institute of Volcanology and Seismology (PHIVOLCS) reported continuing eruptive activity at Kanlaon during 24 November-2 December. The seismic network generally recorded 1-18 daily volcanic earthquakes, including four periods of tremor lasting 3-28 minutes on 26 November. Sulfur dioxide emissions ranged from 1,063 to 5,078 tonnes per day. Volcanic emissions of variable densities generally rose as high as 300 m above the summit and drifted W and SW. Three ash emissions, each lasting 10-78 minutes, were recorded on 26 November. Two of the ash plumes, visible in webcam images at 0452 and at 1014, rose 200 m above the summit and drifted SW. An ash emission lasting 32 minutes began at 1226 on 1 December, sending a plume 200 m above the summit that drifted WSW. The Alert Level remained at 2 (on a scale of 0-5); the public was warned to stay out of the 4-km-radius Permanent Danger Zone (PDZ) and pilots were advised to avoid flying close to the summit.",
-                          "sources":  [
-                                          "Philippine Institute of Volcanology and Seismology (PHIVOLCS)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-272020",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/kanlaon/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=kanlaon",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=kanlaon\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "267020",
-                          "slug":  "karangetang",
-                          "name":  "Karangetang",
-                          "country":  "Indonesia",
-                          "type":  "Stratovolcano",
-                          "lat":  2.781,
-                          "lon":  125.407,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that the eruption at Karangetang\u0027s North Crater (Kawah Dua), characterized by the effusion of incandescent material, occasional small explosions, and periodic ash plumes, continued during 25 November-2 December. Incandescent material at the summit and on the flanks was visible in webcam images on most days. Rumbling, banging, and roaring sounds were reported daily. White emissions rose as high as 500 m above the summit and drifted in multiple directions during 25-27 November. White-and-gray ash plumes rose as high as 1 km above the summit and drifted N, NW, SW, and S during the rest of the week. According to news articles, four small explosive events were recorded on 29 November, generating incandescent avalanches of material that descended the S flank as far as 700 m. Lava flows or incandescent avalanches of material had also traveled 700-1,000 m W and SW and 1 km NW. Incandescent material was occasionally ejected as high as 100 m above the summit. The Alert Level remained at 2 (on a scale of 1-4) and the public was advised to stay 1.5 km away from both craters, with an extension to 2.5 km on the NW and SW flanks of North Crater.",
-                          "sources":  [
-                                          "Antara News",
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-267020",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/karangetang/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=karangetang",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=karangetang\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "332010",
-                          "slug":  "kilauea",
-                          "name":  "Kilauea",
-                          "country":  "United States",
-                          "type":  "Shield",
-                          "lat":  19.421,
-                          "lon":  -155.287,
-                          "status":  "continuing",
-                          "summary":  "The Hawaiian Volcano Observatory (HVO) reported that the eruption within Kilauea\u0027s Kaluapele summit caldera, characterized by incandescence, intermittent spatter, lava fountaining, and lava flows from vents along the SW and W margins of Halema`um`u Crater, continued at variable levels during 23 November-1 December. Incandescence was variable at both the N and SW vents. Early on 24 November tephra deposits slumped just below the SW vent and exposed incandescent spatter and welded tephra, creating a secondary flow that moved downslope; the flow stopped moving overnight during 25-26 November. Daily sulfur dioxide emissions averaged 2,400-4,900 tonnes per day. The Volcano Alert Level remained at Advisory (the second lowest level on a four-level scale) and the Aviation Color Code remained at Yellow (the second lowest color on a four-color scale).",
-                          "sources":  [
-                                          "US Geological Survey Hawaiian Volcano Observatory (HVO)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-332010",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/kilauea/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=kilauea",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=kilauea\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "262000",
-                          "slug":  "krakatau",
-                          "name":  "Krakatau",
-                          "country":  "Indonesia",
-                          "type":  "Caldera",
-                          "lat":  -6.1009,
-                          "lon":  105.4233,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that white-and-brown plumes rose as high as 20 km above Krakatau\u0027s summit and drifted N and NE on 26 November. At 1100 that same day the Alert Level was lowered to 2 (on a scale of 1-4) and the public was advised to stay 2 km away from summit and 1 km away from the small islands to the NW and SE. Emissions were not visible during 27-29 November.",
-                          "sources":  [
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-262000",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/krakatau/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=krakatau",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=krakatau\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "264230",
-                          "slug":  "lewotolok",
-                          "name":  "Lewotolok",
-                          "country":  "Indonesia",
-                          "type":  "Stratovolcano",
-                          "lat":  -8.274,
-                          "lon":  123.508,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported continuing eruptive activity at Lewotolok during 24 November-2 December. On most days white plumes rose as high as 100 m above the summit and drifted W and NW. White-and-gray ash plumes rose as high as 300 m above the summit and drifted in multiple directions on 25, 28, and 30 November. Webcam images showed incandescent material being ejected above the summit and descending the flanks on multiple days. The active lava flow on the SE flank was 500 m long. The Alert Level remained at 2 (on a scale of 1-4). The public was warned to stay 2 km away from the summit with an extension to 3 km on the S and SE flanks.",
-                          "sources":  [
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-264230",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/lewotolok/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=lewotolok",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=lewotolok\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "261140",
-                          "slug":  "marapi",
-                          "name":  "Marapi",
-                          "country":  "Indonesia",
-                          "type":  "Complex",
-                          "lat":  -0.38,
-                          "lon":  100.474,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity at Marapi (on Sumatra) continued during 26 November-2 December. An eruptive event was recorded at 1335 on 29 November by the seismic network but was not visually observed due to weather conditions. The Alert Level remained at 2 (on a scale of 1-4) and the public was warned to stay 3 km away from the active crater.",
-                          "sources":  [
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-261140",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/marapi/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=marapi",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=marapi\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "273030",
-                          "slug":  "mayon",
-                          "name":  "Mayon",
-                          "country":  "Philippines",
-                          "type":  "Stratovolcano",
-                          "lat":  13.257,
-                          "lon":  123.685,
-                          "status":  "continuing",
-                          "summary":  "The Philippine Institute of Volcanology and Seismology (PHIVOLCS) reported ongoing eruptive activity at Mayon during 24 November-2 December. The seismic network recorded 3-15 daily volcanic earthquakes and 2-19 daily rockfalls. Sulfur dioxide emissions averaged 1,766-2,652 tonnes per day. Emissions rose as high as 450 m above the crater and generally drifted WNW, WSW, SW, and SSW. An incandescent rockfall was visible in webcam images at 1845 on 28 November. The Alert Level remained at 3 (on a 0-5 scale) and the public was reminded to stay away from the 6-km-radius Permanent Danger Zone (PDZ). PHIVOLCS recommended that civil aviation authorities advise pilots to avoid flying close to the summit.",
-                          "sources":  [
-                                          "Philippine Institute of Volcanology and Seismology (PHIVOLCS)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-273030",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/mayon/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=mayon",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=mayon\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "263250",
-                          "slug":  "merapi",
-                          "name":  "Merapi",
-                          "country":  "Indonesia",
-                          "type":  "Stratovolcano",
-                          "lat":  -7.54,
-                          "lon":  110.446,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that the eruption at Merapi (on Java) continued during 25 November-2 December, with avalanches produced by the active lava dome on the upper SW flank. As many as five daily lava avalanches traveled as far as 2 km down the Sat/Putih and Krasak drainages on the SW flank. The Alert Level remained at 3 (on a scale of 1-4), and the public was warned to stay 3-7 km away from the summit, based on location.",
-                          "sources":  [
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-263250",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/merapi/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=merapi",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=merapi\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "357070",
-                          "slug":  "chillan-nevados-de",
-                          "name":  "Nevados de Chillan",
-                          "country":  "Chile",
-                          "type":  "Stratovolcano",
-                          "lat":  -36.868,
-                          "lon":  -71.378,
-                          "status":  "continuing",
-                          "summary":  "The eruption at Nevados de Chillán was ongoing during 19 November-2 December based on reports from the Servicio Nacional de Geología y Minería (SERNAGEOMIN), the Servicio Geológico Minero Argentino (SEGEMAR), and the Buenos Aires Volcanic Ash Advisory Center (VAAC). Based on webcam images an eruptive event at 0922 on 27 November was associated with a long-period earthquake and produced an ash-and-gas plume that rose 2.4 km above the summit and drifted NW. An eruptive event around an hour later, at 1023, was associated with a long-period earthquake and produced an ash-and-gas plume that rose 2.1 km above the summit and drifted NW. The Buenos Aires VAAC noted that during 28-29 November gas-and-steam plumes containing minor amounts of ash were visible in satellite and webcam images rising to 3.7-4.3 km (12,000-14,000 ft) a.s.l, or just over 1 km above the summit, and drifting S and SE. The Alert Level remained at Estados de Actividad Volcánica (EAV) 3 (on a scale of 0-5). SEGEMAR maintained Alert Level Yellow (the second lowest level on a four-color scale). The Sistema y Servicio Nacional de Prevención y Repuesta Ante Desastres (SENAPRED) maintained an ?Preventive Early Alert? for Pinto and Coihueco and warned the public to stay 2 km away from Emission Center 3 (EC3).",
-                          "sources":  [
-                                          "Buenos Aires Volcanic Ash Advisory Center (VAAC), Servicio Geológico Minero Argentino (SEGEMAR)",
-                                          "Servicio Nacional de Geología y Minería (SERNAGEOMIN)",
-                                          "Sistema y Servicio Nacional de Prevención y Repuesta Ante Desastres (SENAPRED)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-357070",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/chillan-nevados-de/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=chillan-nevados-de",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=chillan-nevados-de\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "351060",
-                          "slug":  "purace",
-                          "name":  "Purace",
-                          "country":  "Colombia",
-                          "type":  "Stratovolcano",
-                          "lat":  2.3095,
-                          "lon":  -76.3948,
-                          "status":  "continuing",
-                          "summary":  "The Servicio Geológico Colombiano (SGC) reported that eruptive activity at Puracé continued during 24-30 November. Seismicity indicating fluid movement beneath Puracé and Piocollo volcanoes at depths less than 4 km was at levels similar to the previous week. Seismic signals related to rock-fracturing (volcano-tectonic events) were located beneath the Puracé and Piocollo volcanoes at depths of 1-3 km and around 13 km NE at depths of 6-8 km, with two of the events felt on 28 November. Sulfur dioxide and carbon dioxide levels were characterized as significant. Low-energy thermal anomalies on the Puracé crater floor were identified in satellite data. Slow ground deformation continued in an area encompassing Puracé, Piocollo, and Curiquinga volcanoes. Continuous gas emissions and a total of 17 ash emissions were recorded. Plumes rose as high as 1.2 km above the summit of Puracé and drifted mainly NW. The Alert Level remained at Yellow (the second lowest level on a four-color scale).",
-                          "sources":  [
-                                          "Servicio Geológico Colombiano (SGC)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-351060",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/purace/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=purace",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=purace\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "352010",
-                          "slug":  "reventador",
-                          "name":  "Reventador",
-                          "country":  "Ecuador",
-                          "type":  "Stratovolcano",
-                          "lat":  -0.077,
-                          "lon":  -77.656,
-                          "status":  "continuing",
-                          "summary":  "The Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN) reported that eruptive activity at Reventador continued during 25 November-2 December. Seismicity included 73-94 daily explosions, long-period earthquakes, harmonic tremor, and tremor associated with emissions. Daily ash-and-gas plumes were visible in webcam images and reported by the Washington Volcanic Ash Advisory Center rising as high as 1.5 km above the crater rim and drifting NW, W, and SW. Incandescent blocks were visible during dark hours each day rolling as far as 1.2 km down the flanks. A pyroclastic flow descended the SW flank on 28 November and a pyroclastic flow traveled 1 km down the ESE flank on 1 December. The Secretaría de Gestión de Riesgos (SGR) maintained the Alert Level at Orange (the second highest level on a four-color scale).",
-                          "sources":  [
-                                          "Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN), Secretaría de Gestión de Riesgos (SGR)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-352010",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/reventador/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=reventador",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=reventador\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "354006",
-                          "slug":  "sabancaya",
-                          "name":  "Sabancaya",
-                          "country":  "Peru",
-                          "type":  "Stratovolcano",
-                          "lat":  -15.787,
-                          "lon":  -71.857,
-                          "status":  "continuing",
-                          "summary":  "The Instituto Geofísico del Perú\u0027s (IGP) Centro Vulcanológico Nacional (CENVUL) reported continuing eruptive activity at Sabancaya during 23-29 November. The seismic network detected 31 seismic events associated with the movement of magmatic fluids, along with earthquakes indicating internal rock fracturing; no volcanic explosions occurred during the week. Gas, steam, and ash emissions periodically rose as high as 800 m above the summit and drifted less than 10 km NW and W. Seven thermal anomalies (each 1 MW or less) associated with the lava dome were identified. The Alert Level remained at Orange (the third level on a four-color scale) and the public was warned to stay outside of a 12 km radius from the summit.",
-                          "sources":  [
-                                          "Instituto Geofísico del Perú (IGP)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-354006",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/sabancaya/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=sabancaya",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=sabancaya\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "352090",
-                          "slug":  "sangay",
-                          "name":  "Sangay",
-                          "country":  "Ecuador",
-                          "type":  "Stratovolcano",
-                          "lat":  -2.005,
-                          "lon":  -78.341,
-                          "status":  "continuing",
-                          "summary":  "The Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN) reported that volcanic activity at Sangay continued during 25 November-2 December. The seismic network recorded 11-55 daily explosions, a few long-period earthquakes, a few periods of harmonic tremor, and 2-33 daily signals indicating emissions. Ash-and-gas plumes visible in webcam views and satellite images were reported by the Washington Volcanic Ash Advisory Center to be rising as high as 2.1 km above the crater rim and drifting in multiple directions. Crater incandescence was visible during dark hours, and the descent of incandescent material was recorded on a few days. Weather clouds sometimes prevented visual observations. The Secretaría de Gestión de Riesgos (SGR) maintained the Alert Level at Yellow (the second highest level on a four-color scale).",
-                          "sources":  [
-                                          "Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN), Secretaría de Gestión de Riesgos (SGR)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-352090",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/sangay/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=sangay",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=sangay\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "263300",
-                          "slug":  "semeru",
-                          "name":  "Semeru",
-                          "country":  "Indonesia",
-                          "type":  "Stratovolcano",
-                          "lat":  -8.108,
-                          "lon":  112.922,
-                          "status":  "continuing",
-                          "summary":  "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity continued at Semeru during 26 November-2 December, with daily eruptive events recorded by the seismic network. Gray-and-white or gray ash plumes rose 300-900 m above the summit and drifted S and SW during 28 November-2 December. Weather conditions obscured views on the other days. According to news reports, a pyroclastic flow descended the flank during the afternoon of 30 November but it was not visually confirmed due to weather clouds. During the afternoon of 1 December a pyroclastic flow traveled 3 km down the Kobokan drainage on the SE flank. The Alert Level remained at 3 (the second highest level on a scale of 1-4) and the public was warned to stay at least 5 km away from the Jonggring Saloko Crater in all directions, 13 km from the summit on the SE flank along the Kobokan drainage, and 500 m from the banks of the Kobokan drainage as far as 17 km SE of the summit.",
-                          "sources":  [
-                                          "Antara News",
-                                          "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-263300",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/semeru/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=semeru",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=semeru\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "300270",
-                          "slug":  "sheveluch",
-                          "name":  "Sheveluch",
-                          "country":  "Russia",
-                          "type":  "Stratovolcano",
-                          "lat":  56.653,
-                          "lon":  161.36,
-                          "status":  "continuing",
-                          "summary":  "The Kamchatkan Volcanic Eruption Response Team (KVERT) reported continuing lava effusion and explosive activity at the lava domes along the N crater floor of Young Sheveluch (on the SW flank of Old Sheveluch) during 25 November-2 December. A thermal anomaly was identified in satellite images most days; weather clouds occasionally obscured views. The Aviation Color Code remained at Orange (the second highest level on a four-color scale). Dates are based on UTC; specific events are in local time where noted.",
-                          "sources":  [
-                                          "Kamchatkan Volcanic Eruption Response Team (KVERT)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-300270",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/sheveluch/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=sheveluch",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=sheveluch\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "211040",
-                          "slug":  "stromboli",
-                          "name":  "Stromboli",
-                          "country":  "Italy",
-                          "type":  "Stratovolcano",
-                          "lat":  38.789,
-                          "lon":  15.213,
-                          "status":  "continuing",
-                          "summary":  "The Sezione di Catania - Osservatorio Etneo (INGV) reported that eruptive activity continued at Stromboli during 23-29 November. Webcam images showed Strombolian activity from vents in Area N within the upper part of the Sciara del Fuoco, and vents in Area C-S (South-Central Crater) on the crater terrace. The vents in Area N produced low-intensity explosions at an average rate that ejected lapilli and bombs above the vents. Explosions at vents in Area C-S were low in frequency, low-to-moderate in intensity, and ejected both fine and coarse tephra. A lava overflow at Area N began just after 0330 on 27 November and produced a small lava flow. Early the next day another small lava flow descended just to the W of the first flow. The Alert Level remained at Yellow (the second lowest level on a four-level scale) according to the Dipartimento della Protezione Civile.",
-                          "sources":  [
-                                          "Dipartimento della Protezione Civile",
-                                          "Sezione di Catania - Osservatorio Etneo (INGV)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-211040",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/stromboli/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=stromboli",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=stromboli\u00263d=1"
-                      },
-                      {
-                          "gvp_id":  "257100",
-                          "slug":  "yasur",
-                          "name":  "Yasur",
-                          "country":  "Vanuatu",
-                          "type":  "Stratovolcano",
-                          "lat":  -19.532,
-                          "lon":  169.447,
-                          "status":  "continuing",
-                          "summary":  "The Vanuatu Meteorology and Geohazards Department (VMGD) reported that activity at Yasur continued at a level of ?major unrest,? as defined by the Alert Level 2 status (on a scale of 0-5) in November. Seismic data confirmed continuing volcanic activity with explosions that were occasionally strong to very strong and persistent volcanic tremor. Webcam and satellite images recorded frequent explosions, nighttime crater incandescence, and high dense plumes of gas, steam, and/or ash. Sulfur dioxide gas emissions identified in satellite images were at variable levels. Low-to-moderate thermal anomalies persisted. The public was reminded to not enter the restricted area within 600 m around the boundaries of the Permanent Exclusion Zone, defined by Danger Zone A on the hazard map.",
-                          "sources":  [
-                                          "Vanuatu Meteorology and Geohazards Department (VMGD)"
-                                      ],
-                          "report_url":  "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257100",
-                          "page_url":  "https://scienceandmaps.github.io/tectonic/volcano/yasur/",
-                          "map_url":  "https://scienceandmaps.github.io/tectonic/?v=yasur",
-                          "view3d_url":  "https://scienceandmaps.github.io/tectonic/?v=yasur\u00263d=1"
-                      }
-                  ]
+  "title": "Volcanoes erupting this week",
+  "week": "26 November–2 December 2026",
+  "report_url": "https://volcano.si.edu/reports_weekly.cfm",
+  "page_url": "https://scienceandmaps.github.io/tectonic/erupting/",
+  "source": "Smithsonian / USGS Weekly Volcanic Activity Report (https://volcano.si.edu/reports_weekly.cfm)",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Global Volcanism Program, Smithsonian Institution (https://volcano.si.edu)",
+  "rights": "Free to use for any purpose under CC0 1.0. Please credit the Global Volcanism Program, Smithsonian Institution, and cite each report from its report_url. See https://scienceandmaps.github.io/tectonic/open-data/#reuse",
+  "count": 23,
+  "new": 1,
+  "volcanoes": [
+    {
+      "gvp_id": "243018",
+      "slug": "pelorus-reef",
+      "name": "Pelorus Reef",
+      "country": "Tonga",
+      "type": "Underwater stratovolcano",
+      "lat": -22.846,
+      "lon": -176.43,
+      "status": "new",
+      "summary": "The Tonga Geological Services (TGS) reported that submarine eruptive activity at Pelorus Reef was identified in satellite data. At 1051 on 20 November a satellite image showed localized disturbances in the seawater and surface steam emissions near the vent. A pumice raft was located 300 m from the vent. Four submarine sediment plumes extended N from the vent, though their association with distinct explosive events was not determined. On 21 November sediment plumes extended at least 2.62 km NNE and around 1.26 km E from the vent area. Pumice rafts were identified in a satellite image on 22 November between 40 and 120 km from the vent. On 24 November images showed that the discolored water and sediment plumes had drifted even farther away from the vent. The Aviation Color Code was Yellow (the second lowest level on a four-level scale), the Maritime Alert Level was Red (the highest level on a four-level scale) with advice to stay at least 2 nautical miles (3.7 km) from the vent area, and the Alert Level for residents of Tongatapu was at Green (the first level on a four-level scale).",
+      "sources": [
+        "Tonga Geological Services, Government of Tonga"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-243018",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/pelorus-reef/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=pelorus-reef",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=pelorus-reef&3d=1"
+    },
+    {
+      "gvp_id": "282080",
+      "slug": "aira",
+      "name": "Aira",
+      "country": "Japan",
+      "type": "Caldera",
+      "lat": 31.5772,
+      "lon": 130.6589,
+      "status": "continuing",
+      "summary": "The Japan Meteorological Agency (JMA) reported ongoing eruptive activity at Minamidake Crater (Aira Caldera's Sakurajima volcano) during 23-30 November. Eruptive events at 0855 and at 0954 on 23 November, and at 1426 on 30 November, generated ash plumes that rose 1.1-1.2 km above the crater rim and drifted SE and E. Volcanologists conducted a field survey on 30 November and measured slightly high sulfur dioxide emissions, averaging 1,700 tons per day. The Alert Level remained at 3 (on a 5-level scale), and the public was warned to be cautious within 1 km of both the Minimadake and Showa craters.",
+      "sources": [
+        "Japan Meteorological Agency (JMA)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-282080",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/aira/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=aira",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=aira&3d=1"
+    },
+    {
+      "gvp_id": "257030",
+      "slug": "ambae",
+      "name": "Ambae",
+      "country": "Vanuatu",
+      "type": "Shield",
+      "lat": -15.389,
+      "lon": 167.835,
+      "status": "continuing",
+      "summary": "The Vanuatu Meteorology and Geohazards Department (VMGD) reported that minor eruptive activity continued at Ambae during November. Persistent volcanic tremor and continuous volcano-seismic events were detected. Satellite and webcam images as well as visual observations indicated ongoing emissions from the active vents, with the plumes containing variable levels of volcanic gases, steam, and/or ash. Satellite data indicated continuous low-level thermal anomalies, and high to very high sulfur dioxide emissions confirmed ongoing degassing. The Alert Level remained at 3 (on a scale of 0-5), and the public was advised to stay outside Danger Zone B, defined as a 3-km radius around the active vents in Lake Voui, and to avoid streams during heavy rains due to lahar hazards from the remobilization of residual ash.",
+      "sources": [
+        "Vanuatu Meteorology and Geohazards Department (VMGD)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257030",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/ambae/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=ambae",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=ambae&3d=1"
+    },
+    {
+      "gvp_id": "257040",
+      "slug": "ambrym",
+      "name": "Ambrym",
+      "country": "Vanuatu",
+      "type": "Shield(pyroclastic)",
+      "lat": -16.25,
+      "lon": 168.12,
+      "status": "continuing",
+      "summary": "The Vanuatu Meteorology and Geohazards Department (VMGD) reported ongoing, minor eruptive activity at Ambrym during November. Persistent thermal anomalies in Marum Crater suggested ongoing lava effusion and/or Strombolian activity at two active cones on the crater floor, last visually observed in October. Seismicity remained high and sulfur dioxide emissions persisted. The Alert Level remained at 3 (on a scale of 0-5) and the public was warned to stay outside of Permanent Danger Zone B, defined as a 2-km radius around Benbow Crater, a 2.5-km radius around Marum Crater (including Maben-Mbwelesu, Niri-Mbwelesu, and Mbwelesu craters), and a 1.5-km radius around the 2018 fissures.",
+      "sources": [
+        "Vanuatu Meteorology and Geohazards Department (VMGD)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257040",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/ambrym/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=ambrym",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=ambrym&3d=1"
+    },
+    {
+      "gvp_id": "311120",
+      "slug": "great-sitkin",
+      "name": "Great Sitkin",
+      "country": "United States",
+      "type": "Stratovolcano",
+      "lat": 52.076,
+      "lon": -176.13,
+      "status": "continuing",
+      "summary": "The Alaska Volcano Observatory (AVO) reported that there was no discernible movement of the thick flow in Great Sitkin's summit crater during 21-27 November based on satellite images. Occasional small volcanic earthquakes were recorded. Cloudy weather conditions obscured satellite and webcam views. The Volcano Alert Level remained at Watch (the third level on a four-level scale) and the Aviation Color Code remained at Orange (the third color on a four-color scale).",
+      "sources": [
+        "US Geological Survey Alaska Volcano Observatory (AVO)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-311120",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/great-sitkin/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=great-sitkin",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=great-sitkin&3d=1"
+    },
+    {
+      "gvp_id": "268030",
+      "slug": "ibu",
+      "name": "Ibu",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "lat": 1.4941,
+      "lon": 127.6324,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity at Ibu continued during 26 November-2 December, with daily eruptive events recorded by the seismic network. Daily gray ash plumes rose 200-600 m above the summit and drifted in multiple directions. Incandescence at the summit and on the upper flanks was occasionally visible in webcam images. The Alert Level remained at 2 (the second lowest level on a four-level scale) and the public was advised to stay 2 km away from the active crater and 3.5 km away from the N crater wall opening.",
+      "sources": [
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-268030",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/ibu/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=ibu",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=ibu&3d=1"
+    },
+    {
+      "gvp_id": "272020",
+      "slug": "kanlaon",
+      "name": "Kanlaon",
+      "country": "Philippines",
+      "type": "Stratovolcano",
+      "lat": 10.4096,
+      "lon": 123.13,
+      "status": "continuing",
+      "summary": "The Philippine Institute of Volcanology and Seismology (PHIVOLCS) reported continuing eruptive activity at Kanlaon during 24 November-2 December. The seismic network generally recorded 1-18 daily volcanic earthquakes, including four periods of tremor lasting 3-28 minutes on 26 November. Sulfur dioxide emissions ranged from 1,063 to 5,078 tonnes per day. Volcanic emissions of variable densities generally rose as high as 300 m above the summit and drifted W and SW. Three ash emissions, each lasting 10-78 minutes, were recorded on 26 November. Two of the ash plumes, visible in webcam images at 0452 and at 1014, rose 200 m above the summit and drifted SW. An ash emission lasting 32 minutes began at 1226 on 1 December, sending a plume 200 m above the summit that drifted WSW. The Alert Level remained at 2 (on a scale of 0-5); the public was warned to stay out of the 4-km-radius Permanent Danger Zone (PDZ) and pilots were advised to avoid flying close to the summit.",
+      "sources": [
+        "Philippine Institute of Volcanology and Seismology (PHIVOLCS)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-272020",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/kanlaon/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=kanlaon",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=kanlaon&3d=1"
+    },
+    {
+      "gvp_id": "267020",
+      "slug": "karangetang",
+      "name": "Karangetang",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "lat": 2.781,
+      "lon": 125.407,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that the eruption at Karangetang's North Crater (Kawah Dua), characterized by the effusion of incandescent material, occasional small explosions, and periodic ash plumes, continued during 25 November-2 December. Incandescent material at the summit and on the flanks was visible in webcam images on most days. Rumbling, banging, and roaring sounds were reported daily. White emissions rose as high as 500 m above the summit and drifted in multiple directions during 25-27 November. White-and-gray ash plumes rose as high as 1 km above the summit and drifted N, NW, SW, and S during the rest of the week. According to news articles, four small explosive events were recorded on 29 November, generating incandescent avalanches of material that descended the S flank as far as 700 m. Lava flows or incandescent avalanches of material had also traveled 700-1,000 m W and SW and 1 km NW. Incandescent material was occasionally ejected as high as 100 m above the summit. The Alert Level remained at 2 (on a scale of 1-4) and the public was advised to stay 1.5 km away from both craters, with an extension to 2.5 km on the NW and SW flanks of North Crater.",
+      "sources": [
+        "Antara News",
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-267020",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/karangetang/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=karangetang",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=karangetang&3d=1"
+    },
+    {
+      "gvp_id": "332010",
+      "slug": "kilauea",
+      "name": "Kilauea",
+      "country": "United States",
+      "type": "Shield",
+      "lat": 19.421,
+      "lon": -155.287,
+      "status": "continuing",
+      "summary": "The Hawaiian Volcano Observatory (HVO) reported that the eruption within Kilauea's Kaluapele summit caldera, characterized by incandescence, intermittent spatter, lava fountaining, and lava flows from vents along the SW and W margins of Halema`um`u Crater, continued at variable levels during 23 November-1 December. Incandescence was variable at both the N and SW vents. Early on 24 November tephra deposits slumped just below the SW vent and exposed incandescent spatter and welded tephra, creating a secondary flow that moved downslope; the flow stopped moving overnight during 25-26 November. Daily sulfur dioxide emissions averaged 2,400-4,900 tonnes per day. The Volcano Alert Level remained at Advisory (the second lowest level on a four-level scale) and the Aviation Color Code remained at Yellow (the second lowest color on a four-color scale).",
+      "sources": [
+        "US Geological Survey Hawaiian Volcano Observatory (HVO)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-332010",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/kilauea/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=kilauea",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=kilauea&3d=1"
+    },
+    {
+      "gvp_id": "262000",
+      "slug": "krakatau",
+      "name": "Krakatau",
+      "country": "Indonesia",
+      "type": "Caldera",
+      "lat": -6.1009,
+      "lon": 105.4233,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that white-and-brown plumes rose as high as 20 km above Krakatau's summit and drifted N and NE on 26 November. At 1100 that same day the Alert Level was lowered to 2 (on a scale of 1-4) and the public was advised to stay 2 km away from summit and 1 km away from the small islands to the NW and SE. Emissions were not visible during 27-29 November.",
+      "sources": [
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-262000",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/krakatau/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=krakatau",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=krakatau&3d=1"
+    },
+    {
+      "gvp_id": "264230",
+      "slug": "lewotolok",
+      "name": "Lewotolok",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "lat": -8.274,
+      "lon": 123.508,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported continuing eruptive activity at Lewotolok during 24 November-2 December. On most days white plumes rose as high as 100 m above the summit and drifted W and NW. White-and-gray ash plumes rose as high as 300 m above the summit and drifted in multiple directions on 25, 28, and 30 November. Webcam images showed incandescent material being ejected above the summit and descending the flanks on multiple days. The active lava flow on the SE flank was 500 m long. The Alert Level remained at 2 (on a scale of 1-4). The public was warned to stay 2 km away from the summit with an extension to 3 km on the S and SE flanks.",
+      "sources": [
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-264230",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/lewotolok/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=lewotolok",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=lewotolok&3d=1"
+    },
+    {
+      "gvp_id": "261140",
+      "slug": "marapi",
+      "name": "Marapi",
+      "country": "Indonesia",
+      "type": "Complex",
+      "lat": -0.38,
+      "lon": 100.474,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity at Marapi (on Sumatra) continued during 26 November-2 December. An eruptive event was recorded at 1335 on 29 November by the seismic network but was not visually observed due to weather conditions. The Alert Level remained at 2 (on a scale of 1-4) and the public was warned to stay 3 km away from the active crater.",
+      "sources": [
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-261140",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/marapi/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=marapi",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=marapi&3d=1"
+    },
+    {
+      "gvp_id": "273030",
+      "slug": "mayon",
+      "name": "Mayon",
+      "country": "Philippines",
+      "type": "Stratovolcano",
+      "lat": 13.257,
+      "lon": 123.685,
+      "status": "continuing",
+      "summary": "The Philippine Institute of Volcanology and Seismology (PHIVOLCS) reported ongoing eruptive activity at Mayon during 24 November-2 December. The seismic network recorded 3-15 daily volcanic earthquakes and 2-19 daily rockfalls. Sulfur dioxide emissions averaged 1,766-2,652 tonnes per day. Emissions rose as high as 450 m above the crater and generally drifted WNW, WSW, SW, and SSW. An incandescent rockfall was visible in webcam images at 1845 on 28 November. The Alert Level remained at 3 (on a 0-5 scale) and the public was reminded to stay away from the 6-km-radius Permanent Danger Zone (PDZ). PHIVOLCS recommended that civil aviation authorities advise pilots to avoid flying close to the summit.",
+      "sources": [
+        "Philippine Institute of Volcanology and Seismology (PHIVOLCS)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-273030",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/mayon/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=mayon",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=mayon&3d=1"
+    },
+    {
+      "gvp_id": "263250",
+      "slug": "merapi",
+      "name": "Merapi",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "lat": -7.54,
+      "lon": 110.446,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that the eruption at Merapi (on Java) continued during 25 November-2 December, with avalanches produced by the active lava dome on the upper SW flank. As many as five daily lava avalanches traveled as far as 2 km down the Sat/Putih and Krasak drainages on the SW flank. The Alert Level remained at 3 (on a scale of 1-4), and the public was warned to stay 3-7 km away from the summit, based on location.",
+      "sources": [
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-263250",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/merapi/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=merapi",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=merapi&3d=1"
+    },
+    {
+      "gvp_id": "357070",
+      "slug": "chillan-nevados-de",
+      "name": "Nevados de Chillan",
+      "country": "Chile",
+      "type": "Stratovolcano",
+      "lat": -36.868,
+      "lon": -71.378,
+      "status": "continuing",
+      "summary": "The eruption at Nevados de Chillán was ongoing during 19 November-2 December based on reports from the Servicio Nacional de Geología y Minería (SERNAGEOMIN), the Servicio Geológico Minero Argentino (SEGEMAR), and the Buenos Aires Volcanic Ash Advisory Center (VAAC). Based on webcam images an eruptive event at 0922 on 27 November was associated with a long-period earthquake and produced an ash-and-gas plume that rose 2.4 km above the summit and drifted NW. An eruptive event around an hour later, at 1023, was associated with a long-period earthquake and produced an ash-and-gas plume that rose 2.1 km above the summit and drifted NW. The Buenos Aires VAAC noted that during 28-29 November gas-and-steam plumes containing minor amounts of ash were visible in satellite and webcam images rising to 3.7-4.3 km (12,000-14,000 ft) a.s.l, or just over 1 km above the summit, and drifting S and SE. The Alert Level remained at Estados de Actividad Volcánica (EAV) 3 (on a scale of 0-5). SEGEMAR maintained Alert Level Yellow (the second lowest level on a four-color scale). The Sistema y Servicio Nacional de Prevención y Repuesta Ante Desastres (SENAPRED) maintained an ?Preventive Early Alert? for Pinto and Coihueco and warned the public to stay 2 km away from Emission Center 3 (EC3).",
+      "sources": [
+        "Buenos Aires Volcanic Ash Advisory Center (VAAC), Servicio Geológico Minero Argentino (SEGEMAR)",
+        "Servicio Nacional de Geología y Minería (SERNAGEOMIN)",
+        "Sistema y Servicio Nacional de Prevención y Repuesta Ante Desastres (SENAPRED)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-357070",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/chillan-nevados-de/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=chillan-nevados-de",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=chillan-nevados-de&3d=1"
+    },
+    {
+      "gvp_id": "351060",
+      "slug": "purace",
+      "name": "Purace",
+      "country": "Colombia",
+      "type": "Stratovolcano",
+      "lat": 2.3095,
+      "lon": -76.3948,
+      "status": "continuing",
+      "summary": "The Servicio Geológico Colombiano (SGC) reported that eruptive activity at Puracé continued during 24-30 November. Seismicity indicating fluid movement beneath Puracé and Piocollo volcanoes at depths less than 4 km was at levels similar to the previous week. Seismic signals related to rock-fracturing (volcano-tectonic events) were located beneath the Puracé and Piocollo volcanoes at depths of 1-3 km and around 13 km NE at depths of 6-8 km, with two of the events felt on 28 November. Sulfur dioxide and carbon dioxide levels were characterized as significant. Low-energy thermal anomalies on the Puracé crater floor were identified in satellite data. Slow ground deformation continued in an area encompassing Puracé, Piocollo, and Curiquinga volcanoes. Continuous gas emissions and a total of 17 ash emissions were recorded. Plumes rose as high as 1.2 km above the summit of Puracé and drifted mainly NW. The Alert Level remained at Yellow (the second lowest level on a four-color scale).",
+      "sources": [
+        "Servicio Geológico Colombiano (SGC)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-351060",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/purace/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=purace",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=purace&3d=1"
+    },
+    {
+      "gvp_id": "352010",
+      "slug": "reventador",
+      "name": "Reventador",
+      "country": "Ecuador",
+      "type": "Stratovolcano",
+      "lat": -0.077,
+      "lon": -77.656,
+      "status": "continuing",
+      "summary": "The Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN) reported that eruptive activity at Reventador continued during 25 November-2 December. Seismicity included 73-94 daily explosions, long-period earthquakes, harmonic tremor, and tremor associated with emissions. Daily ash-and-gas plumes were visible in webcam images and reported by the Washington Volcanic Ash Advisory Center rising as high as 1.5 km above the crater rim and drifting NW, W, and SW. Incandescent blocks were visible during dark hours each day rolling as far as 1.2 km down the flanks. A pyroclastic flow descended the SW flank on 28 November and a pyroclastic flow traveled 1 km down the ESE flank on 1 December. The Secretaría de Gestión de Riesgos (SGR) maintained the Alert Level at Orange (the second highest level on a four-color scale).",
+      "sources": [
+        "Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN), Secretaría de Gestión de Riesgos (SGR)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-352010",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/reventador/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=reventador",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=reventador&3d=1"
+    },
+    {
+      "gvp_id": "354006",
+      "slug": "sabancaya",
+      "name": "Sabancaya",
+      "country": "Peru",
+      "type": "Stratovolcano",
+      "lat": -15.787,
+      "lon": -71.857,
+      "status": "continuing",
+      "summary": "The Instituto Geofísico del Perú's (IGP) Centro Vulcanológico Nacional (CENVUL) reported continuing eruptive activity at Sabancaya during 23-29 November. The seismic network detected 31 seismic events associated with the movement of magmatic fluids, along with earthquakes indicating internal rock fracturing; no volcanic explosions occurred during the week. Gas, steam, and ash emissions periodically rose as high as 800 m above the summit and drifted less than 10 km NW and W. Seven thermal anomalies (each 1 MW or less) associated with the lava dome were identified. The Alert Level remained at Orange (the third level on a four-color scale) and the public was warned to stay outside of a 12 km radius from the summit.",
+      "sources": [
+        "Instituto Geofísico del Perú (IGP)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-354006",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/sabancaya/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=sabancaya",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=sabancaya&3d=1"
+    },
+    {
+      "gvp_id": "352090",
+      "slug": "sangay",
+      "name": "Sangay",
+      "country": "Ecuador",
+      "type": "Stratovolcano",
+      "lat": -2.005,
+      "lon": -78.341,
+      "status": "continuing",
+      "summary": "The Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN) reported that volcanic activity at Sangay continued during 25 November-2 December. The seismic network recorded 11-55 daily explosions, a few long-period earthquakes, a few periods of harmonic tremor, and 2-33 daily signals indicating emissions. Ash-and-gas plumes visible in webcam views and satellite images were reported by the Washington Volcanic Ash Advisory Center to be rising as high as 2.1 km above the crater rim and drifting in multiple directions. Crater incandescence was visible during dark hours, and the descent of incandescent material was recorded on a few days. Weather clouds sometimes prevented visual observations. The Secretaría de Gestión de Riesgos (SGR) maintained the Alert Level at Yellow (the second highest level on a four-color scale).",
+      "sources": [
+        "Instituto Geofísico-Escuela Politécnica Nacional (IG-EPN), Secretaría de Gestión de Riesgos (SGR)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-352090",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/sangay/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=sangay",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=sangay&3d=1"
+    },
+    {
+      "gvp_id": "263300",
+      "slug": "semeru",
+      "name": "Semeru",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "lat": -8.108,
+      "lon": 112.922,
+      "status": "continuing",
+      "summary": "The Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) reported that activity continued at Semeru during 26 November-2 December, with daily eruptive events recorded by the seismic network. Gray-and-white or gray ash plumes rose 300-900 m above the summit and drifted S and SW during 28 November-2 December. Weather conditions obscured views on the other days. According to news reports, a pyroclastic flow descended the flank during the afternoon of 30 November but it was not visually confirmed due to weather clouds. During the afternoon of 1 December a pyroclastic flow traveled 3 km down the Kobokan drainage on the SE flank. The Alert Level remained at 3 (the second highest level on a scale of 1-4) and the public was warned to stay at least 5 km away from the Jonggring Saloko Crater in all directions, 13 km from the summit on the SE flank along the Kobokan drainage, and 500 m from the banks of the Kobokan drainage as far as 17 km SE of the summit.",
+      "sources": [
+        "Antara News",
+        "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG, also known as CVGHM)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-263300",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/semeru/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=semeru",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=semeru&3d=1"
+    },
+    {
+      "gvp_id": "300270",
+      "slug": "sheveluch",
+      "name": "Sheveluch",
+      "country": "Russia",
+      "type": "Stratovolcano",
+      "lat": 56.653,
+      "lon": 161.36,
+      "status": "continuing",
+      "summary": "The Kamchatkan Volcanic Eruption Response Team (KVERT) reported continuing lava effusion and explosive activity at the lava domes along the N crater floor of Young Sheveluch (on the SW flank of Old Sheveluch) during 25 November-2 December. A thermal anomaly was identified in satellite images most days; weather clouds occasionally obscured views. The Aviation Color Code remained at Orange (the second highest level on a four-color scale). Dates are based on UTC; specific events are in local time where noted.",
+      "sources": [
+        "Kamchatkan Volcanic Eruption Response Team (KVERT)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-300270",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/sheveluch/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=sheveluch",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=sheveluch&3d=1"
+    },
+    {
+      "gvp_id": "211040",
+      "slug": "stromboli",
+      "name": "Stromboli",
+      "country": "Italy",
+      "type": "Stratovolcano",
+      "lat": 38.789,
+      "lon": 15.213,
+      "status": "continuing",
+      "summary": "The Sezione di Catania - Osservatorio Etneo (INGV) reported that eruptive activity continued at Stromboli during 23-29 November. Webcam images showed Strombolian activity from vents in Area N within the upper part of the Sciara del Fuoco, and vents in Area C-S (South-Central Crater) on the crater terrace. The vents in Area N produced low-intensity explosions at an average rate that ejected lapilli and bombs above the vents. Explosions at vents in Area C-S were low in frequency, low-to-moderate in intensity, and ejected both fine and coarse tephra. A lava overflow at Area N began just after 0330 on 27 November and produced a small lava flow. Early the next day another small lava flow descended just to the W of the first flow. The Alert Level remained at Yellow (the second lowest level on a four-level scale) according to the Dipartimento della Protezione Civile.",
+      "sources": [
+        "Dipartimento della Protezione Civile",
+        "Sezione di Catania - Osservatorio Etneo (INGV)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-211040",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/stromboli/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=stromboli",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=stromboli&3d=1"
+    },
+    {
+      "gvp_id": "257100",
+      "slug": "yasur",
+      "name": "Yasur",
+      "country": "Vanuatu",
+      "type": "Stratovolcano",
+      "lat": -19.532,
+      "lon": 169.447,
+      "status": "continuing",
+      "summary": "The Vanuatu Meteorology and Geohazards Department (VMGD) reported that activity at Yasur continued at a level of ?major unrest,? as defined by the Alert Level 2 status (on a scale of 0-5) in November. Seismic data confirmed continuing volcanic activity with explosions that were occasionally strong to very strong and persistent volcanic tremor. Webcam and satellite images recorded frequent explosions, nighttime crater incandescence, and high dense plumes of gas, steam, and/or ash. Sulfur dioxide gas emissions identified in satellite images were at variable levels. Low-to-moderate thermal anomalies persisted. The public was reminded to not enter the restricted area within 600 m around the boundaries of the Permanent Exclusion Zone, defined by Danger Zone A on the hazard map.",
+      "sources": [
+        "Vanuatu Meteorology and Geohazards Department (VMGD)"
+      ],
+      "report_url": "https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20261126-257100",
+      "page_url": "https://scienceandmaps.github.io/tectonic/volcano/yasur/",
+      "map_url": "https://scienceandmaps.github.io/tectonic/?v=yasur",
+      "view3d_url": "https://scienceandmaps.github.io/tectonic/?v=yasur&3d=1"
+    }
+  ]
 }

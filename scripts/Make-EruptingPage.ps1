@@ -162,6 +162,9 @@ if (-not (Test-Path -LiteralPath $path) -or [IO.File]::ReadAllText($path, $enc) 
 $json = [ordered]@{
     title = 'Volcanoes erupting this week'; week = $(if ($week) { $week } else { $null }); report_url = $reportUrl; page_url = $url
     source = 'Smithsonian / USGS Weekly Volcanic Activity Report (https://volcano.si.edu/reports_weekly.cfm)'
+    # reuse: as open-data/ (#reuse) explains; the reports are US Government works
+    license = 'https://creativecommons.org/publicdomain/zero/1.0/'; attribution = 'Global Volcanism Program, Smithsonian Institution (https://volcano.si.edu)'
+    rights = "Free to use for any purpose under CC0 1.0. Please credit the Global Volcanism Program, Smithsonian Institution, and cite each report from its report_url. See ${Site}open-data/#reuse"
     count = $list.Count; new = $nNew
     volcanoes = @(foreach ($e in $list) { $v = $e.v; $a = $e.a; [ordered]@{
         gvp_id = "$($v.id)"; slug = $v.slug; name = $e.name; country = "$($v.country)"; type = "$(Get-Kind $v)"

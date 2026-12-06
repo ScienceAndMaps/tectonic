@@ -4,6 +4,9 @@
     "report_url":  "https://volcano.si.edu/reports_weekly.cfm",
     "page_url":  "https://scienceandmaps.github.io/tectonic/erupting/",
     "source":  "Smithsonian / USGS Weekly Volcanic Activity Report (https://volcano.si.edu/reports_weekly.cfm)",
+    "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution":  "Global Volcanism Program, Smithsonian Institution (https://volcano.si.edu)",
+    "rights":  "Free to use for any purpose under CC0 1.0. Please credit the Global Volcanism Program, Smithsonian Institution, and cite each report from its report_url. See https://scienceandmaps.github.io/tectonic/open-data/#reuse",
     "count":  23,
     "new":  1,
     "volcanoes":  [

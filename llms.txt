@@ -19,6 +19,12 @@ The live map (https://scienceandmaps.github.io/tectonic/) is a JavaScript app; t
 - [ash.geojson](https://scienceandmaps.github.io/tectonic/api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated about every 30 minutes)
 - [catalog.jsonld](https://scienceandmaps.github.io/tectonic/api/catalog.jsonld): DCAT catalogue of these datasets
 
+## Reuse
+
+- The data files are free to use for any purpose under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), like their sources (Smithsonian Global Volcanism Program content is CC0; the weekly reports, USGS and Aviation Weather Center data are US Government works)
+- No attribution is required, but please credit "Global Volcanism Program, Smithsonian Institution" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can; formal citation: https://volcano.si.edu/gvp_cite.cfm
+- The 3D terrain sketch images are not covered
+
 ## Optional
 
 - [Sitemap](https://scienceandmaps.github.io/tectonic/sitemap.xml): every page

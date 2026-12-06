@@ -27,7 +27,11 @@ function Get-Num($x) { if ($x -eq $null -or "$x" -eq '') { $null } else { [doubl
 function Get-Int($x) { if ($x -eq $null -or "$x" -eq '') { $null } else { [int]$x } }
 
 $GVP_CITE = 'Global Volcanism Program, Smithsonian Institution: Volcanoes of the World database (https://volcano.si.edu)'
-$RIGHTS = 'Compiled from the Smithsonian Institution Global Volcanism Program (Volcanoes of the World, and the Smithsonian / USGS Weekly Volcanic Activity Report) and the US Aviation Weather Center. Please credit those sources, and Global Tectonic Activity, when reusing the data.'
+# Reuse: CC0, like the sources (GVP content is CC0; the weekly reports, USGS and AWC data are US Government works), passing on
+# GVP's request for credit. Checked against volcano.si.edu/gvp_termsofuse.cfm (updated 4 Dec 2026). The 3D sketch images are not covered.
+$LICENSE = 'https://creativecommons.org/publicdomain/zero/1.0/'
+$CREDIT = 'Global Volcanism Program, Smithsonian Institution (https://volcano.si.edu)'
+$RIGHTS = 'Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit "Global Volcanism Program, Smithsonian Institution" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.'
 $PUBLISHER = [ordered]@{ '@type' = 'Organization'; name = 'Science and Maps'; url = 'https://github.com/ScienceAndMaps' }
 
 # ---- api/volcanoes.geojson ----
@@ -52,7 +56,7 @@ $features = foreach ($v in $volcs) {
 $fc = [ordered]@{
     type = 'FeatureCollection'; name = 'Holocene volcanoes'
     description = "Every volcano active in the last 12,000 years (the Holocene), $n in all, from the Smithsonian Global Volcanism Program, as shown on Global Tectonic Activity ($Site). Updated weekly. Elevations in metres; VEI = Volcanic Explosivity Index; dates are YYYY, YYYY-MM or YYYY-MM-DD, years before 1 CE negative."
-    source = $GVP_CITE; rights = $RIGHTS; documentation = "${Site}open-data/"
+    source = $GVP_CITE; license = $LICENSE; attribution = $CREDIT; rights = $RIGHTS; documentation = "${Site}open-data/"
     features = @($features)
 }
 Save 'api/volcanoes.geojson' ((ConvertTo-Json $fc -Depth 6 -Compress) + "`n")
@@ -82,14 +86,14 @@ $catalog = [ordered]@{
     'dct:description' = 'Machine-readable data behind Global Tectonic Activity, a live map of volcanoes, earthquakes and volcanic ash clouds with a 3D terrain sketch of every volcano.'
     'dct:language' = 'en'; 'foaf:homepage' = @{ '@id' = $Site }
     'dct:publisher' = [ordered]@{ '@type' = 'foaf:Agent'; 'foaf:name' = $PUBLISHER.name; 'foaf:homepage' = @{ '@id' = $PUBLISHER.url } }
-    'dct:rights' = $RIGHTS
+    'dct:rights' = $RIGHTS; 'dct:license' = @{ '@id' = $LICENSE }
     'dcat:dataset' = @(foreach ($d in $DATASETS) { [ordered]@{
         '@id' = "${Site}api/catalog.jsonld#$($d.id)"; '@type' = 'dcat:Dataset'; 'dct:identifier' = $d.id
         'dct:title' = $d.title; 'dct:description' = $d.desc; 'dcat:keyword' = $d.keywords
         'dct:spatial' = @{ '@id' = 'http://sws.geonames.org/6295630/' }   # the whole Earth
         'dct:accrualPeriodicity' = @{ '@id' = $FREQ[$d.freq] }; 'dcat:landingPage' = @{ '@id' = $d.page }
-        'dct:source' = 'https://volcano.si.edu'; 'dct:rights' = $RIGHTS
-        'dcat:distribution' = @(foreach ($f in $d.files) { [ordered]@{ '@type' = 'dcat:Distribution'; 'dcat:downloadURL' = @{ '@id' = $f.url }; 'dcat:mediaType' = $f.type; 'dct:format' = $f.fmt } })
+        'dct:source' = 'https://volcano.si.edu'; 'dct:rights' = $RIGHTS; 'dct:license' = @{ '@id' = $LICENSE }
+        'dcat:distribution' = @(foreach ($f in $d.files) { [ordered]@{ '@type' = 'dcat:Distribution'; 'dct:license' = @{ '@id' = $LICENSE }; 'dcat:downloadURL' = @{ '@id' = $f.url }; 'dcat:mediaType' = $f.type; 'dct:format' = $f.fmt } })
     } })
 }
 Save 'api/catalog.jsonld' ((ConvertTo-Json $catalog -Depth 8) + "`n")
@@ -101,7 +105,7 @@ $ldCatalog = [ordered]@{
     publisher = $PUBLISHER
     dataset = @(foreach ($d in $DATASETS) { [ordered]@{
         '@type' = 'Dataset'; name = $d.title; description = $d.desc; url = $d.page; keywords = $d.keywords
-        isAccessibleForFree = $true; creator = $PUBLISHER; isBasedOn = 'https://volcano.si.edu'; citation = $GVP_CITE
+        isAccessibleForFree = $true; license = $LICENSE; creditText = $CREDIT; creator = $PUBLISHER; isBasedOn = 'https://volcano.si.edu'; citation = $GVP_CITE
         spatialCoverage = [ordered]@{ '@type' = 'Place'; name = 'Worldwide' }
         distribution = @(foreach ($f in $d.files) { [ordered]@{ '@type' = 'DataDownload'; encodingFormat = $f.type; contentUrl = $f.url } })
     } })
@@ -134,8 +138,8 @@ $page = (Get-PageHead $title $titlePlain $desc "${Site}open-data/" "${Site}og_pr
 <div class="wrap">
   <div class="top"><a class="site" href="$up">Global Tectonic Activity</a><span class="crumbs"><a href="$up">Live map</a> &rsaquo; Open data</span></div>
   <h1>Open data</h1>
-  <div class="meta">GeoJSON &middot; JSON &middot; DCAT &middot; llms.txt</div>
-  <p class="lead">The data behind the map, free to use in your own maps, apps, research and AI tools: the world's $n Holocene volcanoes, this week's eruptions and the current volcanic ash advisories. Files update automatically and can be read from any website (CORS is open).</p>
+  <div class="meta">GeoJSON &middot; JSON &middot; DCAT &middot; llms.txt &middot; CC0</div>
+  <p class="lead">The data behind the map, free to use for any purpose (<a href="#reuse">CC0</a>) in your own maps, apps, research and AI tools: the world's $n Holocene volcanoes, this week's eruptions and the current volcanic ash advisories. Files update automatically and can be read from any website (CORS is open).</p>
   <div class="go"><a class="main" href="${up}api/volcanoes.geojson">volcanoes.geojson</a><a href="${up}api/erupting.json">erupting.json</a><a href="${up}api/ash.geojson">ash.geojson</a></div>
   <main>
     <section id="volcanoes">
@@ -168,9 +172,11 @@ $fieldRows
   .then(r =&gt; r.json())
   .then(d =&gt; console.log(d.features.length, 'volcanoes'));</pre>
     </section>
-    <section id="credit">
-    <h3>Credit</h3>
-    <p class="src">$(Esc $RIGHTS) Volcano data: $(Esc $GVP_CITE).</p>
+    <section id="reuse">
+    <h3>Reuse and credit</h3>
+    <p>These data files are free to use for any purpose, including commercial use, under <a href="$LICENSE">CC0 1.0</a>, matching their sources: the volcano data is from the Smithsonian Global Volcanism Program, whose content is <a href="https://volcano.si.edu/gvp_termsofuse.cfm">CC0</a>, and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works.</p>
+    <p>No attribution is required, but please credit <a href="https://volcano.si.edu">Global Volcanism Program, Smithsonian Institution</a>, as GVP requests, and Global Tectonic Activity where you can. For a formal citation, use the Volcanoes of the World citation on <a href="https://volcano.si.edu/gvp_cite.cfm">GVP's How to cite page</a>, with the version current when you downloaded the data; each weekly report can be cited from its own report page (its <code>report_url</code>).</p>
+    <p class="src">The 3D terrain sketch images are not covered by this statement. Photos on the Smithsonian's site have their own licences and are not included here.</p>
     </section>
   </main>
 $(Get-Footer $up)
@@ -202,6 +208,12 @@ The live map ($Site) is a JavaScript app; the pages and data files below are pla
 - [erupting.json](${Site}api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Wednesdays)
 - [ash.geojson](${Site}api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated about every 30 minutes)
 - [catalog.jsonld](${Site}api/catalog.jsonld): DCAT catalogue of these datasets
+
+## Reuse
+
+- The data files are free to use for any purpose under [CC0 1.0]($LICENSE), like their sources (Smithsonian Global Volcanism Program content is CC0; the weekly reports, USGS and Aviation Weather Center data are US Government works)
+- No attribution is required, but please credit "Global Volcanism Program, Smithsonian Institution" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can; formal citation: https://volcano.si.edu/gvp_cite.cfm
+- The 3D terrain sketch images are not covered
 
 ## Optional
 

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Data &ndash; Volcanoes, Eruptions &amp; Ash Clouds as GeoJSON | Global Tectonic Activity</title>
+<!-- generated from the site's data by the scripts in scripts/ (Make-*.ps1); edit those, not this page -->
+<meta name="description" content="Free GeoJSON and JSON of the world&#39;s 1,209 Holocene volcanoes, this week&#39;s eruptions and the current volcanic ash advisories, updated automatically, with a DCAT catalogue and llms.txt.">
+<link rel="canonical" href="https://scienceandmaps.github.io/tectonic/open-data/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Global Tectonic Activity">
+<meta property="og:title" content="Open Data - Volcanoes, Eruptions &amp; Ash Clouds as GeoJSON | Global Tectonic Activity">
+<meta property="og:description" content="Free GeoJSON and JSON of the world&#39;s 1,209 Holocene volcanoes, this week&#39;s eruptions and the current volcanic ash advisories, updated automatically, with a DCAT catalogue and llms.txt.">
+<meta property="og:url" content="https://scienceandmaps.github.io/tectonic/open-data/">
+<meta property="og:image" content="https://scienceandmaps.github.io/tectonic/og_preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --paper: #f3eee2; --ink: #16140f; --ink-2: #2e2a24; --faint: #5c554b; --rule: rgba(22,20,15,.16); --red: #b23a29; }
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 15px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; }
+a { color: var(--ink); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 18px 22px 40px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
+.top a.site { font: 650 17px "Bricolage Grotesque", "Instrument Sans", sans-serif; color: var(--ink); text-decoration: none; letter-spacing: -.3px; }
+.crumbs a { color: var(--faint); }
+h1 { font: 650 44px/1.02 "Bricolage Grotesque", "Instrument Sans", sans-serif; letter-spacing: -1.2px; margin: 26px 0 6px; }
+.meta { text-transform: uppercase; letter-spacing: .09em; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.lead { font-size: 17px; margin: 14px 0 18px; color: var(--ink-2); max-width: 680px; }
+.go { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
+.go a { display: inline-block; padding: 8px 16px; border-radius: 18px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid #b98a5c; background: #f7e4ce; }
+.go a.main { background: var(--red); border-color: var(--red); color: #fff; }
+.go a:hover { filter: brightness(.95); }
+figure { margin: 0 0 24px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--rule); }
+figcaption { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+h2 { font: 600 12px "Instrument Sans", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 30px 0 10px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 22px; margin: 0; }
+dt { color: var(--faint); } dd { margin: 0; font-weight: 500; }
+.desc { max-width: 720px; }
+.src { font-size: 12.5px; color: var(--faint); }
+ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { margin: 0 0 8px; }
+.near { display: flex; flex-wrap: wrap; gap: 6px; } .near a { padding: 4px 10px; border: 1px solid #d6cbb6; border-radius: 6px; text-decoration: none; font-size: 13.5px; background: rgba(255,255,255,.35); }
+.near a span { color: var(--faint); font-size: 12px; }
+footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--faint); }
+footer a { color: var(--faint); }
+@media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
+code { font: 13px ui-monospace, "SFMono-Regular", Consolas, monospace; background: rgba(255,255,255,.5); padding: 1px 4px; border-radius: 3px; }
+pre { font: 13px/1.5 ui-monospace, Consolas, monospace; background: rgba(255,255,255,.5); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+section { margin-top: 10px; } h3 { font: 650 22px "Bricolage Grotesque", "Instrument Sans", sans-serif; margin: 26px 0 6px; scroll-margin-top: 12px; }
+table.f { border-collapse: collapse; font-size: 13.5px; width: 100%; } table.f td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"DataCatalog","name":"Global Tectonic Activity open data","url":"https://scienceandmaps.github.io/tectonic/open-data/","description":"Machine-readable data behind Global Tectonic Activity: volcanoes, this week\u0027s eruptions and volcanic ash advisories, as GeoJSON and JSON.","publisher":{"@type":"Organization","name":"Science and Maps","url":"https://github.com/ScienceAndMaps"},"dataset":[{"@type":"Dataset","name":"Holocene volcanoes of the world","description":"Every volcano active in the last 12,000 years (1,209 volcanoes): position, elevation, type, country, region, tectonic setting, rock type, last eruption and its Volcanic Explosivity Index (VEI), eruption counts and the Smithsonian description, with links to each volcano\u0027s page, live map view and 3D terrain sketch. From the Smithsonian Global Volcanism Program, refreshed weekly.","url":"https://scienceandmaps.github.io/tectonic/open-data/#volcanoes","keywords":["volcanoes","volcano map","Holocene","eruptions","VEI","GeoJSON"],"isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Science and Maps","url":"https://github.com/ScienceAndMaps"},"isBasedOn":"https://volcano.si.edu","citation":"Global Volcanism Program, Smithsonian Institution: Volcanoes of the World database (https://volcano.si.edu)","spatialCoverage":{"@type":"Place","name":"Worldwide"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/geo+json","contentUrl":"https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson"}]},{"@type":"Dataset","name":"Volcanoes erupting this week","description":"The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Wednesdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.","url":"https://scienceandmaps.github.io/tectonic/erupting/","keywords":["erupting volcanoes","live eruptions","volcanic activity report","JSON"],"isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Science and Maps","url":"https://github.com/ScienceAndMaps"},"isBasedOn":"https://volcano.si.edu","citation":"Global Volcanism Program, Smithsonian Institution: Volcanoes of the World database (https://volcano.si.edu)","spatialCoverage":{"@type":"Place","name":"Worldwide"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://scienceandmaps.github.io/tectonic/api/erupting.json"}]},{"@type":"Dataset","name":"Volcanic ash advisories now","description":"The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center about every 30 minutes, as GeoJSON polygons.","url":"https://scienceandmaps.github.io/tectonic/open-data/#ash","keywords":["volcanic ash","ash cloud","SIGMET","aviation","GeoJSON"],"isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Science and Maps","url":"https://github.com/ScienceAndMaps"},"isBasedOn":"https://volcano.si.edu","citation":"Global Volcanism Program, Smithsonian Institution: Volcanoes of the World database (https://volcano.si.edu)","spatialCoverage":{"@type":"Place","name":"Worldwide"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/geo+json","contentUrl":"https://scienceandmaps.github.io/tectonic/api/ash.geojson"}]}]}</script>
+<script data-goatcounter="https://tectonic.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<div class="wrap">
+  <div class="top"><a class="site" href="../">Global Tectonic Activity</a><span class="crumbs"><a href="../">Live map</a> &rsaquo; Open data</span></div>
+  <h1>Open data</h1>
+  <div class="meta">GeoJSON &middot; JSON &middot; DCAT &middot; llms.txt</div>
+  <p class="lead">The data behind the map, free to use in your own maps, apps, research and AI tools: the world's 1,209 Holocene volcanoes, this week's eruptions and the current volcanic ash advisories. Files update automatically and can be read from any website (CORS is open).</p>
+  <div class="go"><a class="main" href="../api/volcanoes.geojson">volcanoes.geojson</a><a href="../api/erupting.json">erupting.json</a><a href="../api/ash.geojson">ash.geojson</a></div>
+  <main>
+    <section id="volcanoes">
+    <h3>Volcanoes</h3>
+    <p><a href="../api/volcanoes.geojson"><code>api/volcanoes.geojson</code></a> &middot; GeoJSON points (longitude, latitude), one per volcano &middot; updated weekly from the Smithsonian Global Volcanism Program.</p>
+    <table class="f">
+      <tr><td><code>gvp_id</code></td><td>Smithsonian Global Volcanism Program volcano number</td></tr>
+      <tr><td><code>slug</code></td><td>short name used in this site&#39;s links</td></tr>
+      <tr><td><code>name / gvp_name</code></td><td>name, read the usual way round / as GVP files it (&quot;Ojos del Salado, Nevados&quot;)</td></tr>
+      <tr><td><code>country, region</code></td><td>GVP country (border volcanoes as &quot;Chile-Argentina&quot;) and volcanic region</td></tr>
+      <tr><td><code>type</code></td><td>volcano type (stratovolcano, caldera, shield...)</td></tr>
+      <tr><td><code>elevation_m</code></td><td>summit elevation in metres; negative below sea level</td></tr>
+      <tr><td><code>tectonic_setting, rock</code></td><td>tectonic setting and dominant rock type</td></tr>
+      <tr><td><code>last_eruption_year / _start / _end</code></td><td>last eruption: year (negative = BCE), and dates as YYYY, YYYY-MM or YYYY-MM-DD</td></tr>
+      <tr><td><code>last_eruption_vei</code></td><td>Volcanic Explosivity Index of the last eruption (0-8)</td></tr>
+      <tr><td><code>eruptions_since_1960, max_vei_since_1960, holocene_eruptions</code></td><td>eruption counts and the largest VEI since 1960</td></tr>
+      <tr><td><code>description</code></td><td>the Smithsonian&#39;s description of the volcano</td></tr>
+      <tr><td><code>page_url, map_url, view3d_url, image_3d_url, gvp_url</code></td><td>this site&#39;s page, live map and 3D view of the volcano, its 3D sketch image, and its Smithsonian record</td></tr>
+    </table>
+    </section>
+    <section id="erupting">
+    <h3>Erupting this week</h3>
+    <p><a href="../api/erupting.json"><code>api/erupting.json</code></a> &middot; the volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (out on Wednesdays): <code>week</code>, <code>report_url</code>, and per volcano <code>gvp_id</code>, <code>slug</code>, <code>name</code>, <code>country</code>, <code>lat</code>, <code>lon</code>, <code>status</code> (<code>new</code> or <code>continuing</code>), <code>summary</code>, <code>sources</code>, <code>report_url</code> and the site's links. Also as a page: <a href="../erupting/">Volcanoes erupting this week</a>.</p>
+    </section>
+    <section id="ash">
+    <h3>Volcanic ash advisories</h3>
+    <p><a href="../api/ash.geojson"><code>api/ash.geojson</code></a> &middot; the current international SIGMETs for volcanic ash from the <a href="https://aviationweather.gov">US Aviation Weather Center</a>, copied about every 30 minutes: GeoJSON polygons with <code>qualifier</code> (the volcano, e.g. "ERUPTION MT SANGAY"), <code>base</code> and <code>top</code> (feet), <code>dir</code> and <code>spd</code> (drift, knots), <code>validTimeFrom</code> / <code>validTimeTo</code> and the raw advisory text.</p>
+    </section>
+    <section id="earthquakes">
+    <h3>Earthquakes</h3>
+    <p>The map reads earthquakes live from the <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS real-time GeoJSON feeds</a> (for example <code>https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson</code>); use those directly.</p>
+    </section>
+    <section id="pages">
+    <h3>Pages and links</h3>
+    <p>Every volcano has a page at <code>volcano/&lt;slug&gt;/</code> (e.g. <a href="../volcano/semeru/">volcano/semeru/</a>), with schema.org markup; countries at <a href="../country/"><code>country/&lt;country&gt;/</code></a>. The live map opens on a volcano with <code>?v=&lt;slug&gt;</code>, and in 3D with <code>?v=&lt;slug&gt;&amp;3d=1</code>. All pages are listed in <a href="../sitemap.xml">sitemap.xml</a>.</p>
+    </section>
+    <section id="machines">
+    <h3>For AI assistants and data catalogues</h3>
+    <p><a href="../llms.txt"><code>llms.txt</code></a>: a plain-text guide to the site and its data for AI assistants. <a href="../api/catalog.jsonld"><code>api/catalog.jsonld</code></a>: the datasets as a <a href="https://www.w3.org/TR/vocab-dcat-3/">DCAT</a> catalogue (JSON-LD).</p>
+    <pre>fetch('https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson')
+  .then(r =&gt; r.json())
+  .then(d =&gt; console.log(d.features.length, 'volcanoes'));</pre>
+    </section>
+    <section id="credit">
+    <h3>Credit</h3>
+    <p class="src">Compiled from the Smithsonian Institution Global Volcanism Program (Volcanoes of the World, and the Smithsonian / USGS Weekly Volcanic Activity Report) and the US Aviation Weather Center. Please credit those sources, and Global Tectonic Activity, when reusing the data. Volcano data: Global Volcanism Program, Smithsonian Institution: Volcanoes of the World database (https://volcano.si.edu).</p>
+    </section>
+  </main>
+  <footer>
+    <p>More: <a href="../erupting/">Volcanoes erupting this week</a> &middot; <a href="../country/">Volcanoes by country</a> &middot; <a href="../open-data/">Open data</a></p>
+    <p><a href="../">Global Tectonic Activity</a>: a live map of volcanoes, earthquakes and volcanic ash clouds worldwide, with a 3D terrain sketch of every volcano.
+    Sources: <a href="https://volcano.si.edu">Global Volcanism Program, Smithsonian Institution</a> &middot; <a href="https://earthquake.usgs.gov">USGS</a> &middot; <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>.</p>
+  </footer>
+</div>
+</body>
+</html>

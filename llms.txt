@@ -1,0 +1,26 @@
+# Global Tectonic Activity
+
+> A free live map of erupting volcanoes, the latest earthquakes and volcanic ash clouds worldwide, with a 3D terrain sketch of every volcano (1,209 Holocene volcanoes). Data updates automatically from the Smithsonian Global Volcanism Program, the Smithsonian / USGS Weekly Volcanic Activity Report, USGS earthquake feeds and US Aviation Weather Center ash advisories.
+
+The live map (https://scienceandmaps.github.io/tectonic/) is a JavaScript app; the pages and data files below are plain HTML, GeoJSON and JSON, and are the best way to read the site's content. To point someone at a volcano on the map use https://scienceandmaps.github.io/tectonic/?v=<slug> (add &3d=1 for its 3D view); slugs are in volcanoes.geojson and in the volcano page addresses.
+
+## Pages
+
+- [Live map](https://scienceandmaps.github.io/tectonic/): volcanoes (erupting this week, recent and older), earthquakes (M2.5+, past day to month), ash clouds and plate boundaries, with a 3D terrain sketch of every volcano
+- [Volcanoes erupting this week](https://scienceandmaps.github.io/tectonic/erupting/): every volcano in the current weekly report, with its report text, new or continuing
+- [Volcanoes by country](https://scienceandmaps.github.io/tectonic/country/): one page per country (e.g. [Volcanoes of Japan](https://scienceandmaps.github.io/tectonic/country/japan/)), each listing its volcanoes, most recently active first
+- [Volcano pages](https://scienceandmaps.github.io/tectonic/volcano/semeru/): one per volcano at https://scienceandmaps.github.io/tectonic/volcano/<slug>/ with key facts, last eruption, the Smithsonian description, webcams, most-cited research and nearby volcanoes
+- [Open data](https://scienceandmaps.github.io/tectonic/open-data/): the data files and their fields
+
+## Data
+
+- [volcanoes.geojson](https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson): all 1,209 Holocene volcanoes as GeoJSON points: name, country, type, elevation, tectonic setting, last eruption and VEI, eruption counts, description, and links (updated weekly)
+- [erupting.json](https://scienceandmaps.github.io/tectonic/api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Wednesdays)
+- [ash.geojson](https://scienceandmaps.github.io/tectonic/api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated about every 30 minutes)
+- [catalog.jsonld](https://scienceandmaps.github.io/tectonic/api/catalog.jsonld): DCAT catalogue of these datasets
+
+## Optional
+
+- [Sitemap](https://scienceandmaps.github.io/tectonic/sitemap.xml): every page
+- [Smithsonian Global Volcanism Program](https://volcano.si.edu): the source of the volcano data; please credit it
+- [USGS earthquake feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php): the source of the earthquakes, read live by the map

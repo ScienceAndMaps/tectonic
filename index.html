@@ -36,6 +36,25 @@
 <meta name="twitter:title" content="Global Tectonic Activity">
 <meta name="twitter:description" content="Live map of erupting volcanoes, the latest earthquakes and ash clouds, with a 3D terrain sketch of every volcano. Updated automatically from Smithsonian and USGS data.">
 <meta name="twitter:image" content="https://scienceandmaps.github.io/tectonic/og_preview.jpg">
+<!-- for AI assistants and data tools: the site's guide (llms.txt), data files and DCAT catalogue (see open-data/) -->
+<link rel="alternate" type="text/markdown" title="Guide for AI assistants (llms.txt)" href="llms.txt">
+<link rel="alternate" type="application/geo+json" title="Volcanoes (GeoJSON)" href="api/volcanoes.geojson">
+<link rel="alternate" type="application/json" title="Volcanoes erupting this week (JSON)" href="api/erupting.json">
+<link rel="alternate" type="application/geo+json" title="Volcanic ash advisories (GeoJSON)" href="api/ash.geojson">
+<link rel="alternate" type="application/ld+json" title="Data catalogue (DCAT)" href="api/catalog.jsonld">
+<!-- for search engines: what this page is (a free web map app) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://scienceandmaps.github.io/tectonic/#site","name":"Global Tectonic Activity","url":"https://scienceandmaps.github.io/tectonic/"},
+ {"@type":"WebApplication","name":"Global Tectonic Activity","url":"https://scienceandmaps.github.io/tectonic/","isPartOf":{"@id":"https://scienceandmaps.github.io/tectonic/#site"},
+  "description":"Live map of erupting volcanoes, the latest earthquakes and ash clouds, with a 3D terrain sketch of every volcano. Updated automatically from Smithsonian and USGS data.",
+  "applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and WebGL",
+  "image":"https://scienceandmaps.github.io/tectonic/og_preview.jpg","inLanguage":"en",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "creator":{"@type":"Organization","name":"Science and Maps","url":"https://github.com/ScienceAndMaps"},
+  "keywords":"volcano map, live eruptions, erupting volcanoes, latest earthquakes, volcanic ash, 3D volcano, tectonic plates"}
+]}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -522,7 +541,7 @@
         <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
         <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> ·
         Bird (2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen</a>.</p>
-        <p>Data updated automatically – major eruptions: weekly, ash advisories: ~30 mins, earthquakes: ~5 mins.
+        <p>Data updated automatically – major eruptions: weekly, ash advisories: ~30 mins, earthquakes: ~5 mins. The volcano, eruption and ash data are also available as <a href="open-data/" target="_blank" rel="noopener">open data</a>.
         Inspired by the 1994 <a href="https://www.geos.ed.ac.uk/~quakes/v6_beta/index.php" target="_blank" rel="noopener">Earthquake locator</a>, further described <a href="https://www.agi.org.uk/wp-content/uploads/2026/11/An-Interview-with.Bruce-Gittingsfinal.pdf" target="_blank" rel="noopener">here</a>.</p>
       </div>
     </div></div>

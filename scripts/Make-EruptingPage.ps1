@@ -18,6 +18,13 @@ $volcs = @(Read-DataJs 'data/volcanoes.js' 'VOLCANOES')
 if ($volcs.Count -lt 1000) { throw "Only $($volcs.Count) volcanoes in data/volcanoes.js; not writing the page." }
 $byId = @{}; foreach ($v in $volcs) { if ($v.slug) { $byId["$($v.id)"] = $v } }
 
+# api/ash.geojson: the current ash advisories (data/ash.js, kept by the ash job) as a plain GeoJSON file, for open data
+$ashJs = Join-Path $root 'data/ash.js'
+if (Test-Path -LiteralPath $ashJs) {
+    $am = [regex]::Match([IO.File]::ReadAllText($ashJs, $enc), 'window\.ASH = (\{.*\});', 'Singleline')
+    if ($am.Success -and (Write-IfChanged (Join-Path $root 'api/ash.geojson') ($am.Groups[1].Value + "`n"))) { Write-Host 'api/ash.geojson: written' }
+}
+
 $act = Read-DataJs 'data/activity.js' 'ACTIVITY'
 $week = "$($act.week)"; $reportUrl = if ($act.url) { "$($act.url)" } else { 'https://volcano.si.edu/reports_weekly.cfm' }
 
@@ -135,6 +142,7 @@ $($items -join "`n")
   <footer>
     <p>Reports from the <a href="https://volcano.si.edu/reports_weekly.cfm">Smithsonian / USGS Weekly Volcanic Activity Report</a>, published on Wednesdays; this page follows it automatically.
     For eruptions since then, ash advisories update every 30 minutes on the <a href="../">live map</a>.</p>
+    <p>More: <a href="../country/">Volcanoes by country</a> &middot; <a href="../open-data/">Open data</a> (this list as <a href="../api/erupting.json">JSON</a>)</p>
     <p><a href="../">Global Tectonic Activity</a>: a live map of volcanoes, earthquakes and volcanic ash clouds worldwide, with a 3D terrain sketch of every volcano.
     Sources: <a href="https://volcano.si.edu">Global Volcanism Program, Smithsonian Institution</a> &middot; <a href="https://earthquake.usgs.gov">USGS</a> &middot; <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>.</p>
   </footer>
@@ -149,3 +157,18 @@ if (-not (Test-Path -LiteralPath $path) -or [IO.File]::ReadAllText($path, $enc) 
     [IO.File]::WriteAllText($path, $html, $enc)
     Write-Host "Erupting page: written ($countTxt, $nNew new)"
 } else { Write-Host 'Erupting page: unchanged' }
+
+# api/erupting.json: the same list, for open data (see open-data/)
+$json = [ordered]@{
+    title = 'Volcanoes erupting this week'; week = $(if ($week) { $week } else { $null }); report_url = $reportUrl; page_url = $url
+    source = 'Smithsonian / USGS Weekly Volcanic Activity Report (https://volcano.si.edu/reports_weekly.cfm)'
+    count = $list.Count; new = $nNew
+    volcanoes = @(foreach ($e in $list) { $v = $e.v; $a = $e.a; [ordered]@{
+        gvp_id = "$($v.id)"; slug = $v.slug; name = $e.name; country = "$($v.country)"; type = "$(Get-Kind $v)"
+        lat = [double]$v.lat; lon = [double]$v.lon; status = $(if ($e.isNew) { 'new' } else { 'continuing' })
+        summary = "$($a.summary)"; sources = @("$($a.source)" -split ',(?! )' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique)
+        report_url = $(if ($a.link) { "$($a.link)" } else { $reportUrl })
+        page_url = "${Site}volcano/$($v.slug)/"; map_url = "${Site}?v=$($v.slug)"; view3d_url = "${Site}?v=$($v.slug)&3d=1"
+    } })
+}
+if (Write-IfChanged (Join-Path $root 'api/erupting.json') ((ConvertTo-Json $json -Depth 5) + "`n")) { Write-Host 'api/erupting.json: written' }

@@ -15,21 +15,10 @@
 param([string]$Site = 'https://scienceandmaps.github.io/tectonic/', [string[]]$Only = @())
 
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$enc = New-Object Text.UTF8Encoding $false
-function Esc([string]$s) { [Net.WebUtility]::HtmlEncode($s) }
-$inv = [Globalization.CultureInfo]::InvariantCulture
+. (Join-Path $PSScriptRoot 'PageCommon.ps1')   # $root, Esc, Format-Num, Get-Kind, the volcano list reader, $CSS
 
 # ---- data ----
-$text = [IO.File]::ReadAllText((Join-Path $root 'data/volcanoes.js'), $enc)
-$m = [regex]::Match($text, 'window\.VOLCANOES = (\[.*\]);', 'Singleline')
-if (-not $m.Success) { throw 'No volcano list found in data/volcanoes.js' }
-if ($PSVersionTable.PSVersion.Major -ge 7) { $volcs = @($m.Groups[1].Value | ConvertFrom-Json) }
-else {
-    Add-Type -AssemblyName System.Web.Extensions
-    $ser = New-Object Web.Script.Serialization.JavaScriptSerializer; $ser.MaxJsonLength = [int]::MaxValue
-    $volcs = @($ser.DeserializeObject($m.Groups[1].Value))
-}
+$volcs = @(Read-DataJs 'data/volcanoes.js' 'VOLCANOES')
 if ($volcs.Count -lt 1000) { throw "Only $($volcs.Count) volcanoes in data/volcanoes.js; not writing pages." }
 $volcs = @($volcs | Where-Object { $_.slug })
 
@@ -55,49 +44,9 @@ function Get-Nearest([int]$i, [int]$k = 6) {
 }
 
 # ---- one page ----
-function Format-Num($x) { ([double]$x).ToString('#,0', $inv) }
-function Get-Kind($v) {
-    $k = (("$($v.type)" -replace '\((es|s)\)$', '').Trim()); if (-not $k) { $k = 'Volcano' }
-    if ($v.elev -ne $null -and [double]$v.elev -lt 0) { $k = "Underwater $($k.ToLowerInvariant())" }
-    $k
-}
-$CSS = @'
-:root { --paper: #f3eee2; --ink: #16140f; --ink-2: #2e2a24; --faint: #5c554b; --rule: rgba(22,20,15,.16); --red: #b23a29; }
-* { box-sizing: border-box; }
-html { background: var(--paper); color: var(--ink); font: 15px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
-body { margin: 0; }
-a { color: var(--ink); }
-.wrap { max-width: 860px; margin: 0 auto; padding: 18px 22px 40px; }
-.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
-.top a.site { font: 650 17px "Bricolage Grotesque", "Instrument Sans", sans-serif; color: var(--ink); text-decoration: none; letter-spacing: -.3px; }
-.crumbs a { color: var(--faint); }
-h1 { font: 650 44px/1.02 "Bricolage Grotesque", "Instrument Sans", sans-serif; letter-spacing: -1.2px; margin: 26px 0 6px; }
-.meta { text-transform: uppercase; letter-spacing: .09em; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
-.lead { font-size: 17px; margin: 14px 0 18px; color: var(--ink-2); max-width: 680px; }
-.go { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
-.go a { display: inline-block; padding: 8px 16px; border-radius: 18px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid #b98a5c; background: #f7e4ce; }
-.go a.main { background: var(--red); border-color: var(--red); color: #fff; }
-.go a:hover { filter: brightness(.95); }
-figure { margin: 0 0 24px; }
-figure img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--rule); }
-figcaption { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
-h2 { font: 600 12px "Instrument Sans", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 30px 0 10px; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 22px; margin: 0; }
-dt { color: var(--faint); } dd { margin: 0; font-weight: 500; }
-.desc { max-width: 720px; }
-.src { font-size: 12.5px; color: var(--faint); }
-ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { margin: 0 0 8px; }
-.near { display: flex; flex-wrap: wrap; gap: 6px; } .near a { padding: 4px 10px; border: 1px solid #d6cbb6; border-radius: 6px; text-decoration: none; font-size: 13.5px; background: rgba(255,255,255,.35); }
-.near a span { color: var(--faint); font-size: 12px; }
-footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--faint); }
-footer a { color: var(--faint); }
-@media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
-'@
-
 function Get-Page($v, [int]$i) {
     $slug = $v.slug; $country = "$($v.country)"
-    # GVP files some names back to front ("Ojos del Salado, Nevados", "Chillan, Nevados de"): read them the right way
-    $name = "$($v.name)"; if ($name -match '^(.+?), (.+)$') { $name = "$($Matches[2]) $($Matches[1])" }
+    $name = Get-DisplayName $v
     $kind = Get-Kind $v; $kindLow = $kind.ToLowerInvariant()
     # in a sentence, "a shield volcano" / "a complex volcano" (the type alone reads oddly)
     $kindSentence = if ($kindLow -match '(shield|complex)$') { "$kindLow volcano" } else { $kindLow }
@@ -195,8 +144,7 @@ function Get-Page($v, [int]$i) {
 <meta property="og:image" content="$imgUrl">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+$PAGE_HEAD_LINKS
 <style>
 $CSS
 </style>
@@ -252,8 +200,8 @@ if ($Only.Count) { Write-Host "Volcano pages: $written of $($keep.Count) written
 $removed = 0
 Get-ChildItem -LiteralPath $dir -Directory | Where-Object { -not $keep[$_.Name] } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse; $removed++ }
 
-# sitemap: the map, then every volcano page
-$urls = @($Site) + @($volcs | ForEach-Object { "${Site}volcano/$($_.slug)/" })
+# sitemap: the map, the erupting-this-week page (Make-EruptingPage.ps1), then every volcano page
+$urls = @($Site, "${Site}erupting/") + @($volcs | ForEach-Object { "${Site}volcano/$($_.slug)/" })
 $sm = "<?xml version=""1.0"" encoding=""UTF-8""?>`n<urlset xmlns=""http://www.sitemaps.org/schemas/sitemap/0.9"">`n" +
       (($urls | ForEach-Object { "  <url><loc>$(Esc $_)</loc></url>" }) -join "`n") + "`n</urlset>`n"
 $smPath = Join-Path $root 'sitemap.xml'

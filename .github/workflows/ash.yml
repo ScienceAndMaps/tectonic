@@ -42,9 +42,15 @@ jobs:
         shell: pwsh
         run: ./scripts/Get-Activity.ps1   # keeps the current file if the report can't be read
 
+      # erupting/: the page listing this week's eruptions, for search engines (only rewritten when the report changes)
+      - name: Erupting this week page
+        continue-on-error: true   # never let this hold up the ash advisories
+        shell: pwsh
+        run: ./scripts/Make-EruptingPage.ps1
+
       - name: Commit if changed
         run: |
-          git add data/ash.js data/activity.js
+          git add data/ash.js data/activity.js erupting
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'

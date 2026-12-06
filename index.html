@@ -129,6 +129,9 @@
   .status.err { color: var(--red); }
   .key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0; font-size: 12.5px; color: var(--ink-2); }
   .key span { display: inline-flex; align-items: center; gap: 5px; }
+  /* "erupting this week" in the legend: a quiet link to the list page (erupting/) */
+  .key a.key-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
+  .key a.key-link:hover { text-decoration-style: solid; }
   .status.count { margin: 2px 0 0 72px; }
   /* volcanic ash: a soft grey-brown cloud (see the #ashCloud filter) */
   /* --ash-sw: a wider soft edge when zoomed out, so clouds read at world scale (set by the script; 8px from zoom 6 in) */
@@ -737,7 +740,7 @@
     return `<svg class="vmark ${k}${erupting ? ' erupting' : ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ring}${pulse}
       <path d="M${w/2} 1 L${w-1} ${h-1} L1 ${h-1} Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.fill === 'none' ? 1.1 : 1}" stroke-linejoin="round"/>${hatch}</svg>`;
   };
-  $('vKey').innerHTML = `<span>${triSVG('now', .85, true)}erupting this week</span>` +
+  $('vKey').innerHTML = `<span>${triSVG('now', .85, true)}<a class="key-link" href="erupting/" target="_blank" rel="noopener" title="List of this week's eruptions, with their reports">erupting this week</a></span>` +
     Object.keys(STATUS).map(k => `<span>${triSVG(k, .85)}${STATUS[k].short}</span>`).join('') +
     `<span class="vei-key">${triSVG('old', .7)}${triSVG('old', 1.05)} larger: bigger last eruption (VEI)</span>`;
   // Erupting now: in the Smithsonian / USGS Weekly Volcanic Activity Report (data/activity.js, by GVP number), or

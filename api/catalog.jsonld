@@ -1,151 +1,151 @@
 {
-    "@context":  {
-                     "dcat":  "http://www.w3.org/ns/dcat#",
-                     "dct":  "http://purl.org/dc/terms/",
-                     "foaf":  "http://xmlns.com/foaf/0.1/"
-                 },
-    "@id":  "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld",
-    "@type":  "dcat:Catalog",
-    "dct:title":  "Global Tectonic Activity open data",
-    "dct:description":  "Machine-readable data behind Global Tectonic Activity, a live map of volcanoes, earthquakes and volcanic ash clouds with a 3D terrain sketch of every volcano.",
-    "dct:language":  "en",
-    "foaf:homepage":  {
-                          "@id":  "https://scienceandmaps.github.io/tectonic/"
-                      },
-    "dct:publisher":  {
-                          "@type":  "foaf:Agent",
-                          "foaf:name":  "Science and Maps",
-                          "foaf:homepage":  {
-                                                "@id":  "https://github.com/ScienceAndMaps"
-                                            }
-                      },
-    "dct:rights":  "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
-    "dct:license":  {
-                        "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                    },
-    "dcat:dataset":  [
-                         {
-                             "@id":  "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#volcanoes",
-                             "@type":  "dcat:Dataset",
-                             "dct:identifier":  "volcanoes",
-                             "dct:title":  "Holocene volcanoes of the world",
-                             "dct:description":  "Every volcano active in the last 12,000 years (1,209 volcanoes): position, elevation, type, country, region, tectonic setting, rock type, last eruption and its Volcanic Explosivity Index (VEI), eruption counts and the Smithsonian description, with links to each volcano\u0027s page, live map view and 3D terrain sketch. From the Smithsonian Global Volcanism Program, refreshed weekly.",
-                             "dcat:keyword":  [
-                                                  "volcanoes",
-                                                  "volcano map",
-                                                  "Holocene",
-                                                  "eruptions",
-                                                  "VEI",
-                                                  "GeoJSON"
-                                              ],
-                             "dct:spatial":  {
-                                                 "@id":  "http://sws.geonames.org/6295630/"
-                                             },
-                             "dct:accrualPeriodicity":  {
-                                                            "@id":  "http://purl.org/cld/freq/weekly"
-                                                        },
-                             "dcat:landingPage":  {
-                                                      "@id":  "https://scienceandmaps.github.io/tectonic/open-data/#volcanoes"
-                                                  },
-                             "dct:source":  "https://volcano.si.edu",
-                             "dct:rights":  "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
-                             "dct:license":  {
-                                                 "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                             },
-                             "dcat:distribution":  [
-                                                       {
-                                                           "@type":  "dcat:Distribution",
-                                                           "dct:license":  {
-                                                                               "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                                                           },
-                                                           "dcat:downloadURL":  {
-                                                                                    "@id":  "https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson"
-                                                                                },
-                                                           "dcat:mediaType":  "application/geo+json",
-                                                           "dct:format":  "GeoJSON"
-                                                       }
-                                                   ]
-                         },
-                         {
-                             "@id":  "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#erupting",
-                             "@type":  "dcat:Dataset",
-                             "dct:identifier":  "erupting",
-                             "dct:title":  "Volcanoes erupting this week",
-                             "dct:description":  "The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Wednesdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.",
-                             "dcat:keyword":  [
-                                                  "erupting volcanoes",
-                                                  "live eruptions",
-                                                  "volcanic activity report",
-                                                  "JSON"
-                                              ],
-                             "dct:spatial":  {
-                                                 "@id":  "http://sws.geonames.org/6295630/"
-                                             },
-                             "dct:accrualPeriodicity":  {
-                                                            "@id":  "http://purl.org/cld/freq/weekly"
-                                                        },
-                             "dcat:landingPage":  {
-                                                      "@id":  "https://scienceandmaps.github.io/tectonic/erupting/"
-                                                  },
-                             "dct:source":  "https://volcano.si.edu",
-                             "dct:rights":  "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
-                             "dct:license":  {
-                                                 "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                             },
-                             "dcat:distribution":  [
-                                                       {
-                                                           "@type":  "dcat:Distribution",
-                                                           "dct:license":  {
-                                                                               "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                                                           },
-                                                           "dcat:downloadURL":  {
-                                                                                    "@id":  "https://scienceandmaps.github.io/tectonic/api/erupting.json"
-                                                                                },
-                                                           "dcat:mediaType":  "application/json",
-                                                           "dct:format":  "JSON"
-                                                       }
-                                                   ]
-                         },
-                         {
-                             "@id":  "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#ash",
-                             "@type":  "dcat:Dataset",
-                             "dct:identifier":  "ash",
-                             "dct:title":  "Volcanic ash advisories now",
-                             "dct:description":  "The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center about every 30 minutes, as GeoJSON polygons.",
-                             "dcat:keyword":  [
-                                                  "volcanic ash",
-                                                  "ash cloud",
-                                                  "SIGMET",
-                                                  "aviation",
-                                                  "GeoJSON"
-                                              ],
-                             "dct:spatial":  {
-                                                 "@id":  "http://sws.geonames.org/6295630/"
-                                             },
-                             "dct:accrualPeriodicity":  {
-                                                            "@id":  "http://purl.org/cld/freq/continuous"
-                                                        },
-                             "dcat:landingPage":  {
-                                                      "@id":  "https://scienceandmaps.github.io/tectonic/open-data/#ash"
-                                                  },
-                             "dct:source":  "https://volcano.si.edu",
-                             "dct:rights":  "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
-                             "dct:license":  {
-                                                 "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                             },
-                             "dcat:distribution":  [
-                                                       {
-                                                           "@type":  "dcat:Distribution",
-                                                           "dct:license":  {
-                                                                               "@id":  "https://creativecommons.org/publicdomain/zero/1.0/"
-                                                                           },
-                                                           "dcat:downloadURL":  {
-                                                                                    "@id":  "https://scienceandmaps.github.io/tectonic/api/ash.geojson"
-                                                                                },
-                                                           "dcat:mediaType":  "application/geo+json",
-                                                           "dct:format":  "GeoJSON"
-                                                       }
-                                                   ]
-                         }
-                     ]
+  "@context": {
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dct": "http://purl.org/dc/terms/",
+    "foaf": "http://xmlns.com/foaf/0.1/"
+  },
+  "@id": "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld",
+  "@type": "dcat:Catalog",
+  "dct:title": "Global Tectonic Activity open data",
+  "dct:description": "Machine-readable data behind Global Tectonic Activity, a live map of volcanoes, earthquakes and volcanic ash clouds with a 3D terrain sketch of every volcano.",
+  "dct:language": "en",
+  "foaf:homepage": {
+    "@id": "https://scienceandmaps.github.io/tectonic/"
+  },
+  "dct:publisher": {
+    "@type": "foaf:Agent",
+    "foaf:name": "Science and Maps",
+    "foaf:homepage": {
+      "@id": "https://github.com/ScienceAndMaps"
+    }
+  },
+  "dct:rights": "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
+  "dct:license": {
+    "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "dcat:dataset": [
+    {
+      "@id": "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#volcanoes",
+      "@type": "dcat:Dataset",
+      "dct:identifier": "volcanoes",
+      "dct:title": "Holocene volcanoes of the world",
+      "dct:description": "Every volcano active in the last 12,000 years (1,209 volcanoes): position, elevation, type, country, region, tectonic setting, rock type, last eruption and its Volcanic Explosivity Index (VEI), eruption counts and the Smithsonian description, with links to each volcano's page, live map view and 3D terrain sketch. From the Smithsonian Global Volcanism Program, refreshed weekly.",
+      "dcat:keyword": [
+        "volcanoes",
+        "volcano map",
+        "Holocene",
+        "eruptions",
+        "VEI",
+        "GeoJSON"
+      ],
+      "dct:spatial": {
+        "@id": "http://sws.geonames.org/6295630/"
+      },
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/weekly"
+      },
+      "dcat:landingPage": {
+        "@id": "https://scienceandmaps.github.io/tectonic/open-data/#volcanoes"
+      },
+      "dct:source": "https://volcano.si.edu",
+      "dct:rights": "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
+      "dct:license": {
+        "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:license": {
+            "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "dcat:downloadURL": {
+            "@id": "https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson"
+          },
+          "dcat:mediaType": "application/geo+json",
+          "dct:format": "GeoJSON"
+        }
+      ]
+    },
+    {
+      "@id": "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#erupting",
+      "@type": "dcat:Dataset",
+      "dct:identifier": "erupting",
+      "dct:title": "Volcanoes erupting this week",
+      "dct:description": "The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Wednesdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.",
+      "dcat:keyword": [
+        "erupting volcanoes",
+        "live eruptions",
+        "volcanic activity report",
+        "JSON"
+      ],
+      "dct:spatial": {
+        "@id": "http://sws.geonames.org/6295630/"
+      },
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/weekly"
+      },
+      "dcat:landingPage": {
+        "@id": "https://scienceandmaps.github.io/tectonic/erupting/"
+      },
+      "dct:source": "https://volcano.si.edu",
+      "dct:rights": "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
+      "dct:license": {
+        "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:license": {
+            "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "dcat:downloadURL": {
+            "@id": "https://scienceandmaps.github.io/tectonic/api/erupting.json"
+          },
+          "dcat:mediaType": "application/json",
+          "dct:format": "JSON"
+        }
+      ]
+    },
+    {
+      "@id": "https://scienceandmaps.github.io/tectonic/api/catalog.jsonld#ash",
+      "@type": "dcat:Dataset",
+      "dct:identifier": "ash",
+      "dct:title": "Volcanic ash advisories now",
+      "dct:description": "The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center about every 30 minutes, as GeoJSON polygons.",
+      "dcat:keyword": [
+        "volcanic ash",
+        "ash cloud",
+        "SIGMET",
+        "aviation",
+        "GeoJSON"
+      ],
+      "dct:spatial": {
+        "@id": "http://sws.geonames.org/6295630/"
+      },
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/continuous"
+      },
+      "dcat:landingPage": {
+        "@id": "https://scienceandmaps.github.io/tectonic/open-data/#ash"
+      },
+      "dct:source": "https://volcano.si.edu",
+      "dct:rights": "Free to use for any purpose, including commercial use, under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), matching the sources: the volcano data is from the Smithsonian Global Volcanism Program (CC0), and the weekly activity reports, USGS earthquakes and Aviation Weather Center ash advisories are US Government works. No attribution is required, but please credit \"Global Volcanism Program, Smithsonian Institution\" (https://volcano.si.edu), as GVP requests, and Global Tectonic Activity where you can. For a formal citation use the Volcanoes of the World citation at https://volcano.si.edu/gvp_cite.cfm, with the version current when you downloaded the data; weekly reports can be cited from their own report pages. The 3D terrain sketch images are not covered by this statement.",
+      "dct:license": {
+        "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:license": {
+            "@id": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "dcat:downloadURL": {
+            "@id": "https://scienceandmaps.github.io/tectonic/api/ash.geojson"
+          },
+          "dcat:mediaType": "application/geo+json",
+          "dct:format": "GeoJSON"
+        }
+      ]
+    }
+  ]
 }

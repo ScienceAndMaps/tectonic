@@ -340,6 +340,25 @@ async function loadDEM(z, half, label) {
   const data = ctx.getImageData(0, 0, w, h).data;
   const H = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) H[i] = data[i * 4] * 256 + data[i * 4 + 1] + data[i * 4 + 2] / 256 - 32768;
+  // Some tiles hold faulty patches far deeper than any ocean (e.g. -24,000 m beside Kick 'em Jenny), which made
+  // the block kilometres deep. Fill such pixels in from their good neighbours, a ring at a time.
+  const bad = new Uint8Array(w * h); let todo = [];
+  for (let i = 0; i < w * h; i++) if (H[i] < -11000) { bad[i] = 1; todo.push(i); }   // (the deepest ocean: ~10,935 m)
+  for (let pass = 0; todo.length && pass < 2000; pass++) {
+    const fill = [], next = [];
+    for (const i of todo) {
+      const x = i % w; let s = 0, n = 0;
+      if (x > 0 && !bad[i - 1]) { s += H[i - 1]; n++; }
+      if (x < w - 1 && !bad[i + 1]) { s += H[i + 1]; n++; }
+      if (i >= w && !bad[i - w]) { s += H[i - w]; n++; }
+      if (i + w < w * h && !bad[i + w]) { s += H[i + w]; n++; }
+      if (n) fill.push(i, s / n); else next.push(i);
+    }
+    if (!fill.length) break;
+    for (let k = 0; k < fill.length; k += 2) { H[fill[k]] = fill[k + 1]; bad[fill[k]] = 0; }
+    todo = next;
+  }
+  for (const i of todo) H[i] = 0;   // a wholly faulty area (none known): flat sea level rather than an abyss
   const ox = tx0 * 256, oy = ty0 * 256;
   return (lat, lon) => {               // bilinear sample
     let [px, py] = worldPxZ(lat, lon); px -= ox + 0.5; py -= oy + 0.5;
@@ -1008,7 +1027,8 @@ async function init() {
       let e = fine(lat, lon);
       // At sea, use the coarse sea floor throughout: the detailed tiles hold 0 m there, or patchy survey strips
       // where a seabed has been mapped, and mixing those with the coarse data left seams. Land keeps the detail.
-      if (DEM_Z > 10 && e <= 0.01) { const c = coarse(lat, lon); if (c < -50 || (Math.abs(e) < 0.01 && c < -1)) e = c; }
+      // A detailed depth more than 1 km below the coarse one is a faulty patch (as beside Kick 'em Jenny), not seabed.
+      if (DEM_Z > 10 && e <= 0.01) { const c = coarse(lat, lon); if (c < -50 || (Math.abs(e) < 0.01 && c < -1) || e < c - 1000) e = c; }
       // land volcanoes: the sea is drawn as a flat water surface; below-sea-level volcanoes keep the true floor
       return SUBMARINE ? e : Math.max(e, 0);
     };

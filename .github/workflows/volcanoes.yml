@@ -88,9 +88,9 @@ jobs:
       - name: Commit the new data
         id: commit
         run: |
-          # the map's data, webcam links, papers, the share pages and preview images (new and removed volcanoes),
+          # the map's data, the eruption list (for the Focus Pages), webcam links, papers, the share pages and preview images (new and removed volcanoes),
           # plus the CSV copies if the repository keeps them (data/raw is never saved)
-          git add data/volcanoes.js data/ash.js data/webcams.csv data/webcams.js data/papers.csv data/papers.js
+          git add data/volcanoes.js data/eruptions.csv data/ash.js data/webcams.csv data/webcams.js data/papers.csv data/papers.js
           git add -A v previews volcano erupting country api open-data sitemap.xml llms.txt
           for f in data/volcanoes_all.csv data/volcanoes_active.csv; do
             git ls-files --error-unmatch "$f" > /dev/null 2>&1 && git add "$f"

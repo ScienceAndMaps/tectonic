@@ -108,6 +108,28 @@ $out = foreach ($v in $volcanoes) {
 }
 
 $out = $out | Sort-Object country, name
+
+# data/eruptions.csv: every confirmed eruption, one row each, most recent first per volcano, for the eruption history
+# tables on the Focus Pages (Make-VolcanoPages.ps1). Dates as yyyy, yyyy-mm or yyyy-mm-dd (negative years are BCE).
+$erupRows = foreach ($e in $eruptions) {
+    $sy = ConvertTo-Int $e.StartDateYear
+    [pscustomobject][ordered]@{
+        volcano_number = $e.Volcano_Number
+        start          = Format-GvpDate $e.StartDateYear $e.StartDateMonth $e.StartDateDay
+        start_unc      = $e.StartDateYearUncertainty          # +/- years, for dated (e.g. radiocarbon) eruptions
+        start_q        = "$($e.StartDateYearModifier)".Trim()  # '?', '>' or '<' when the year is uncertain
+        end            = Format-GvpDate $e.EndDateYear $e.EndDateMonth $e.EndDateDay
+        vei            = $e.ExplosivityIndexMax
+        vei_q          = "$($e.ExplosivityIndexModifier)".Trim()
+        area           = "$($e.ActivityArea)".Trim()
+        evidence       = "$($e.StartEvidenceMethod)".Trim()
+        _y = $(if ($null -eq $sy) { -999999 } else { $sy }); _m = [int](ConvertTo-Int $e.StartDateMonth); _d = [int](ConvertTo-Int $e.StartDateDay)
+    }
+}
+$erupRows | Sort-Object @{ e = { [int]$_.volcano_number } }, @{ e = '_y'; Descending = $true }, @{ e = '_m'; Descending = $true }, @{ e = '_d'; Descending = $true } |
+    Select-Object volcano_number, start, start_unc, start_q, end, vei, vei_q, area, evidence |
+    Export-Csv (Join-Path $data 'eruptions.csv') -NoTypeInformation -Encoding UTF8
+
 $allFile    = Join-Path $data 'volcanoes_all.csv'
 $activeFile = Join-Path $data 'volcanoes_active.csv'
 $out | Export-Csv $allFile -NoTypeInformation -Encoding UTF8

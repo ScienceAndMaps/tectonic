@@ -199,7 +199,7 @@ The live map ($Site) is a JavaScript app; the pages and data files below are pla
 - [Live map]($Site): volcanoes (erupting this week, recent and older), earthquakes (M2.5+, past day to month), ash clouds and plate boundaries, with a 3D terrain sketch of every volcano
 - [Volcanoes erupting this week](${Site}erupting/): every volcano in the current weekly report, with its report text, new or continuing
 - [Volcanoes by country](${Site}country/): one page per country (e.g. [Volcanoes of Japan](${Site}country/japan/)), each listing its volcanoes, most recently active first
-- [Volcano pages](${Site}volcano/semeru/): one per volcano at ${Site}volcano/<slug>/ with key facts, last eruption, the Smithsonian description, webcams, most-cited research and nearby volcanoes
+- [Volcano pages](${Site}volcano/semeru/): one per volcano at ${Site}volcano/<slug>/ with key facts, the latest weekly eruption report (while it is erupting), the Smithsonian description, webcams, the full list of confirmed eruptions (dates, VEI, vent), most-cited research and nearby volcanoes
 - [Open data](${Site}open-data/): the data files and their fields
 
 ## Data

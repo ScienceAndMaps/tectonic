@@ -11,8 +11,13 @@
 
   .\scripts\Make-VolcanoPages.ps1                  # all pages and the sitemap
   .\scripts\Make-VolcanoPages.ps1 -Only semeru     # just these pages (for trying a change); no sitemap or removals
+  .\scripts\Make-VolcanoPages.ps1 -Activity        # just the volcanoes in this week's report, and those that just left it
+                                                   # (the ash job, after a new weekly report: their "Latest activity")
+
+  Each page also has the volcano's full eruption list (data/eruptions.csv, from Get-Volcanoes.ps1) and, while it is in
+  the Smithsonian / USGS Weekly Volcanic Activity Report (data/activity.js), that report and the year in its title.
 #>
-param([string]$Site = 'https://scienceandmaps.github.io/tectonic/', [string[]]$Only = @(), [string[]]$Country = @())
+param([string]$Site = 'https://scienceandmaps.github.io/tectonic/', [string[]]$Only = @(), [string[]]$Country = @(), [switch]$Activity)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'PageCommon.ps1')   # $root, Esc, Format-Num, Get-Kind, the volcano list reader, $CSS
@@ -26,6 +31,50 @@ $cams = @{}; $papers = @{}
 $camFile = Join-Path $root 'data/webcams.csv'; $paperFile = Join-Path $root 'data/papers.csv'
 if (Test-Path $camFile) { Import-Csv $camFile -Encoding UTF8 | Where-Object { -not $_.status } | ForEach-Object { if (-not $cams[$_.volcano_id]) { $cams[$_.volcano_id] = @() }; $cams[$_.volcano_id] += $_ } }
 if (Test-Path $paperFile) { Import-Csv $paperFile -Encoding UTF8 | Where-Object { $_.title } | ForEach-Object { if (-not $papers[$_.volcano_id]) { $papers[$_.volcano_id] = @() }; $papers[$_.volcano_id] += $_ } }
+
+# every confirmed eruption, most recent first per volcano (Get-Volcanoes.ps1)
+$erups = @{}
+$erupFile = Join-Path $root 'data/eruptions.csv'
+if (Test-Path $erupFile) { Import-Csv $erupFile -Encoding UTF8 | ForEach-Object { $k = "$($_.volcano_number)"; if (-not $erups.ContainsKey($k)) { $erups[$k] = [Collections.ArrayList]::new() }; [void]$erups[$k].Add($_) } }
+
+# this week's Smithsonian / USGS report (Get-Activity.ps1), by volcano number
+$actById = @{}; $actWeek = ''; $actUrl = 'https://volcano.si.edu/reports_weekly.cfm'
+$thisYear = (Get-Date).ToUniversalTime().Year
+if (Test-Path (Join-Path $root 'data/activity.js')) {
+    $act = Read-DataJs 'data/activity.js' 'ACTIVITY'
+    $actWeek = "$($act.week)"; if ($act.url) { $actUrl = "$($act.url)" }
+    if ($act.fetched) { $thisYear = [int]"$($act.fetched)".Substring(0, 4) }
+    foreach ($e in @(Get-Entries $act.volcanoes)) { $actById["$($e.Name)"] = $e.Value }
+}
+
+$MONTHS = 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+# an eruption date as written in data/eruptions.csv ("2026-06-14", "1669-03", "-8740") -> "14 Jun 2026", "Mar 1669", "8,740 BCE"
+function Format-ErDate([string]$d, [string]$unc, [string]$q) {
+    if (-not $d) { return '' }
+    $p = $d -split '(?<=\d)-'
+    $y = [int]$p[0]
+    $s = if ($y -lt 0) { "$(Format-Num (-$y)) BCE" } elseif ($y -lt 1000) { "$y CE" } else { "$y" }
+    if ($p.Count -ge 2) { $s = "$($MONTHS[[int]$p[1] - 1]) $s" }
+    if ($p.Count -ge 3) { $s = "$([int]$p[2]) $s" }
+    if ($unc) { $s += " &plusmn; $(Format-Num ([double]$unc)) yr" }
+    if ($q -eq '?') { $s += ' (?)' }
+    $s
+}
+# how it was dated: "Observations: Reported" -> "Reported", "Isotopic: 14C (calibrated)" -> "Radiocarbon (calibrated)"
+function Format-Evidence([string]$t) { ($t -replace '^[^:]+:\s*', '' -replace '^14C', 'Radiocarbon') }
+
+$CSS_FOCUS = @'
+section.latest { margin: 18px 0 8px; padding: 14px 18px 10px; border-left: 4px solid var(--red); background: rgba(255,255,255,.35); border-radius: 0 6px 6px 0; }
+section.latest h2 { margin-top: 0; }
+section.latest p { margin: 0 0 8px; }
+.tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .04em; text-transform: none; background: #f7e4ce; border: 1px solid #b98a5c; }
+.tag.new { background: var(--red); border-color: var(--red); color: #fff; }
+table.er { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+table.er th { text-align: left; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); padding: 0 10px 6px 0; border-bottom: 1px solid var(--rule); }
+table.er td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { table.er .ev { display: none; } }
+'@
 
 # ---- nearest volcanoes (great-circle distance) ----
 $n = $volcs.Count; $rad = [Math]::PI / 180
@@ -71,16 +120,34 @@ function Get-Page($v, [int]$i) {
     $placeLinks = (@(Get-Countries $v) | ForEach-Object { "<a href=""../../country/$(Get-CountrySlug $_)/"">$(Esc $(if ($_ -eq $UNDERSEA) { 'Ocean floor' } else { $_ }))</a>" }) -join ' / '
     $volcWord = if ($name -match '(?i)volcan|caldera|field|complex|seamount|ridge|\bmount\b|\bcones?\b|segment|zone|\bat \d') { '' } else { ' Volcano' }
 
+    # in this week's Smithsonian / USGS report? Erupting now, or in the last year or so: the year goes in the title
+    $rep = $actById["$($v.id)"]; $isNew = $rep -and "$($rep.status)" -eq 'new'
+    $hasCams = [bool]$cams[$v.id]; $hasEr = $erups.ContainsKey("$($v.id)")
+    $lastY = if ($v.lastYear -ne $null -and "$($v.lastYear)" -ne '') { [int]$v.lastYear } else { $null }
+    $yr = if ($rep) { $thisYear } elseif ($lastY -ne $null -and $lastY -ge $thisYear - 1) { $lastY } else { $null }
+
     # the sentence that leads the page (and its meta description)
     $s1 = "$name is $a $kindSentence $where"
     if ($hasElev -and $elev -ge 0) { $s1 += ", rising to $(Format-Num $elev) m" } elseif ($hasElev) { $s1 += ", $(Format-Num (-$elev)) m below sea level" }
     $s1 += '.'
-    $s2 = if ($lastPlain) { " It last erupted in $lastPlain." } else { '' }
+    $weekTxt = if ($actWeek) { "in the week of $actWeek" } else { 'this week' }
+    $s2 = if ($rep) { $(if ($isNew) { " A new eruption was reported $weekTxt." } else { " It was reported erupting $weekTxt." }) }
+          elseif ($lastPlain) { " It last erupted in $lastPlain." } else { '' }
     $lead = "$s1$s2 Explore it in 3D, and see it on the live map of eruptions, earthquakes and ash clouds."
-    $metaDesc = "$s1$s2 3D terrain sketch, eruption history, webcams and research, on the live volcano and earthquake map."
+    $camWords = if ($hasCams) { ', live webcam photos' } else { '' }
+    $metaDesc = if ($yr) { "$name eruption ${yr}: $s1$s2 Latest reports, live map$camWords, 3D terrain sketch and the full eruption history." }
+                elseif ($hasEr) { "$s1$s2 Eruption history, map$camWords, 3D terrain sketch and research, on the live volcano and earthquake map." }
+                else { "$s1$s2 Map$camWords, 3D terrain sketch and research, on the live volcano and earthquake map." }
 
-    $titlePlain = "$name$volcWord$placeTitle - 3D Sketch, Eruptions & Webcams | Global Tectonic Activity"
-    $title = (Esc $titlePlain).Replace(' - 3D Sketch', ' &ndash; 3D Sketch')
+    # "Etna Volcano Eruption 2026 - Live Map, Webcams, Photos & 3D", "Fuji Volcano, Japan - Map, Eruption History & 3D Sketch"
+    # (no "Eruption History" for the volcanoes with no confirmed eruption on record)
+    $parts = @(if ($yr) { 'Live Map' } elseif ($hasEr) { 'Map', 'Eruption History' } else { 'Map' })
+    if ($hasCams) { $parts += 'Webcams', 'Photos' } elseif ($yr -and $hasEr) { $parts += 'Eruption History' }
+    $parts += $(if ($hasCams) { '3D' } else { '3D Sketch' })
+    $partTxt = ($parts[0..($parts.Count - 2)] -join ', ') + ' & ' + $parts[-1]
+    $head = if ($yr) { "$name$volcWord Eruption $yr" } else { "$name$volcWord$placeTitle" }
+    $titlePlain = "$head - $partTxt | Global Tectonic Activity"
+    $title = (Esc $titlePlain).Replace("$(Esc $head) - ", "$(Esc $head) &ndash; ")
     $img3d = Join-Path $root "previews/3d/$slug.jpg"
     $imgUrl = if (Test-Path -LiteralPath $img3d) { "${Site}previews/3d/$slug.jpg" } else { "${Site}og_preview.jpg" }
     $mapUrl = "../../?v=$slug"; $url3d = "../../?v=$slug&amp;3d=1"
@@ -92,7 +159,7 @@ function Get-Page($v, [int]$i) {
     if ($v.region) { $facts += ,@('Region', (Esc $v.region)) }
     if ($last) { $facts += ,@('Last eruption', $last) }
     if ($v.nSince) { $facts += ,@('Since 1960', "$($v.nSince) eruption$(if ([int]$v.nSince -ne 1) { 's' })$(if ($v.maxVeiSince -ne $null -and "$($v.maxVeiSince)" -ne '') { " &middot; max VEI $([int]$v.maxVeiSince)" })") }
-    if ($v.nTotal) { $facts += ,@('Holocene', "$($v.nTotal) confirmed eruption$(if ([int]$v.nTotal -ne 1) { 's' })") }
+    if ($v.nTotal) { $facts += ,@('Holocene', "<a href=""#eruptions"">$($v.nTotal) confirmed eruption$(if ([int]$v.nTotal -ne 1) { 's' })</a>") }
     if ($v.tectonic) { $facts += ,@('Setting', (Esc $v.tectonic)) }
     if ($v.rock) { $facts += ,@('Rock', (Esc $v.rock)) }
     $facts += ,@('Position', [string]::Format($inv, '{0:0.000}, {1:0.000}', [double]$v.lat, [double]$v.lon))
@@ -101,8 +168,47 @@ function Get-Page($v, [int]$i) {
     $descHtml = if ($v.desc) { "    <h2>About $(Esc $name)</h2>`n    <div class=""desc"">" + ((("$($v.desc)" -split '\s{2,}') | Where-Object { $_ } | ForEach-Object { "<p>$(Esc $_.Trim())</p>" }) -join '') + "</div>`n    <p class=""src"">Description: <a href=""https://volcano.si.edu/volcano.cfm?vn=$($v.id)"">Global Volcanism Program, Smithsonian Institution</a></p>" } else { '' }
 
     $camHtml = ''
-    if ($cams[$v.id]) {
-        $camHtml = "    <h2>Webcams</h2>`n    <ul class=""plain"">" + (($cams[$v.id] | ForEach-Object { "<li><a href=""$(Esc $_.url)"" rel=""nofollow noopener"">$(Esc $_.label)</a> &middot; $(Esc $_.operator)</li>" }) -join '') + "</ul>"
+    if ($hasCams) {
+        $camHtml = "    <h2>$(Esc $name) webcams and live photos</h2>`n    <p>Live pictures of $(Esc $name) from the cameras of the observatories that watch it (they open on the operator's site):</p>`n    <ul class=""plain"">" + (($cams[$v.id] | ForEach-Object { "<li><a href=""$(Esc $_.url)"" rel=""nofollow noopener"">$(Esc $_.label)</a> &middot; $(Esc $_.operator)</li>" }) -join '') + "</ul>"
+    }
+
+    # this week's report, near the top
+    $repHtml = ''
+    if ($rep) {
+        $src = @(); if ($rep.source) { $src += "Source: $(Esc ((@("$($rep.source)" -split ',(?! )' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique)) -join '; '))" }
+        $src += "<a href=""$(Esc $(if ($rep.link) { $rep.link } else { $actUrl }))"" rel=""noopener"">Smithsonian / USGS Weekly Volcanic Activity Report</a>"
+        $src += '<a href="../../erupting/">All volcanoes erupting this week</a>'
+        $repHtml = @"
+  <section class="latest" id="latest">
+    <h2>Latest eruption report$(if ($isNew) { '<span class="tag new">New eruption</span>' } else { '<span class="tag">Continuing</span>' })</h2>
+    <div class="meta">$(if ($actWeek) { "Week of $(Esc $actWeek)" } else { 'This week' })</div>
+    <p>$(Esc $rep.summary)</p>
+    <p class="src">$($src -join ' &middot; ')</p>
+  </section>
+"@
+    }
+
+    # every confirmed eruption, most recent first (capped; the rest are on the Smithsonian page)
+    $erHtml = ''
+    $eList = $erups["$($v.id)"]
+    if ($eList -and $eList.Count) {
+        $MAXROWS = 200; $nE = $eList.Count
+        $rowsE = ($eList | Select-Object -First $MAXROWS | ForEach-Object {
+            $vei = if ("$($_.vei)" -ne '') { "$($_.vei)$(if ($_.vei_q -eq '?') { ' (?)' })" } else { '' }
+            "      <tr><td class=""n"">$(Format-ErDate $_.start $_.start_unc $_.start_q)</td><td class=""n"">$(Format-ErDate $_.end '' '')</td><td class=""n"">$vei</td><td>$(Esc $_.area)</td><td class=""ev"">$(Esc (Format-Evidence $_.evidence))</td></tr>"
+        }) -join "`n"
+        $more = if ($nE -gt $MAXROWS) { "`n    <p class=""src"">And $(Format-Num ($nE - $MAXROWS)) earlier eruptions, listed on the <a href=""https://volcano.si.edu/volcano.cfm?vn=$($v.id)&amp;vtab=Eruptions"">Smithsonian page</a>.</p>" } else { '' }
+        $erHtml = @"
+    <h2 id="eruptions">$(Esc $name) eruption history</h2>
+    <p>$(Esc $name) has $(Format-Num $nE) confirmed eruption$(if ($nE -ne 1) { 's' }) in the Smithsonian's Volcanoes of the World database, which covers the last 12,000 years or so (the Holocene). The most recent is first. VEI is the Volcanic Explosivity Index, from 0 (gentle lava flows) to 8 (the largest known); a blank end date means none is recorded.</p>
+    <table class="er">
+      <thead><tr><th>Start</th><th>End</th><th>VEI</th><th>Where</th><th class="ev">Dated by</th></tr></thead>
+      <tbody>
+$rowsE
+      </tbody>
+    </table>
+    <p class="src">Eruptions: <a href="https://volcano.si.edu/volcano.cfm?vn=$($v.id)&amp;vtab=Eruptions">Global Volcanism Program, Smithsonian Institution</a></p>$more
+"@
     }
     $paperHtml = ''
     if ($papers[$v.id]) {
@@ -147,6 +253,7 @@ function Get-Page($v, [int]$i) {
 $PAGE_HEAD_LINKS
 <style>
 $CSS
+$CSS_FOCUS
 </style>
 <script type="application/ld+json">$ldJson</script>
 <script type="application/ld+json">$crumbJson</script>
@@ -155,10 +262,11 @@ $CSS
 <body>
 <div class="wrap">
   <div class="top"><a class="site" href="../../">Global Tectonic Activity</a><span class="crumbs"><a href="../../">Live map</a> &rsaquo; $placeLinks &rsaquo; $(Esc $name)</span></div>
-  <h1>$(Esc $name)</h1>
-  <div class="meta">$(Esc $kind) &middot; $(Esc $place)</div>
+  <h1>$(Esc "$name$volcWord")</h1>
+  <div class="meta">$(Esc $kind) &middot; $(Esc $place)$(if ($rep) { ' &middot; <a href="#latest">Erupting now</a>' } elseif ($yr) { " &middot; Last eruption $yr" })</div>
   <p class="lead">$(Esc $lead)</p>
-  <div class="go"><a class="main" href="$mapUrl">Open on the live map</a><a href="$url3d">Explore in 3D</a></div>
+  <div class="go"><a class="main" href="$mapUrl">Open on the live map</a><a href="$url3d">Explore in 3D</a>$(if ($erHtml) { '<a href="#eruptions">Eruption history</a>' })</div>
+$repHtml
   <figure><a href="$url3d"><img src="$imgUrl" width="1200" height="630" alt="3D terrain sketch of $(Esc $name), $(Esc $country), with contour lines" loading="eager"></a>
     <figcaption>3D terrain sketch of $(Esc $name), drawn from AWS Terrain Tiles elevation data. Open it in 3D to turn it, change the vertical scale and cut through the crater.</figcaption></figure>
   <main>
@@ -168,6 +276,7 @@ $factsHtml
     </dl>
 $descHtml
 $camHtml
+$erHtml
 $paperHtml
 $nearHtml
   </main>
@@ -291,8 +400,16 @@ $(Get-Footer $up)
 }
 
 # ---- write ----
-$partial = $Only.Count -or $Country.Count
 $dir = Join-Path $root 'volcano'; New-Item -ItemType Directory -Force $dir | Out-Null
+if ($Activity) {
+    # this week's volcanoes, plus pages still showing an older report (so it comes off them)
+    $Only = @($volcs | Where-Object { $actById.ContainsKey("$($_.id)") } | ForEach-Object slug)
+    $Only += @(Get-ChildItem -LiteralPath $dir -Directory | Where-Object {
+        $f = Join-Path $_.FullName 'index.html'; (Test-Path -LiteralPath $f) -and [IO.File]::ReadAllText($f, $enc).Contains('id="latest"') } | ForEach-Object Name)
+    $Only = @($Only | Select-Object -Unique)
+    if (-not $Only.Count) { Write-Host 'No volcanoes in the weekly report; no pages to update.'; return }
+}
+$partial = $Only.Count -or $Country.Count
 $written = 0; $keep = @{}
 for ($i = 0; $i -lt $volcs.Count; $i++) {
     $v = $volcs[$i]

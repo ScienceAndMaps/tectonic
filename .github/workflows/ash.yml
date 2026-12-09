@@ -49,10 +49,20 @@ jobs:
         shell: pwsh
         run: ./scripts/Make-EruptingPage.ps1
 
+      # the Focus Pages (volcano/<slug>/) of this week's volcanoes get the new report (and the year in their title);
+      # pages of volcanoes that have left the report lose it. Only when a new report has just come in (about a minute).
+      - name: Focus Pages of this week's volcanoes
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git diff --quiet -- data/activity.js
+          if ($LASTEXITCODE) { ./scripts/Make-VolcanoPages.ps1 -Activity } else { 'No new report; Focus Pages left as they are.' }
+          exit 0
+
       - name: Commit if changed
         id: commit
         run: |
-          git add data/ash.js data/activity.js erupting api/erupting.json api/ash.geojson
+          git add data/ash.js data/activity.js erupting api/erupting.json api/ash.geojson volcano
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'

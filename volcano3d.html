@@ -230,6 +230,7 @@ const V = VOLC.find(v => v.id === want || v.slug === want) || VOLC.find(v => v.n
 // Half-width of the block, metres. Normally measured from the terrain (see measureEdifice); ?km= overrides.
 const KM_PARAM = params.get('km') ? +params.get('km') * 1000 : null;
 let HALF = KM_PARAM || 22000;
+const REPAIRS = { deep: 0, spikes: 0, coarse: 0 };   // faulty elevation pixels mended (loadDEM, sample), for checking
 let SC = HALF / 22000;                               // scale factor for sizes tuned on a 22 km block
 const N = 512;                                       // grid resolution per side
 let DEM_Z = 12;                                      // terrain tile zoom, chosen to suit the block size
@@ -238,6 +239,8 @@ const active = V && V.lastYear != null && NOW_YEAR - V.lastYear <= 1;
 const SHOT = params.get('shot') === '1';     // still image for social previews: the sketch alone, nothing else
 const EMBED = params.get('embed') === '1' || SHOT;   // small preview in the map's side panel: no controls or annotations
 if (SHOT) document.body.classList.add('shot');
+const SCAN = params.get('scan') === '1';
+const NO_REPAIR = params.get('norepair') === '1';   // for comparison: the elevation tiles exactly as they come     // measure the terrain and report it, without drawing (see init)
 const MODAL = params.get('modal') === '1';   // full viewer opened over the map: the map supplies the close button
 if (MODAL) document.body.classList.add('modal');
 // Esc inside this frame never reaches the map page, so ask it to close the viewer
@@ -340,10 +343,12 @@ async function loadDEM(z, half, label) {
   const data = ctx.getImageData(0, 0, w, h).data;
   const H = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) H[i] = data[i * 4] * 256 + data[i * 4 + 1] + data[i * 4 + 2] / 256 - 32768;
+  if (!NO_REPAIR) (() => {
   // Some tiles hold faulty patches far deeper than any ocean (e.g. -24,000 m beside Kick 'em Jenny), which made
   // the block kilometres deep. Fill such pixels in from their good neighbours, a ring at a time.
   const bad = new Uint8Array(w * h); let todo = [];
   for (let i = 0; i < w * h; i++) if (H[i] < -11000) { bad[i] = 1; todo.push(i); }   // (the deepest ocean: ~10,935 m)
+  const deepN = todo.length;
   for (let pass = 0; todo.length && pass < 2000; pass++) {
     const fill = [], next = [];
     for (const i of todo) {
@@ -359,6 +364,49 @@ async function loadDEM(z, half, label) {
     todo = next;
   }
   for (const i of todo) H[i] = 0;   // a wholly faulty area (none known): flat sea level rather than an abyss
+  // Spikes: lone pixels (or clumps of two or three) standing far above or below everything around them, e.g. 450 m
+  // islets in 850 m of sea off Jan Mayen. Real ground can't step that much in one pixel, so take the median of the
+  // eight neighbours instead. The step allowed grows with the pixel size (~10 m at zoom 14, ~150 m at zoom 10).
+  const pix = 156543.03 * Math.cos(V.lat * Math.PI / 180) / 2 ** z, STEP = Math.max(120, 4 * pix);
+  const nb = new Float32Array(8);
+  let spikes = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    const S = H.slice();
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x, v = S[i];
+      nb[0] = S[i - w - 1]; nb[1] = S[i - w]; nb[2] = S[i - w + 1]; nb[3] = S[i - 1];
+      nb[4] = S[i + 1]; nb[5] = S[i + w - 1]; nb[6] = S[i + w]; nb[7] = S[i + w + 1];
+      let lo = Infinity, hi = -Infinity; for (let k = 0; k < 8; k++) { if (nb[k] < lo) lo = nb[k]; if (nb[k] > hi) hi = nb[k]; }
+      if (v <= hi + STEP && v >= lo - STEP && hi - lo <= 2 * STEP) continue;   // (quick test: nothing to do here)
+      nb.sort(); const med = (nb[3] + nb[4]) / 2;
+      if (Math.abs(v - med) > STEP) { H[i] = med; spikes++; }
+    }
+  }
+  // Wider faults: towers and pits a few pixels across (up to ~9), like the columns along Jan Mayen's coast. Compare
+  // each pixel with the ground smoothed by a 9-pixel "opening" (the lowest point nearby, then the highest of those)
+  // and its opposite: anything that tall and that narrow isn't real. Broad forms, ridges and sea cliffs keep their shape.
+  const R = 4, TALL = 1.25 * STEP;
+  const filt = (src, useMax) => {       // a (2R+1)-pixel square min or max filter, rows then columns
+    const a = new Float32Array(w * h), b = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let m = useMax ? -Infinity : Infinity;
+      for (let k = Math.max(0, x - R); k <= Math.min(w - 1, x + R); k++) { const v = src[y * w + k]; m = useMax ? (v > m ? v : m) : (v < m ? v : m); }
+      a[y * w + x] = m;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let m = useMax ? -Infinity : Infinity;
+      for (let k = Math.max(0, y - R); k <= Math.min(h - 1, y + R); k++) { const v = a[k * w + x]; m = useMax ? (v > m ? v : m) : (v < m ? v : m); }
+      b[y * w + x] = m;
+    }
+    return b;
+  };
+  const opened = filt(filt(H, false), true), closed = filt(filt(H, true), false);
+  for (let i = 0; i < w * h; i++) {
+    if (H[i] - opened[i] > TALL) { H[i] = opened[i]; spikes++; }
+    else if (closed[i] - H[i] > TALL) { H[i] = closed[i]; spikes++; }
+  }
+  REPAIRS.deep += deepN; REPAIRS.spikes += spikes;
+  })();
   const ox = tx0 * 256, oy = ty0 * 256;
   return (lat, lon) => {               // bilinear sample
     let [px, py] = worldPxZ(lat, lon); px -= ox + 0.5; py -= oy + 0.5;
@@ -1028,7 +1076,7 @@ async function init() {
       // At sea, use the coarse sea floor throughout: the detailed tiles hold 0 m there, or patchy survey strips
       // where a seabed has been mapped, and mixing those with the coarse data left seams. Land keeps the detail.
       // A detailed depth more than 1 km below the coarse one is a faulty patch (as beside Kick 'em Jenny), not seabed.
-      if (DEM_Z > 10 && e <= 0.01) { const c = coarse(lat, lon); if (c < -50 || (Math.abs(e) < 0.01 && c < -1) || e < c - 1000) e = c; }
+      if (DEM_Z > 10 && e <= 0.01) { const c = coarse(lat, lon); const junk = !NO_REPAIR && e < c - 1000; if (junk) REPAIRS.coarse++; if (c < -50 || (Math.abs(e) < 0.01 && c < -1) || junk) e = c; }
       // land volcanoes: the sea is drawn as a flat water surface; below-sea-level volcanoes keep the true floor
       return SUBMARINE ? e : Math.max(e, 0);
     };
@@ -1080,6 +1128,12 @@ async function init() {
   $('interval').value = ci; $('interval').dispatchEvent(new Event('change'));
   wallUniforms.uBase.value = baseElev;
   terrainMat.uniforms.uVent.value.set(vent.x, vent.z);
+  if (SCAN) {   // ?scan=1: report the terrain measurements and repairs (for checking every volcano), and stop
+    const r = { slug: V.slug, half: HALF, zoom: DEM_Z, summit: Math.round(summit.y), gvp: V.elev, floor: Math.round(minE), base: Math.round(baseElev), ...REPAIRS };
+    document.body.dataset.scan = JSON.stringify(r);
+    if (parent !== window) parent.postMessage({ scan: r }, '*');
+    return;
+  }
 
   // labels (none in the small preview)
   if (!EMBED) leaderLabel(`${V.name}<small>${Math.round(summit.y).toLocaleString()} m (DEM) · ${V.elev?.toLocaleString()} m (GVP)</small>`,

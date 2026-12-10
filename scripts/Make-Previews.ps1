@@ -14,12 +14,14 @@
 
   .\scripts\Make-Previews.ps1                       # everything missing
   .\scripts\Make-Previews.ps1 -Only villarrica,mayon -Force   # just these, redone
+  .\scripts\Make-Previews.ps1 -Only villarrica -Force -Only3D # just their 3D sketches
 #>
 param(
     [double]$Minutes = 300,                  # stop starting new volcanoes after this long
     [string]$Base = 'http://localhost:8080/',
     [string[]]$Only,                         # slugs to render (default: all)
     [switch]$Force,                          # redo images that already exist (with -Only)
+    [switch]$Only3D,                         # just the 3D sketches (e.g. after a change to the 3D view)
     [string]$Chrome,
     [int]$Port = 9223,
     [int]$Shard = 0, [int]$Shards = 1        # this copy takes every Shards-th volcano (the GitHub job splits the list
@@ -51,7 +53,7 @@ $todo = foreach ($v in $volcs) {
     if (-not $v.slug -or ($Only -and $Only -notcontains $v.slug)) { continue }
     $n++; if ($n % $Shards -ne $Shard) { continue }
     $map = Join-Path $outMap "$($v.slug).jpg"; $d3 = Join-Path $out3d "$($v.slug).jpg"
-    $needMap = $Force -or -not (Test-Path -LiteralPath $map); $need3d = $Force -or -not (Test-Path -LiteralPath $d3)
+    $needMap = -not $Only3D -and ($Force -or -not (Test-Path -LiteralPath $map)); $need3d = $Force -or -not (Test-Path -LiteralPath $d3)
     if ($needMap -or $need3d) { [pscustomobject]@{ v = $v; map = $map; d3 = $d3; needMap = $needMap; need3d = $need3d } }
 }
 $todo = @($todo)

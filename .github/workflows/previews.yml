@@ -1,7 +1,8 @@
 # Renders volcanoes' link-preview images (previews/<name>.jpg: the site opened at that volcano; previews/3d/
 # <name>.jpg: its 3D sketch) with headless Chrome, split across 8 machines, then points the share pages (v/) at them.
 # Run by hand only, from the Actions tab: once for the first full set (2-3 hours), or with "Redraw every image" after
-# changing how they look. New volcanoes get their images from the weekly volcano data job instead.
+# changing how they look, or with "Just redraw the 3D sketches listed" for a few (e.g. after a terrain fix).
+# New volcanoes get their images from the weekly volcano data job instead.
 name: Link preview images
 
 on:
@@ -9,6 +10,10 @@ on:
     inputs:
       redo:
         description: 'Redraw every image (e.g. after changing how they look)'
+        type: boolean
+        default: false
+      redraw3d:
+        description: 'Just redraw the 3D sketches listed in previews/redraw-3d.txt (one name per line)'
         type: boolean
         default: false
 
@@ -37,7 +42,12 @@ jobs:
           Start-Process pwsh -ArgumentList '-NoProfile', '-File', 'scripts/Serve.ps1', '-Port', '8080'
           for ($i = 0; $i -lt 30; $i++) { try { Invoke-WebRequest http://localhost:8080/ -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep 1 } }
           $redo = '${{ inputs.redo }}' -eq 'true'
-          ./scripts/Make-Previews.ps1 -Shard ${{ matrix.shard }} -Shards 8 -Minutes 290 -Force:$redo
+          if ('${{ inputs.redraw3d }}' -eq 'true') {
+            $list = @(Get-Content previews/redraw-3d.txt | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^#' })
+            ./scripts/Make-Previews.ps1 -Only $list -Force -Only3D -Shard ${{ matrix.shard }} -Shards 8 -Minutes 290
+          } else {
+            ./scripts/Make-Previews.ps1 -Shard ${{ matrix.shard }} -Shards 8 -Minutes 290 -Force:$redo
+          }
 
       - name: Save them
         run: |

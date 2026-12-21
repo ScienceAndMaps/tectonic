@@ -43,7 +43,9 @@ $thisYear = (Get-Date).ToUniversalTime().Year
 if (Test-Path (Join-Path $root 'data/activity.js')) {
     $act = Read-DataJs 'data/activity.js' 'ACTIVITY'
     $actWeek = "$($act.week)"; if ($act.url) { $actUrl = "$($act.url)" }
-    if ($act.fetched) { $thisYear = [int]"$($act.fetched)".Substring(0, 4) }
+    # PowerShell 7 (GitHub Actions) reads "2026-12-17T..." as a date; Windows PowerShell 5.1 keeps it as text
+    if ($act.fetched -is [datetime]) { $thisYear = $act.fetched.Year }
+    elseif ("$($act.fetched)" -match '^(\d{4})-') { $thisYear = [int]$Matches[1] }
     foreach ($e in @(Get-Entries $act.volcanoes)) { $actById["$($e.Name)"] = $e.Value }
 }
 

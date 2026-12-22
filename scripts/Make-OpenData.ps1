@@ -185,6 +185,7 @@ $(Get-Footer $up)
 </html>
 "@
 Save 'open-data/index.html' $page
+if ($written -contains 'open-data/index.html') { Set-SitemapDates "${Site}open-data/" }
 
 # ---- llms.txt ----
 $llms = @"

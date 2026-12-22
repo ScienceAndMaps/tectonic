@@ -42,6 +42,13 @@ jobs:
         shell: pwsh
         run: ./scripts/Get-Activity.ps1   # keeps the current file if the report can't be read
 
+      # which volcanoes the ash warnings name, and the last day each was named (data/ash_seen.csv): what the pages below
+      # go by between weekly reports, or when the report is late
+      - name: Volcanoes named in the ash warnings
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/Get-AshSeen.ps1
+
       # erupting/: the page listing this week's eruptions, for search engines (only rewritten when the report changes),
       # and the open-data copies api/erupting.json and api/ash.geojson
       - name: Erupting this week page
@@ -50,19 +57,20 @@ jobs:
         run: ./scripts/Make-EruptingPage.ps1
 
       # the Focus Pages (volcano/<slug>/) of this week's volcanoes get the new report (and the year in their title);
-      # pages of volcanoes that have left the report lose it. Only when a new report has just come in (about a minute).
+      # pages of volcanoes that have left the report lose it. The same for volcanoes with ash warnings ("Is it erupting
+      # now?"). Only when a new report has come in or a volcano is named in a warning on a new day (about a minute).
       - name: Focus Pages of this week's volcanoes
         continue-on-error: true
         shell: pwsh
         run: |
-          git diff --quiet -- data/activity.js
-          if ($LASTEXITCODE) { ./scripts/Make-VolcanoPages.ps1 -Activity } else { 'No new report; Focus Pages left as they are.' }
+          git diff --quiet -- data/activity.js data/ash_seen.csv
+          if ($LASTEXITCODE) { ./scripts/Make-VolcanoPages.ps1 -Activity } else { 'No new report or ash; Focus Pages left as they are.' }
           exit 0
 
       - name: Commit if changed
         id: commit
         run: |
-          git add data/ash.js data/activity.js erupting api/erupting.json api/ash.geojson volcano
+          git add data/ash.js data/activity.js data/ash_seen.csv erupting api/erupting.json api/ash.geojson volcano sitemap.xml
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'

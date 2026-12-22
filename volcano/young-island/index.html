@@ -50,6 +50,7 @@ footer a { color: var(--faint); }
 @media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
 section.latest { margin: 18px 0 8px; padding: 14px 18px 10px; border-left: 4px solid var(--red); background: rgba(255,255,255,.35); border-radius: 0 6px 6px 0; }
 section.latest h2 { margin-top: 0; }
+section.now { margin: 0 0 16px; max-width: 680px; } section.now h2 { margin: 0 0 4px; } section.now p { margin: 0; }
 section.latest p { margin: 0 0 8px; }
 .tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .04em; text-transform: none; background: #f7e4ce; border: 1px solid #b98a5c; }
 .tag.new { background: var(--red); border-color: var(--red); color: #fff; }
@@ -70,6 +71,10 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
   <div class="meta">Stratovolcano &middot; Antarctica</div>
   <p class="lead">Young Island is a stratovolcano in Antarctica, rising to 1,340 m. Explore it in 3D, and see it on the live map of eruptions, earthquakes and ash clouds.</p>
   <div class="go"><a class="main" href="../../?v=young-island">Open on the live map</a><a href="../../?v=young-island&amp;3d=1">Explore in 3D</a></div>
+  <section class="now" id="now">
+    <h2>Is Young Island erupting now?</h2>
+    <p><strong>No eruption is reported there at present</strong>, and none is confirmed in the last 12,000 years or so.</p>
+  </section>
 
   <figure><a href="../../?v=young-island&amp;3d=1"><img src="https://scienceandmaps.github.io/tectonic/previews/3d/young-island.jpg" width="1200" height="630" alt="3D terrain sketch of Young Island, Antarctica, with contour lines" loading="eager"></a>
     <figcaption>3D terrain sketch of Young Island, drawn from AWS Terrain Tiles elevation data. Open it in 3D to turn it, change the vertical scale and cut through the crater.</figcaption></figure>
@@ -92,7 +97,7 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
     <h2>Most-cited research</h2>
     <ul class="plain"><li><a href="https://doi.org/10.1016/0012-821x(91)90232-7" rel="noopener">Th, Pb, and Sr isotope variations in young island arc volcanics and oceanic sediments</a><br><span class="src">1991 &middot; Earth and Planetary Science Letters &middot; cited 152 times</span></li><li><a href="https://doi.org/10.1016/j.lithos.2014.10.005" rel="noopener">The magmatic evolution of young island arc crust observed in gabbroic to tonalitic xenoliths from Raoul Island, Kermadec Island Arc</a><br><span class="src">2014 &middot; Lithos &middot; cited 20 times</span></li></ul>
     <h2>Nearby volcanoes</h2>
-    <div class="near"><a href="../buckle-island/">Buckle Island <span>53 km</span></a><a href="../sturge-island/">Sturge Island <span>150 km</span></a><a href="../pleiades-the/">Pleiades, The <span>705 km</span></a><a href="../melbourne/">Melbourne <span>886 km</span></a><a href="../mcmurdo-province-at-76-8-s/">McMurdo Province at 76.8&#176;S <span>1,158 km</span></a><a href="../erebus/">Erebus <span>1,245 km</span></a></div>
+    <div class="near"><a href="../buckle-island/">Buckle Island <span>53 km</span></a><a href="../sturge-island/">Sturge Island <span>150 km</span></a><a href="../pleiades-the/">The Pleiades <span>705 km</span></a><a href="../melbourne/">Mount Melbourne <span>886 km</span></a><a href="../mcmurdo-province-at-76-8-s/">McMurdo Province at 76.8&#176;S <span>1,158 km</span></a><a href="../erebus/">Mount Erebus <span>1,245 km</span></a></div>
   </main>
   <footer>
     <p>More: <a href="../../erupting/">Volcanoes erupting this week</a> &middot; <a href="../../country/">Volcanoes by country</a> &middot; <a href="../../open-data/">Open data</a></p>

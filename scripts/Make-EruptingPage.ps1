@@ -5,7 +5,7 @@
   A plain page, for search engines and the people they send, listing the volcanoes in this week's Smithsonian / USGS
   Weekly Volcanic Activity Report (data/activity.js, from Get-Activity.ps1): each with its report, 3D sketch and links
   to the live map, the 3D view and its Focus Page (volcano/<slug>/). Run by the ash job after the report is read; the
-  page is only rewritten when the report changes (once a week).
+  page is only rewritten when the report, or the list of volcanoes with ash warnings, changes (about once a day).
 
   .\scripts\Make-EruptingPage.ps1
 #>
@@ -31,8 +31,8 @@ $week = "$($act.week)"; $reportUrl = if ($act.url) { "$($act.url)" } else { 'htt
 # this week's volcanoes: new eruptions first, then by name
 $list = @(Get-Entries $act.volcanoes | ForEach-Object {
     $v = $byId["$($_.Name)"]
-    if ($v) { [pscustomobject]@{ v = $v; a = $_.Value; name = (Get-DisplayName $v); isNew = ("$($_.Value.status)" -eq 'new') } }
-} | Sort-Object @{ e = { -not $_.isNew } }, name)
+    if ($v) { [pscustomobject]@{ v = $v; a = $_.Value; name = (Get-CommonName $v); gvpName = (Get-DisplayName $v); isNew = ("$($_.Value.status)" -eq 'new') } }
+} | Sort-Object @{ e = { -not $_.isNew } }, gvpName)
 if (-not $list.Count) { Write-Host 'Erupting page: no volcanoes in this week''s report; page left as it is.'; return }
 
 $nNew = @($list | Where-Object isNew).Count
@@ -41,6 +41,13 @@ function Join-Names($names) { if ($names.Count -le 1) { "$($names -join '')" } e
 $countTxt = "$($list.Count) volcano$(if ($list.Count -ne 1) { 'es' })"
 $newTxt = if ($nNew) { ", with new activity at $(Join-Names $newNames)" } else { '' }
 $weekTxt = if ($week) { " in the week of $week" } else { ' this week' }
+# the weekly report can be late (the Smithsonian's feed stopped for weeks in December 2026): then say so. The volcanoes
+# named in ash warnings in the last three days (Get-AshSeen.ps1) are listed either way
+$fresh = Test-WeekFresh $week
+$lateHtml = if ($fresh) { '' } else { "`n  <p class=""lead"">This is the latest report we have: the Smithsonian's data feed hasn't given us a newer one yet. Their <a href=""$(Esc $reportUrl)"" rel=""noopener"">own page</a> may have one.</p>" }
+$ashList = @($volcs | Where-Object { $_.slug -and (Get-RecentAsh $_) } | Sort-Object { Get-DisplayName $_ })
+$ashHtml = if ($ashList.Count) { "`n  <h2 id=""ash"">Volcanic ash reported in the last few days</h2>`n  <p>Named in warnings to aircraft, with the last day each was reported:</p>`n  <div class=""jump"">" +
+    (($ashList | ForEach-Object { "<a href=""../volcano/$($_.slug)/"">$(Esc (Get-CommonName $_)) &middot; $((Format-Day (Get-RecentAsh $_)) -replace ' \d{4}$', '')</a>" }) -join '') + "</div>`n  <h2>In the weekly report</h2>" } else { '' }
 $lead = "$countTxt were reported erupting$weekTxt$newTxt. Each one below has its report, a 3D terrain sketch and links to the live map of eruptions, earthquakes and ash clouds."
 $metaDesc = "$countTxt erupting$weekTxt$newTxt. Weekly eruption reports, 3D volcano sketches and a live map of eruptions, earthquakes and ash clouds."
 
@@ -131,16 +138,16 @@ $EXTRA_CSS
 <body>
 <div class="wrap">
   <div class="top"><a class="site" href="../">Global Tectonic Activity</a><span class="crumbs"><a href="../">Live map</a> &rsaquo; Erupting this week</span></div>
-  <h1>Volcanoes erupting this week</h1>
+  <h1>Volcanoes erupting now</h1>
   <div class="meta">$(if ($week) { "$(Esc $week) &middot; " })$countTxt$(if ($nNew) { " &middot; $nNew new" })</div>
-  <p class="lead">$(Esc $lead)</p>
-  <div class="go"><a class="main" href="../">Open the live map</a><a href="$(Esc $reportUrl)" rel="noopener">The full weekly report</a></div>
+  <p class="lead">$(Esc $lead)</p>$lateHtml
+  <div class="go"><a class="main" href="../">Open the live map</a><a href="$(Esc $reportUrl)" rel="noopener">The full weekly report</a></div>$ashHtml
   <nav class="jump" aria-label="This week's volcanoes">$jump</nav>
   <main>
 $($items -join "`n")
   </main>
   <footer>
-    <p>Reports from the <a href="https://volcano.si.edu/reports_weekly.cfm">Smithsonian / USGS Weekly Volcanic Activity Report</a>, published on Wednesdays; this page follows it automatically.
+    <p>Reports from the <a href="https://volcano.si.edu/reports_weekly.cfm">Smithsonian / USGS Weekly Volcanic Activity Report</a>, published on Thursdays; this page follows it automatically.
     For eruptions since then, ash advisories update every 30 minutes on the <a href="../">live map</a>.</p>
     <p>More: <a href="../country/">Volcanoes by country</a> &middot; <a href="../open-data/">Open data</a> (this list as <a href="../api/erupting.json">JSON</a>)</p>
     <p><a href="../">Global Tectonic Activity</a>: a live map of volcanoes, earthquakes and volcanic ash clouds worldwide, with a 3D terrain sketch of every volcano.
@@ -155,6 +162,7 @@ $dir = Join-Path $root 'erupting'; $path = Join-Path $dir 'index.html'
 if (-not (Test-Path -LiteralPath $path) -or [IO.File]::ReadAllText($path, $enc) -ne $html) {
     New-Item -ItemType Directory -Force $dir | Out-Null
     [IO.File]::WriteAllText($path, $html, $enc)
+    Set-SitemapDates $url
     Write-Host "Erupting page: written ($countTxt, $nNew new)"
 } else { Write-Host 'Erupting page: unchanged' }
 

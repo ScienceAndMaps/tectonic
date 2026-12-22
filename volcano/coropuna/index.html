@@ -50,6 +50,7 @@ footer a { color: var(--faint); }
 @media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
 section.latest { margin: 18px 0 8px; padding: 14px 18px 10px; border-left: 4px solid var(--red); background: rgba(255,255,255,.35); border-radius: 0 6px 6px 0; }
 section.latest h2 { margin-top: 0; }
+section.now { margin: 0 0 16px; max-width: 680px; } section.now h2 { margin: 0 0 4px; } section.now p { margin: 0; }
 section.latest p { margin: 0 0 8px; }
 .tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .04em; text-transform: none; background: #f7e4ce; border: 1px solid #b98a5c; }
 .tag.new { background: var(--red); border-color: var(--red); color: #fff; }
@@ -70,6 +71,10 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
   <div class="meta">Stratovolcano &middot; Peru</div>
   <p class="lead">Coropuna is a stratovolcano in Peru, rising to 6,377 m. Explore it in 3D, and see it on the live map of eruptions, earthquakes and ash clouds.</p>
   <div class="go"><a class="main" href="../../?v=coropuna">Open on the live map</a><a href="../../?v=coropuna&amp;3d=1">Explore in 3D</a></div>
+  <section class="now" id="now">
+    <h2>Is Coropuna erupting now?</h2>
+    <p><strong>No eruption is reported there at present</strong>, and none is confirmed in the last 12,000 years or so.</p>
+  </section>
 
   <figure><a href="../../?v=coropuna&amp;3d=1"><img src="https://scienceandmaps.github.io/tectonic/previews/3d/coropuna.jpg" width="1200" height="630" alt="3D terrain sketch of Coropuna, Peru, with contour lines" loading="eager"></a>
     <figcaption>3D terrain sketch of Coropuna, drawn from AWS Terrain Tiles elevation data. Open it in 3D to turn it, change the vertical scale and cut through the crater.</figcaption></figure>
@@ -92,7 +97,7 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
     <h2>Most-cited research</h2>
     <ul class="plain"><li><a href="https://doi.org/10.1007/bf02597224" rel="noopener">Trace element distribution in the cainozoic lavas of Nevado Coropuna and Andagua Valley, Central Andes of Southern Peru</a><br><span class="src">1978 &middot; Bulletin of Volcanology &middot; cited 35 times</span></li><li><a href="https://doi.org/10.18687/laccei2023.1.1.1202" rel="noopener">Spatiotemporal analysis of glacial retreat at the Coropuna and Solimana volcanoes in Peru, using NDWI calculation between 1986 - 2022</a><br><span class="src">2023 &middot; LACCEI International Multi-Conference for Engineering, Education and Technology (LACCEI) &middot; cited 3 times</span></li><li><a href="https://ui.adsabs.harvard.edu/abs/2015EGUGA..1712592U" rel="noopener">Geophysical surveys on permafrost in Coropuna and Chachani volcanoes (southern Peru)</a><br><span class="src">2015 &middot; EGU General Assembly Conference Abstracts &middot; cited 3 times</span></li></ul>
     <h2>Nearby volcanoes</h2>
-    <div class="near"><a href="../andahua-orcopampa/">Andahua-Orcopampa <span>36 km</span></a><a href="../huambo/">Huambo <span>68 km</span></a><a href="../auquihuato-cerro/">Auquihuato, Cerro <span>76 km</span></a><a href="../sabancaya/">Sabancaya <span>90 km</span></a><a href="../misti-el/">Misti, El <span>159 km</span></a><a href="../quimsachata-oroscocha/">Quimsachata-Oroscocha <span>207 km</span></a></div>
+    <div class="near"><a href="../andahua-orcopampa/">Andahua-Orcopampa <span>36 km</span></a><a href="../huambo/">Huambo <span>68 km</span></a><a href="../auquihuato-cerro/">Cerro Auquihuato <span>76 km</span></a><a href="../sabancaya/">Sabancaya <span>90 km</span></a><a href="../misti-el/">El Misti <span>159 km</span></a><a href="../quimsachata-oroscocha/">Quimsachata-Oroscocha <span>207 km</span></a></div>
   </main>
   <footer>
     <p>More: <a href="../../erupting/">Volcanoes erupting this week</a> &middot; <a href="../../country/">Volcanoes by country</a> &middot; <a href="../../open-data/">Open data</a></p>

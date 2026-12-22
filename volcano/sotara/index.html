@@ -50,6 +50,7 @@ footer a { color: var(--faint); }
 @media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
 section.latest { margin: 18px 0 8px; padding: 14px 18px 10px; border-left: 4px solid var(--red); background: rgba(255,255,255,.35); border-radius: 0 6px 6px 0; }
 section.latest h2 { margin-top: 0; }
+section.now { margin: 0 0 16px; max-width: 680px; } section.now h2 { margin: 0 0 4px; } section.now p { margin: 0; }
 section.latest p { margin: 0 0 8px; }
 .tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .04em; text-transform: none; background: #f7e4ce; border: 1px solid #b98a5c; }
 .tag.new { background: var(--red); border-color: var(--red); color: #fff; }
@@ -70,6 +71,10 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
   <div class="meta">Stratovolcano &middot; Colombia</div>
   <p class="lead">Sotara is a stratovolcano in Colombia, rising to 4,400 m. Explore it in 3D, and see it on the live map of eruptions, earthquakes and ash clouds.</p>
   <div class="go"><a class="main" href="../../?v=sotara">Open on the live map</a><a href="../../?v=sotara&amp;3d=1">Explore in 3D</a></div>
+  <section class="now" id="now">
+    <h2>Is Sotara erupting now?</h2>
+    <p><strong>No eruption is reported there at present</strong>, and none is confirmed in the last 12,000 years or so.</p>
+  </section>
 
   <figure><a href="../../?v=sotara&amp;3d=1"><img src="https://scienceandmaps.github.io/tectonic/previews/3d/sotara.jpg" width="1200" height="630" alt="3D terrain sketch of Sotara, Colombia, with contour lines" loading="eager"></a>
     <figcaption>3D terrain sketch of Sotara, drawn from AWS Terrain Tiles elevation data. Open it in 3D to turn it, change the vertical scale and cut through the crater.</figcaption></figure>
@@ -94,7 +99,7 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
     <h2>Most-cited research</h2>
     <ul class="plain"><li><a href="https://doi.org/10.15083/0000033353" rel="noopener">42. Fundamental Research for Predicting Volcanic Eruptions(Part 2) : Seismometrrcal Surveys of Volcanoes in Japan and Volcano Sotara in Colombia</a><br><span class="src">1969 &middot; 東京大学地震研究所彙報 &middot; cited 14 times</span></li><li><a href="https://doi.org/10.1016/j.jvolgeores.2017.05.021" rel="noopener">Monitoring remote volcanoes: The 2010–2012 unrest at Sotar&#225; volcano (Colombia)</a><br><span class="src">2017 &middot; Journal of Volcanology and Geothermal Research &middot; cited 10 times</span></li><li><a href="https://doi.org/10.1029/2025jb031856" rel="noopener">Satellite Geodesy Reveals Shallow, Transient Magma Intrusions at Sotar&#225; Volcano, Colombia</a><br><span class="src">2025 &middot; Journal of Geophysical Research Solid Earth &middot; cited 1 times</span></li></ul>
     <h2>Nearby volcanoes</h2>
-    <div class="near"><a href="../purace/">Purace <span>31 km</span></a><a href="../dona-juana/">Dona Juana <span>78 km</span></a><a href="../huila-nevado-del/">Huila, Nevado del <span>111 km</span></a><a href="../galeras/">Galeras <span>131 km</span></a><a href="../azufral/">Azufral <span>166 km</span></a><a href="../cumbal/">Cumbal <span>192 km</span></a></div>
+    <div class="near"><a href="../purace/">Purace <span>31 km</span></a><a href="../dona-juana/">Dona Juana <span>78 km</span></a><a href="../huila-nevado-del/">Nevado del Huila <span>111 km</span></a><a href="../galeras/">Galeras <span>131 km</span></a><a href="../azufral/">Azufral <span>166 km</span></a><a href="../cumbal/">Cumbal <span>192 km</span></a></div>
   </main>
   <footer>
     <p>More: <a href="../../erupting/">Volcanoes erupting this week</a> &middot; <a href="../../country/">Volcanoes by country</a> &middot; <a href="../../open-data/">Open data</a></p>

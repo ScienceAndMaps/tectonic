@@ -26,6 +26,40 @@ function Get-Entries($o) {
 
 # GVP files some names back to front ("Ojos del Salado, Nevados", "Chillan, Nevados de"): read them the right way
 function Get-DisplayName($v) { $name = "$($v.name)"; if ($name -match '^(.+?), (.+)$') { $name = "$($Matches[2]) $($Matches[1])" }; $name }
+# the everyday name, where it differs from GVP's ("Fujisan" -> "Mount Fuji", "Aira" -> "Sakurajima (Aira)"), and other
+# names people use: data/common_names.csv (slug, name, also - split by ;), kept by hand
+$COMMON = @{}
+$commonFile = Join-Path $root 'data/common_names.csv'
+if (Test-Path -LiteralPath $commonFile) { Import-Csv $commonFile -Encoding UTF8 | ForEach-Object { $COMMON["$($_.slug)"] = $_ } }
+function Get-CommonName($v) { $c = $COMMON["$($v.slug)"]; if ($c -and $c.name) { "$($c.name)" } else { Get-DisplayName $v } }
+# the names not already in the everyday name, GVP's own included (one at a time: collect with @(...))
+function Get-OtherNames($v) {
+    $c = $COMMON["$($v.slug)"]; if (-not $c) { return }
+    $n = "$($c.name)"
+    @(Get-DisplayName $v) + @("$($c.also)" -split ';') | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -and $n.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -lt 0 } | Select-Object -Unique
+}
+function Join-Words($w) { $w = @($w); if ($w.Count -le 1) { "$($w -join '')" } else { ($w[0..($w.Count - 2)] -join ', ') + ' and ' + $w[-1] } }
+
+# ---- dates, and what is current ----
+$TODAY = (Get-Date).ToUniversalTime().Date
+# "2026-12-21" from a time in a data file (PowerShell 7 reads those as dates, Windows PowerShell 5.1 as text)
+function Get-IsoDay($x) { if ($x -is [datetime]) { $x.ToString('yyyy-MM-dd', $inv) } elseif ("$x" -match '^\d{4}-\d\d-\d\d') { $Matches[0] } else { '' } }
+function Format-Day([string]$iso) { [datetime]::ParseExact($iso, 'yyyy-MM-dd', $inv).ToString('d MMMM yyyy', $inv) }
+# is the weekly report the current one? It covers Thursday to Wednesday and comes out on the Thursday, so its last day is
+# about 8 days old when the next is due; past 12, the Smithsonian's feed has stopped (as in December 2026)
+function Test-WeekFresh([string]$week) {
+    $m = [regex]::Match($week, '(\d{1,2} \w+ \d{4})\s*$'); $d = [datetime]::MinValue
+    if (-not $m.Success -or -not [datetime]::TryParseExact($m.Groups[1].Value, 'd MMMM yyyy', $inv, [Globalization.DateTimeStyles]::None, [ref]$d)) { return $true }
+    ($TODAY - $d).TotalDays -le 12
+}
+# the volcanoes named in aviation ash warnings lately (Get-AshSeen.ps1): number -> last day
+$ASHDAY = @{}
+$ashSeenFile = Join-Path $root 'data/ash_seen.csv'
+if (Test-Path -LiteralPath $ashSeenFile) { Import-Csv $ashSeenFile -Encoding UTF8 | ForEach-Object { $ASHDAY["$($_.volcano_id)"] = "$($_.last_seen)" } }
+# that day, if in the last three days; else ''
+function Get-RecentAsh($v) { $d = $ASHDAY["$($v.id)"]; if ($d -and $d -ge $TODAY.AddDays(-3).ToString('yyyy-MM-dd', $inv)) { $d } else { '' } }
+
 function Get-Kind($v) {
     $k = (("$($v.type)" -replace '\((es|s)\)$', '').Trim()); if (-not $k) { $k = 'Volcano' }
     if ($v.elev -ne $null -and [double]$v.elev -lt 0) { $k = "Underwater $($k.ToLowerInvariant())" }
@@ -144,6 +178,21 @@ function Get-Footer([string]$up) {
 "@
 }
 function ConvertTo-Ld($o) { (($o | ConvertTo-Json -Depth 6 -Compress) -replace '</', '<\/') }
+# sitemap.xml's dates: when each page last changed (<lastmod>), as address -> yyyy-mm-dd
+function Get-SitemapDates {
+    $d = @{}; $p = Join-Path $root 'sitemap.xml'
+    if (Test-Path -LiteralPath $p) { foreach ($m in [regex]::Matches([IO.File]::ReadAllText($p, $enc), '<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>')) { $d[$m.Groups[1].Value] = $m.Groups[2].Value } }
+    $d
+}
+# marks these pages (already in the sitemap) as changed today
+function Set-SitemapDates([string[]]$urls) {
+    $p = Join-Path $root 'sitemap.xml'; if (-not $urls -or -not (Test-Path -LiteralPath $p)) { return }
+    $set = @{}; foreach ($u in $urls) { $set[$u] = $true }
+    $day = $TODAY.ToString('yyyy-MM-dd', $inv)
+    $lines = ([IO.File]::ReadAllText($p, $enc) -replace "`r`n", "`n") -split "`n" | ForEach-Object {
+        if ($_ -match '<loc>([^<]+)</loc>' -and $set.ContainsKey($Matches[1])) { "  <url><loc>$($Matches[1])</loc><lastmod>$day</lastmod></url>" } else { $_ } }
+    [void](Write-IfChanged $p ($lines -join "`n"))
+}
 function Write-IfChanged([string]$path, [string]$html) {
     $html = $html -replace "`r`n", "`n"
     if ((Test-Path -LiteralPath $path) -and [IO.File]::ReadAllText($path, $enc) -eq $html) { return $false }

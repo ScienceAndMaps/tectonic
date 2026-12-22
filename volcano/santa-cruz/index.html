@@ -50,6 +50,7 @@ footer a { color: var(--faint); }
 @media (max-width: 600px) { .wrap { padding: 14px 16px 32px; } h1 { font-size: 34px; margin-top: 20px; } .lead { font-size: 15.5px; } dl { gap: 3px 14px; } }
 section.latest { margin: 18px 0 8px; padding: 14px 18px 10px; border-left: 4px solid var(--red); background: rgba(255,255,255,.35); border-radius: 0 6px 6px 0; }
 section.latest h2 { margin-top: 0; }
+section.now { margin: 0 0 16px; max-width: 680px; } section.now h2 { margin: 0 0 4px; } section.now p { margin: 0; }
 section.latest p { margin: 0 0 8px; }
 .tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .04em; text-transform: none; background: #f7e4ce; border: 1px solid #b98a5c; }
 .tag.new { background: var(--red); border-color: var(--red); color: #fff; }
@@ -70,6 +71,10 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
   <div class="meta">Shield &middot; Ecuador</div>
   <p class="lead">Santa Cruz is a shield volcano in Ecuador, rising to 864 m. Explore it in 3D, and see it on the live map of eruptions, earthquakes and ash clouds.</p>
   <div class="go"><a class="main" href="../../?v=santa-cruz">Open on the live map</a><a href="../../?v=santa-cruz&amp;3d=1">Explore in 3D</a></div>
+  <section class="now" id="now">
+    <h2>Is Santa Cruz erupting now?</h2>
+    <p><strong>No eruption is reported there at present</strong>, and none is confirmed in the last 12,000 years or so.</p>
+  </section>
 
   <figure><a href="../../?v=santa-cruz&amp;3d=1"><img src="https://scienceandmaps.github.io/tectonic/previews/3d/santa-cruz.jpg" width="1200" height="630" alt="3D terrain sketch of Santa Cruz, Ecuador, with contour lines" loading="eager"></a>
     <figcaption>3D terrain sketch of Santa Cruz, drawn from AWS Terrain Tiles elevation data. Open it in 3D to turn it, change the vertical scale and cut through the crater.</figcaption></figure>
@@ -92,7 +97,7 @@ table.er td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
     <h2>Most-cited research</h2>
     <ul class="plain"><li><a href="https://archive-ouverte.unige.ch/unige:154345" rel="noopener">Dataci&#243;n de lavas bas&#225;ltica por 40 Ar/ 39 Ar y geolog&#237;a glacial de la regi&#243;n del lago Buenos Aires, provincia de Santa Cruz, Argentina</a><br><span class="src">1999 &middot; Revista de la Asociaci&#243;n Geol&#243;gica Argentina &middot; cited 112 times</span></li><li><a href="https://doi.org/10.1016/j.jvolgeores.2014.02.013" rel="noopener">A large and complete Jurassic geothermal field at Claudia, Deseado Massif, Santa Cruz, Argentina</a><br><span class="src">2014 &middot; Journal of Volcanology and Geothermal Research &middot; cited 52 times</span></li><li><a href="https://doi.org/10.1016/j.ijgeop.2024.01.006" rel="noopener">Geosites assessment in a volcanic hotspot environment and its impact on geotourism, Santa Cruz-Galapagos Islands, Ecuador</a><br><span class="src">2024 &middot; International Journal of Geoheritage and Parks &middot; cited 32 times</span></li></ul>
     <h2>Nearby volcanoes</h2>
-    <div class="near"><a href="../santiago/">Santiago <span>66 km</span></a><a href="../alcedo/">Alcedo <span>90 km</span></a><a href="../negra-sierra/">Negra, Sierra <span>96 km</span></a><a href="../san-cristobal-ecuador/">San Cristobal <span>103 km</span></a><a href="../marchena/">Marchena <span>107 km</span></a><a href="../genovesa/">Genovesa <span>112 km</span></a></div>
+    <div class="near"><a href="../santiago/">Santiago <span>66 km</span></a><a href="../alcedo/">Alcedo <span>90 km</span></a><a href="../negra-sierra/">Sierra Negra <span>96 km</span></a><a href="../san-cristobal-ecuador/">San Cristobal <span>103 km</span></a><a href="../marchena/">Marchena <span>107 km</span></a><a href="../genovesa/">Genovesa <span>112 km</span></a></div>
   </main>
   <footer>
     <p>More: <a href="../../erupting/">Volcanoes erupting this week</a> &middot; <a href="../../country/">Volcanoes by country</a> &middot; <a href="../../open-data/">Open data</a></p>

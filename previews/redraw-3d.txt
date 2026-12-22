@@ -1,3 +1,4 @@
+# pushing a change to this file redraws the 3D sketches it lists (.github/workflows/previews.yml); last: 22 December 2026
 # 3D sketches to redraw with the "Link preview images" job's "Just redraw the 3D sketches listed" option.
 # This list: volcanoes whose elevation tiles needed repairs (faulty deep patches or spikes), December 2026.
 abu

@@ -3,7 +3,7 @@
   Downloads the current volcanic ash advisories (international SIGMETs for volcanic ash) from the US Aviation
   Weather Center into data/ash.js, for testing the map locally.
 
-  On the published site this is done about every 30 minutes by .github/workflows/ash.yml.
+  On the published site this is done several times a day by .github/workflows/ash.yml.
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

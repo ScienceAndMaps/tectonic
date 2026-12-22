@@ -71,7 +71,7 @@
                              "@type":  "dcat:Dataset",
                              "dct:identifier":  "erupting",
                              "dct:title":  "Volcanoes erupting this week",
-                             "dct:description":  "The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Wednesdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.",
+                             "dct:description":  "The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Thursdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.",
                              "dcat:keyword":  [
                                                   "erupting volcanoes",
                                                   "live eruptions",
@@ -111,7 +111,7 @@
                              "@type":  "dcat:Dataset",
                              "dct:identifier":  "ash",
                              "dct:title":  "Volcanic ash advisories now",
-                             "dct:description":  "The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center about every 30 minutes, as GeoJSON polygons.",
+                             "dct:description":  "The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center several times a day, as GeoJSON polygons.",
                              "dcat:keyword":  [
                                                   "volcanic ash",
                                                   "ash cloud",

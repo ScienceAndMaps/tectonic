@@ -1,9 +1,9 @@
 # Copies the current volcanic ash advisories (international SIGMETs for volcanic ash) from the US Aviation
-# Weather Center into data/ash.js, about every 30 minutes. The feed can't be read straight from a web page on
+# Weather Center into data/ash.js, asked for every 30 minutes, though GitHub runs it only every 3 to 10 hours (December 2026). The feed can't be read straight from a web page on
 # another site (it sends no CORS headers), so the map loads this copy instead. It's a script (window.ASH = ...),
 # like data/volcanoes.js, so it also loads when the page is opened straight from disk. GitHub may run scheduled
 # jobs a little late at busy times. The same job also copies the Smithsonian / USGS Weekly Volcanic Activity Report
-# (published on Wednesdays) into data/activity.js, which only changes when a new report comes out.
+# (published on Thursdays) into data/activity.js, which only changes when a new report comes out.
 name: Volcanic ash advisories
 
 on:

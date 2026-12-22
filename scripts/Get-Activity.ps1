@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Copies the Smithsonian / USGS Weekly Volcanic Activity Report (the volcanoes with new or continuing eruptive
-  activity this week, published on Wednesdays) into data/activity.js for the map:
+  activity this week, published on Thursdays) into data/activity.js for the map:
 
     window.ACTIVITY = { fetched, week: "26 November-2 December 2026", url,
                         volcanoes: { "<GVP number>": { status: "new" | "continuing", summary, source } } }

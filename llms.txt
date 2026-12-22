@@ -15,8 +15,8 @@ The live map (https://scienceandmaps.github.io/tectonic/) is a JavaScript app; t
 ## Data
 
 - [volcanoes.geojson](https://scienceandmaps.github.io/tectonic/api/volcanoes.geojson): all 1,209 Holocene volcanoes as GeoJSON points: name, country, type, elevation, tectonic setting, last eruption and VEI, eruption counts, description, and links (updated weekly)
-- [erupting.json](https://scienceandmaps.github.io/tectonic/api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Wednesdays)
-- [ash.geojson](https://scienceandmaps.github.io/tectonic/api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated about every 30 minutes)
+- [erupting.json](https://scienceandmaps.github.io/tectonic/api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Thursdays)
+- [ash.geojson](https://scienceandmaps.github.io/tectonic/api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated several times a day)
 - [catalog.jsonld](https://scienceandmaps.github.io/tectonic/api/catalog.jsonld): DCAT catalogue of these datasets
 
 ## Reuse

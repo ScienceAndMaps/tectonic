@@ -43,7 +43,7 @@ exaggerate the relief. Volcanoes beneath the sea are drawn under a translucent s
 - Basemap: Esri World Shaded Relief
 - Plate boundaries: Bird (2003), via [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)
 
-The volcano records are refreshed weekly and the ash advisories about every 30 minutes, by scheduled jobs in this
+The volcano records are refreshed weekly and the ash advisories several times a day, by scheduled jobs in this
 repository. Earthquakes load live
 from the USGS each time the site is opened.
 

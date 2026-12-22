@@ -68,11 +68,11 @@ $DATASETS = @(
         keywords = @('volcanoes', 'volcano map', 'Holocene', 'eruptions', 'VEI', 'GeoJSON')
         files = @(@{ url = "${Site}api/volcanoes.geojson"; type = 'application/geo+json'; fmt = 'GeoJSON' }) },
     [ordered]@{ id = 'erupting'; title = 'Volcanoes erupting this week'; freq = 'weekly'; page = "${Site}erupting/"
-        desc = 'The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Wednesdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.'
+        desc = 'The volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (published on Thursdays): each with its status (new or continuing activity), the report text, its sources, position, and links to its page, the live map and the 3D view.'
         keywords = @('erupting volcanoes', 'live eruptions', 'volcanic activity report', 'JSON')
         files = @(@{ url = "${Site}api/erupting.json"; type = 'application/json'; fmt = 'JSON' }) },
     [ordered]@{ id = 'ash'; title = 'Volcanic ash advisories now'; freq = 'continuous'; page = "${Site}open-data/#ash"
-        desc = 'The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center about every 30 minutes, as GeoJSON polygons.'
+        desc = 'The current international SIGMETs for volcanic ash (aviation warnings of ash clouds: area, base and top height, drift direction and speed), copied from the US Aviation Weather Center several times a day, as GeoJSON polygons.'
         keywords = @('volcanic ash', 'ash cloud', 'SIGMET', 'aviation', 'GeoJSON')
         files = @(@{ url = "${Site}api/ash.geojson"; type = 'application/geo+json'; fmt = 'GeoJSON' }) }
 )
@@ -151,11 +151,11 @@ $fieldRows
     </section>
     <section id="erupting">
     <h3>Erupting this week</h3>
-    <p><a href="${up}api/erupting.json"><code>api/erupting.json</code></a> &middot; the volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (out on Wednesdays): <code>week</code>, <code>report_url</code>, and per volcano <code>gvp_id</code>, <code>slug</code>, <code>name</code>, <code>country</code>, <code>lat</code>, <code>lon</code>, <code>status</code> (<code>new</code> or <code>continuing</code>), <code>summary</code>, <code>sources</code>, <code>report_url</code> and the site's links. Also as a page: <a href="${up}erupting/">Volcanoes erupting this week</a>.</p>
+    <p><a href="${up}api/erupting.json"><code>api/erupting.json</code></a> &middot; the volcanoes in the current Smithsonian / USGS Weekly Volcanic Activity Report (out on Thursdays): <code>week</code>, <code>report_url</code>, and per volcano <code>gvp_id</code>, <code>slug</code>, <code>name</code>, <code>country</code>, <code>lat</code>, <code>lon</code>, <code>status</code> (<code>new</code> or <code>continuing</code>), <code>summary</code>, <code>sources</code>, <code>report_url</code> and the site's links. Also as a page: <a href="${up}erupting/">Volcanoes erupting this week</a>.</p>
     </section>
     <section id="ash">
     <h3>Volcanic ash advisories</h3>
-    <p><a href="${up}api/ash.geojson"><code>api/ash.geojson</code></a> &middot; the current international SIGMETs for volcanic ash from the <a href="https://aviationweather.gov">US Aviation Weather Center</a>, copied about every 30 minutes: GeoJSON polygons with <code>qualifier</code> (the volcano, e.g. "ERUPTION MT SANGAY"), <code>base</code> and <code>top</code> (feet), <code>dir</code> and <code>spd</code> (drift, knots), <code>validTimeFrom</code> / <code>validTimeTo</code> and the raw advisory text.</p>
+    <p><a href="${up}api/ash.geojson"><code>api/ash.geojson</code></a> &middot; the current international SIGMETs for volcanic ash from the <a href="https://aviationweather.gov">US Aviation Weather Center</a>, copied several times a day: GeoJSON polygons with <code>qualifier</code> (the volcano, e.g. "ERUPTION MT SANGAY"), <code>base</code> and <code>top</code> (feet), <code>dir</code> and <code>spd</code> (drift, knots), <code>validTimeFrom</code> / <code>validTimeTo</code> and the raw advisory text.</p>
     </section>
     <section id="earthquakes">
     <h3>Earthquakes</h3>
@@ -206,8 +206,8 @@ The live map ($Site) is a JavaScript app; the pages and data files below are pla
 ## Data
 
 - [volcanoes.geojson](${Site}api/volcanoes.geojson): all $n Holocene volcanoes as GeoJSON points: name, country, type, elevation, tectonic setting, last eruption and VEI, eruption counts, description, and links (updated weekly)
-- [erupting.json](${Site}api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Wednesdays)
-- [ash.geojson](${Site}api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated about every 30 minutes)
+- [erupting.json](${Site}api/erupting.json): the volcanoes in this week's Smithsonian / USGS Weekly Volcanic Activity Report, with status and report text (updated weekly, Thursdays)
+- [ash.geojson](${Site}api/ash.geojson): current volcanic ash advisories (SIGMETs) as GeoJSON polygons (updated several times a day)
 - [catalog.jsonld](${Site}api/catalog.jsonld): DCAT catalogue of these datasets
 
 ## Reuse

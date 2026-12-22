@@ -5,7 +5,7 @@ name: Volcano data
 
 on:
   schedule:
-    - cron: '23 5 * * 1'    # Mondays, 05:23 UTC (GVP publishes weekly reports on Wednesdays)
+    - cron: '23 5 * * 1'    # Mondays, 05:23 UTC (GVP publishes weekly reports on Thursdays)
   workflow_dispatch: {}     # "Run workflow" button on the Actions tab
 
 permissions:

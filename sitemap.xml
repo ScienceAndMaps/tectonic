@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://scienceandmaps.github.io/tectonic/</loc></url>
-  <url><loc>https://scienceandmaps.github.io/tectonic/erupting/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://scienceandmaps.github.io/tectonic/erupting/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/open-data/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/country/</loc></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/country/indonesia/</loc><lastmod>2026-12-22</lastmod></url>
@@ -324,7 +324,7 @@
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/quilotoa/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/reventador/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/san-cristobal-ecuador/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sangay/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sangay/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/santa-cruz/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/santiago/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/soche/</loc><lastmod>2026-12-22</lastmod></url>
@@ -537,7 +537,7 @@
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/mahawu/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/malintang/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/manuk/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/marapi/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/marapi/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/mare/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/merapi/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/merbabu/</loc><lastmod>2026-12-22</lastmod></url>
@@ -690,7 +690,7 @@
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/submarine-volcano-nne-of-iriomotejima/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/suiyo-seamount/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sumisujima/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/suwanosejima/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/suwanosejima/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/taisetsuzan/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/takaharayama/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/tenchozan/</loc><lastmod>2026-12-22</lastmod></url>
@@ -966,7 +966,7 @@
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sarychev-peak/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sedanka-lava-field/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/severny/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sheveluch/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sheveluch/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/shirinki/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/shisheika/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://scienceandmaps.github.io/tectonic/volcano/sinarka/</loc><lastmod>2026-12-22</lastmod></url>
